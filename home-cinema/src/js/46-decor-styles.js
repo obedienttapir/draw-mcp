@@ -46,6 +46,12 @@ VARIANTS.aetherStand = {
 };
 PIECE_FALLBACK.aetherStand = { variant: 'walnut' };
 
+// ---- Series 468 TV console (Tanguay) ----
+VARIANTS.series468 = {
+  standard: { label: 'Black & Walnut', desc: 'Tanguay série 468: black MDF shell with rounded ends, walnut-finish top and two drawers, two black doors, black metal legs', price: [1040, 1040], sheen: 0.1 },
+};
+PIECE_FALLBACK.series468 = { variant: 'standard' };
+
 // ---- Pretty sectional (Must Société) ----
 VARIANTS.prettySectional = {
   pretty: { label: 'Pretty, as sold', desc: 'Must Société Pretty modular sectional: low curved L with open rounded ends, tight seats, lumbar pillows', H: 26, comfort: 3, hangout: 5, price: [3037, 3796], weeks: [2, 6] },

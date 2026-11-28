@@ -3749,6 +3749,89 @@ const AETHER_COLOURS = [
   { label: 'Cream', variant: 'cream', color: '#e4dccf' },
 ];
 
+// ---- 44-series468.js ----
+// ===================================================================
+// 44 · Series 468 TV media console (Tanguay, "Meuble audio vidéo série 468", $1,039.99 CAD).
+//  Published by Tanguay (product page, "Unpacked (in inches)"): 78 3/4″ W × 17 3/4″ D × 21 1/4″ H;
+//  MDF, walnut finish, black metal legs; main colour black, secondary walnut, legs black; imported.
+//  Tanguay publishes nothing else, and no other retailer lists this design, so the rest is measured
+//  from the product photos against those overall dimensions (each marked "photo" below):
+//    - a black shell with rounded ends (photo: ~5″ corner radius front and back)
+//    - the walnut top sits inside a thin black rim (photo: rim ~1/2″, top a hair below it)
+//    - front, left to right: black end, black door, two walnut drawers, black door, black end;
+//      the drawer block is about 1/3 wider than each door (photo: doors ~19 3/4″, drawers ~26 1/4″)
+//    - two equal drawers, a V-notch pull cut into the top of the lower one only; the doors and
+//      the upper drawer show no hardware (push-to-open or a finger pull underneath, not visible)
+//    - four tapered black metal legs at the ends, each fixed by a plate rising up the shell
+//      (photo: ~6 1/4″ of clear leg under a ~15″ cabinet)
+//  Interior (shelves behind the doors) isn't shown anywhere and isn't modelled: the doors are closed.
+// ===================================================================
+const S468 = {
+  w: 78.75, d: 17.75, h: 21.25,          // published
+  leg: 6.25,                              // photo: clear height under the cabinet
+  R: 5,                                   // photo: corner radius of the rounded ends (plan)
+  rim: 0.5, inlayDrop: 0.12,              // photo: black rim round the walnut top, top just below it
+  door: 19.75, drawers: 26.25,            // photo: front widths (the rest is the rounded ends)
+  seam: 0.12,                             // the gap between fronts
+};
+STAND_TOP.series468 = S468.h;
+const S468_MAT = {
+  black: () => cached('s468-black', () => new THREE.MeshStandardMaterial({ color: '#1b1a1a', roughness: 0.5, metalness: 0.02 })),
+  walnut: () => woodMat('#7b5a43'),
+  metal: () => cached('s468-metal', () => new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.38, metalness: 0.65 })),
+  gap: () => cached('s468-gap', () => new THREE.MeshStandardMaterial({ color: '#070707', roughness: 1 })),
+};
+/** A flat ring: outer rounded rectangle minus an inset one, extruded from y0 to y1. */
+function ringSlab(g, mat, x0, x1, z0, z1, y0, y1, R, inset) {
+  const outer = planShape(x0, x1, z0, z1, [R, R, R, R]);
+  const inner = planShape(x0 + inset, x1 - inset, z0 + inset, z1 - inset, [R - inset, R - inset, R - inset, R - inset]);
+  outer.holes.push(new THREE.Path(inner.getPoints()));
+  const geo = new THREE.ExtrudeGeometry(outer, { depth: y1 - y0, bevelEnabled: false, curveSegments: 24 });
+  const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y0; g.add(m); return m;
+}
+function makeSeries468(p, item, s) {
+  const S = S468, g = new THREE.Group(), black = S468_MAT.black(), walnut = S468_MAT.walnut(), metal = S468_MAT.metal(), gap = S468_MAT.gap();
+  const w = S.w, d = S.d, x0 = -w / 2, x1 = w / 2, zb = -d / 2, zf = d / 2, yb = S.leg, H = S.h, R = S.R;
+  const yr = H - S.rim;                                                   // top of the black body under the rim
+  // the black shell: rounded ends in plan, softened edges
+  slab(g, black, x0, x1, zb, zf, yb, yr + 0.05, [R, R, R, R], 0.25);
+  // the rim, and the walnut top inside it
+  ringSlab(g, black, x0, x1, zb, zf, yr, H, R, S.rim);
+  slab(g, walnut, x0 + S.rim, x1 - S.rim, zb + S.rim, zf - S.rim, yr - 0.1, H - S.inlayDrop, [R - S.rim, R - S.rim, R - S.rim, R - S.rim], 0.06, false);
+  // the fronts on the flat part of the face: end · door · drawers · door · end
+  const flat = w - 2 * R, end = (flat - 2 * S.door - S.drawers) / 2;       // ~1.5″ of black either side before the doors
+  const fx = [x0 + R + end, x0 + R + end + S.door, x0 + R + end + S.door + S.drawers, x0 + R + end + 2 * S.door + S.drawers];
+  const fy0 = yb + 0.35, fy1 = yr - 0.15, z = zf + 0.01;
+  for (const x of fx) span(g, gap, x - S.seam / 2, x + S.seam / 2, fy0, fy1, z - 0.06, z + 0.02, 0.02);      // vertical seams
+  // the two walnut drawers, equal height, a seam between them
+  const mid = (fy0 + fy1) / 2;
+  span(g, walnut, fx[1] + S.seam / 2, fx[2] - S.seam / 2, mid + S.seam / 2, fy1, z - 0.05, z + 0.06, 0.04);
+  span(g, walnut, fx[1] + S.seam / 2, fx[2] - S.seam / 2, fy0, mid - S.seam / 2, z - 0.05, z + 0.06, 0.04);
+  span(g, gap, fx[1], fx[2], mid - S.seam / 2, mid + S.seam / 2, z - 0.06, z + 0.03, 0.02);
+  // the V-notch pull cut into the top of the lower drawer (photo: ~1 1/4″ wide, ~3 1/2″ deep, rounded tip)
+  const v = new THREE.Shape();
+  v.moveTo(-0.65, 0); v.lineTo(0.65, 0); v.lineTo(0.36, -3.1); v.quadraticCurveTo(0, -3.55, -0.36, -3.1); v.closePath();
+  const notch = new THREE.Mesh(new THREE.ExtrudeGeometry(v, { depth: 0.08, bevelEnabled: false }), gap);
+  notch.position.set((fx[1] + fx[2]) / 2, mid - S.seam / 2, z + 0.02); g.add(notch);
+  // four tapered black metal legs at the ends, each fixed by a plate up the shell (front plates on the face, back on the back)
+  const legX = w / 2 - R - 0.6;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const lx = sx * legX, lz = sz * (d / 2 - 0.55);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.52, yb + 2.2, 4, 1), metal);   // photo: ~1″ × ¾″ at the top, tapering
+    leg.rotation.y = Math.PI / 4; leg.scale.set(1, 1, 0.75); leg.position.set(lx, (yb + 2.2) / 2, lz); g.add(leg);
+    span(g, metal, lx - 0.7, lx + 0.7, yb - 0.2, yb + 2.6, sz * (d / 2) - 0.1, sz * (d / 2) + 0.12, 0.05);   // mounting plate
+  }
+  // the soundbar on top, as on every TV stand in the planner
+  span(g, M.black, -20, 20, H, H + SOUNDBAR_H, -2, 2, 1.2);
+  return { group: g, w, d, hv: H, top: H, shadows: [[0, 0, w, d]] };
+}
+CATALOG.series468 = {
+  label: 'TV stand · Series 468', note: 'Tanguay: 78¾″ black & walnut, two doors, two drawers',
+  defaults: {}, params: [],
+};
+FACTORIES.series468 = makeSeries468;
+const S468_COLOURS = [{ label: 'Black & Walnut', variant: 'standard', color: '#1b1a1a' }];
+
 // ---- 45-styles.js ----
 // ===================================================================
 // 45 · Furniture style study: curated sets, upholstery library, piece
@@ -4046,6 +4129,7 @@ function pieceSize(item, s) {
     case 'ottoman': return { text: `${inch(p.w)} × ${inch(p.d)} × ${inch(v.H)} H` };
     case 'loungeChair': return { text: `${inch(v.W)} W × ${inch(v.D)} D × ${inch(v.H)} H` };
     case 'aetherStand': return { text: '78.74″ W × 15.75″ D × 15.95″ H, LED under the top' };
+    case 'series468': return { text: '78¾″ W × 17¾″ D × 21¼″ H' };
     case 'console': return { text: `${inch(p.w)} W × 15″ D × ${s.variant === 'frame' || s.variant === 'credenza' ? '24″ H on legs' : '13″ H, wall-hung'}`, scale: p.w / 70 };
     case 'plant': return { text: `${inch(s.variant === 'snake' ? 30 : p.h)} tall` };
     case 'towerSpeaker': return { text: '9″ × 12″ × 41″ H' };
@@ -4120,6 +4204,7 @@ function luminance(hex) {
 function pieceTone(item, s) {                           // [luminance, sheen] of the surface the screen sees
   if (UPHOLSTERED[item.type]) return [luminance(s.color), (COVERS[s.cover] || {}).sheen || 0];
   if (item.type === 'rug') return [luminance(s.color) * 0.8 + luminance(s.color2 || s.color) * 0.2, 0];
+  if (item.type === 'series468') return [luminance('#1b1a1a') * 0.7 + luminance('#7b5a43') * 0.3, 0.1];
   if (item.type === 'aetherStand') return [luminance(s.variant === 'cream' ? '#e4dccf' : '#6a4c34'), (VARIANTS.aetherStand[s.variant] || {}).sheen || 0.1];
   if (item.type === 'console') return s.variant === 'lacquer' ? [luminance('#121110'), 0] : [luminance(WOOD_FINISHES[s.wood || 'walnut'].color), VARIANTS.console[s.variant].sheen || 0.1];
   if (item.type === 'roundTable') {
@@ -4142,7 +4227,7 @@ function evaluateSet(setId, withOverrides = false) {
   const chairs = of('loungeChair'), foot = of('ottoman').length + of('pouf').length;
   const comfort = (main ? varOf(main).comfort * 0.6 : 2) + (chairs.length ? mean(chairs.map((r) => varOf(r).comfort)) * 0.25 : 0.75) + (foot ? 4 : 2.5) * 0.15;
   // screen contrast: luminance and sheen of what faces the screen, weighted by how much of it the screen sees
-  const W = { aetherStand: 3, prettySectional: 3, uSectional: 3, sectional: 3, sofa: 3, recliner: 3, console: 3, rug: 2, roundTable: 1, ottoman: 1, loungeChair: 0.5, pouf: 0.4 };
+  const W = { aetherStand: 3, series468: 3, prettySectional: 3, uSectional: 3, sectional: 3, sofa: 3, recliner: 3, console: 3, rug: 2, roundTable: 1, ottoman: 1, loungeChair: 0.5, pouf: 0.4 };
   const tones = rows.map((r) => [pieceTone(r.it, r.s), W[r.it.type] || 0]).filter(([t, k]) => t && k);
   const glare = wmean(tones.map(([[L, sh], k]) => [L + sh * 0.35, k]));
   const picture = clamp(5 - 4 * (glare - 0.03) / 0.42, 1, 5);
@@ -4187,7 +4272,7 @@ const moneyRange = (lo, hi) => `${money(lo)}–${money(hi)}`;
 /** Spec sheet rows for a set (as designed) or the current layout: identical pieces grouped with a quantity. */
 function specRows(setId, withOverrides) {
   const groups = new Map(), PREFIX = { prettySectional: 'SE', uSectional: 'SE', sectional: 'SE', sofa: 'SE', recliner: 'SE', loungeChair: 'SE', ottoman: 'SE', pouf: 'SE',
-    roundTable: 'TB', sideTable: 'TB', rug: 'RG', console: 'ST', aetherStand: 'ST', barCart: 'ST', floorLamp: 'LT', sconce: 'LT', plant: 'AC',
+    roundTable: 'TB', sideTable: 'TB', rug: 'RG', console: 'ST', aetherStand: 'ST', series468: 'ST', barCart: 'ST', floorLamp: 'LT', sconce: 'LT', plant: 'AC',
     frame: 'AC', gallery: 'AC', mirror: 'AC', shelf: 'AC', acousticPanel: 'AC', towerSpeaker: 'AV', subwoofer: 'AV' };
   for (const it of state.items) {
     const s = resolveSpec(it, setId, withOverrides), size = pieceSize(it, s), spec = pieceSpecText(it, s);
@@ -4253,6 +4338,12 @@ VARIANTS.aetherStand = {
   cream:  { label: 'Cream', desc: 'Cream body and top, integrated LED under the top; four fronts (two drawers, two flap doors)', price: [1599, 1999], weeks: [1, 2], sheen: 0.05 },
 };
 PIECE_FALLBACK.aetherStand = { variant: 'walnut' };
+
+// ---- Series 468 TV console (Tanguay) ----
+VARIANTS.series468 = {
+  standard: { label: 'Black & Walnut', desc: 'Tanguay série 468: black MDF shell with rounded ends, walnut-finish top and two drawers, two black doors, black metal legs', price: [1040, 1040], sheen: 0.1 },
+};
+PIECE_FALLBACK.series468 = { variant: 'standard' };
 
 // ---- Pretty sectional (Must Société) ----
 VARIANTS.prettySectional = {
@@ -5071,7 +5162,10 @@ function duplicateSelected() {
 function addItem(type, at, style) {
   const def = CATALOG[type]; if (!def) return;
   pushHistory();
-  const G = geom(), pos = at || { x: state.room.width * 0.55, y: G.mainY * 0.5 };
+  const G = geom(), r = state.room;
+  // a TV stand added from the catalogue goes straight under the TV, against the TV wall
+  const standAt = STAND_TOP[type] != null && FACTORIES[type] ? { x: G.tvX + state.tv.offset, y: r.depth - 10 } : null;
+  const pos = at || standAt || { x: r.width * 0.55, y: G.mainY * 0.5 };
   const it = { id: uid(type), type, x: pos.x, y: pos.y, rot: 0, p: clone(def.defaults) };
   if (SEATING[type]) it.rot = squareFacing(it, G.tvX + state.tv.offset, state.room.depth);   // square to the TV wall
   else if (STAND_TOP[type] != null) it.rot = 180;            // TV stands face into the room from the TV wall
@@ -5912,7 +6006,7 @@ function itemSheet() {
 }
 
 // ---------------- add here ----------------
-const ADD_ORDER = ['uSectional', 'prettySectional', 'sectional', 'sofa', 'loungeChair', 'recliner', 'ottoman', 'pouf', 'roundTable', 'sideTable', 'rug', 'console', 'aetherStand', 'floorLamp', 'plant', 'barCart', 'towerSpeaker', 'subwoofer'];
+const ADD_ORDER = ['uSectional', 'prettySectional', 'sectional', 'sofa', 'loungeChair', 'recliner', 'ottoman', 'pouf', 'roundTable', 'sideTable', 'rug', 'console', 'aetherStand', 'series468', 'floorLamp', 'plant', 'barCart', 'towerSpeaker', 'subwoofer'];
 const artThumbs = {};
 const artThumb = (kind) => artThumbs[kind] || (artThumbs[kind] = artCanvas(kind === 'mixed' ? 'abstract' : kind, 0.75, kind === 'mixed' ? 3 : 1).toDataURL('image/jpeg', 0.7));
 const DECOR_ICON = { frame: '▭', gallery: '▦', mirror: '◯', shelf: '⎯', sconce: '✺', acousticPanel: '▥' };
@@ -5927,6 +6021,7 @@ function addSheet(at) {
     ['uSectional', 'From Wayfair', 'Tremee U-sectional', '134″ × 80″ · 5 storage seats, 3 ottomans · sleeper', WAYFAIR_FABRICS],
     ['prettySectional', 'From Must Société', 'Pretty modular sectional', '127″ × 93″ × 26″ · curved L, rounded open ends', MUST_FABRICS],
     ['aetherStand', 'From Povison', 'Aether TV stand with LED', '78.74″ × 15.75″ × 15.95″ · walnut & black or cream', AETHER_COLOURS],
+    ['series468', 'From Tanguay', 'Series 468 TV console', '78¾″ × 17¾″ × 21¼″ · black & walnut · $1,039.99', S468_COLOURS],
   ];
   const featured = FEATURED.map(([type, tag, title, sub, fabrics]) => h('div', { class: 'feature' },
     h('button', { class: 'feature-main', onclick: () => pick(type) }, h('span', { class: 'tag' }, tag), h('b', {}, title), h('small', {}, sub)),
@@ -7160,7 +7255,7 @@ function subCandidates() {
   const byCell = new Map();
   for (const [k, di, dj] of g.walls) { if (!g.room[k] || g.Y[k] < 4) continue; const v = byCell.get(k) || [0, 0, 0]; v[0] -= di; v[1] -= dj; v[2]++; byCell.set(k, v); }
   // big pieces block a spot; small ones (a plant, a lamp, a bar cart) can move, and the spot says so
-  const BIG = { uSectional: 1, prettySectional: 1, sectional: 1, sofa: 1, recliner: 1, loungeChair: 1, console: 1, aetherStand: 1, towerSpeaker: 1, ottoman: 1 };
+  const BIG = { uSectional: 1, prettySectional: 1, sectional: 1, sofa: 1, recliner: 1, loungeChair: 1, console: 1, aetherStand: 1, series468: 1, towerSpeaker: 1, ottoman: 1 };
   const blockers = state.items.filter((it) => BIG[it.type]).map((it) => footprint(it)).filter(Boolean);
   const movable = state.items.filter((it) => !BIG[it.type] && it.type !== 'subwoofer' && it.type !== 'rug' && !isWallType(it.type)).map((it) => ({ it, fp: footprint(it) })).filter((q) => q.fp);
   const fp = state.fireplace;

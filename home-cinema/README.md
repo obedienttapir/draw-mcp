@@ -210,6 +210,21 @@ Ready-made files in [`models/`](models/):
 
 **The soundbar, across the board**: every TV stand (the media console in all its styles, and the Aether) carries the 40″ soundbar on its own top, and the TV's details panel checks the clearance from the bottom of the TV to the top of the soundbar using that stand's real height (the Aether: 15.95″ + 2.6″ soundbar; a 75″ TV centred at 44″ clears it by 7″).
 
+## Tanguay Series 468 TV console
+
+**TV stand · Series 468** (Tanguay, *Meuble audio vidéo série 468*, $1,039.99 CAD) is in the Furnish catalogue and in **Add here**. Added from the catalogue, a TV stand now lands centred under the TV against the TV wall. It carries the soundbar like every TV stand, and the TV panel checks the soundbar clears the screen.
+
+- **Published by Tanguay, modelled exactly:** 78¾″ W × 17¾″ D × 21¼″ H (unpacked); MDF with walnut finish; black body; black metal legs.
+- **Measured from the product photos against those dimensions** (Tanguay publishes nothing more, and no other retailer lists this design):
+  - about 6¼″ of clear leg under a 15″ cabinet;
+  - rounded ends, about a 5″ radius;
+  - a walnut top set inside a ½″ black rim;
+  - fronts left to right: black end, black door (about 19¾″), two equal walnut drawers (about 26¼″ wide), black door, black end;
+  - a V-notch pull on the lower drawer only, and no visible hardware on the doors or the upper drawer;
+  - four tapered black legs at the ends, each fixed by a plate up the cabinet.
+- **Not modelled:** the interior behind the doors, which isn't shown anywhere.
+- **With the 85″ TV of the recommended design at a 46″ centre:** the soundbar sits about 1¼″ under the screen, and the TV panel asks for a 46½″ centre. At 48″ it clears by 3½″.
+
 ## Wall décor
 
 Six wall pieces, under **Furnish** or by holding a wall (or the floor: they go on the nearest wall):
@@ -281,6 +296,7 @@ src/js/30-lights.js   pot lights, LED channels, lighting scenes
 src/js/40-furniture.js furniture catalogue and factories (every style variant)
 src/js/43-pretty.js    Must Société Pretty sectional (curved modular L)
 src/js/44-aether.js    Povison Aether TV stand with integrated LED; soundbar heights for every TV stand
+src/js/44-series468.js Tanguay Series 468 TV console (published size, proportions from the photos)
 src/js/42-decor.js     wall décor: frames, gallery wall, mirrors, shelves, sconces, acoustic panels, procedural art
 src/js/45-styles.js    style sets, upholstery library, prices, lead times, scoring, spec sheet rows
 src/js/46-decor-styles.js wall décor variants, prices and default finishes

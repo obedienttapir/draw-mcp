@@ -165,7 +165,7 @@ function subCandidates() {
   const byCell = new Map();
   for (const [k, di, dj] of g.walls) { if (!g.room[k] || g.Y[k] < 4) continue; const v = byCell.get(k) || [0, 0, 0]; v[0] -= di; v[1] -= dj; v[2]++; byCell.set(k, v); }
   // big pieces block a spot; small ones (a plant, a lamp, a bar cart) can move, and the spot says so
-  const BIG = { uSectional: 1, prettySectional: 1, sectional: 1, sofa: 1, recliner: 1, loungeChair: 1, console: 1, aetherStand: 1, towerSpeaker: 1, ottoman: 1 };
+  const BIG = { uSectional: 1, prettySectional: 1, sectional: 1, sofa: 1, recliner: 1, loungeChair: 1, console: 1, aetherStand: 1, series468: 1, towerSpeaker: 1, ottoman: 1 };
   const blockers = state.items.filter((it) => BIG[it.type]).map((it) => footprint(it)).filter(Boolean);
   const movable = state.items.filter((it) => !BIG[it.type] && it.type !== 'subwoofer' && it.type !== 'rug' && !isWallType(it.type)).map((it) => ({ it, fp: footprint(it) })).filter((q) => q.fp);
   const fp = state.fireplace;

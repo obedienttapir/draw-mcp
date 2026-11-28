@@ -273,7 +273,10 @@ function duplicateSelected() {
 function addItem(type, at, style) {
   const def = CATALOG[type]; if (!def) return;
   pushHistory();
-  const G = geom(), pos = at || { x: state.room.width * 0.55, y: G.mainY * 0.5 };
+  const G = geom(), r = state.room;
+  // a TV stand added from the catalogue goes straight under the TV, against the TV wall
+  const standAt = STAND_TOP[type] != null && FACTORIES[type] ? { x: G.tvX + state.tv.offset, y: r.depth - 10 } : null;
+  const pos = at || standAt || { x: r.width * 0.55, y: G.mainY * 0.5 };
   const it = { id: uid(type), type, x: pos.x, y: pos.y, rot: 0, p: clone(def.defaults) };
   if (SEATING[type]) it.rot = squareFacing(it, G.tvX + state.tv.offset, state.room.depth);   // square to the TV wall
   else if (STAND_TOP[type] != null) it.rot = 180;            // TV stands face into the room from the TV wall
