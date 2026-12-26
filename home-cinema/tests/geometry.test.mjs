@@ -66,15 +66,27 @@ test('floor, walk mode and appliance obstacles use both steps',()=>{
   assert.equal(evaluate('wetWalk(-140,219)'),false);
   assert.equal(evaluate('(state.basementDoors={shower:true}, wetWalk(-140,219))'),true);
 });
-test('H and E service datums and hardware placement',()=>{
+test('H and D service datums and hardware placement',()=>{
   const L=evaluate('laundry');
   assert.equal(L.niche.depth,11.25);
-  assert.equal(L.inset-L.drainX,15.25);assert.equal(L.drainY,14);
+  assert.equal(L.drainX,L.end);
+  assert.equal(L.far-L.drainZ,15.25);assert.equal(L.drainY,14);
+  assert.equal(L.end-L.niche.backX,11.25);
+  assert.ok(L.step<L.niche.zMin && L.niche.zMin<L.drainZ);
+  assert.ok(L.drainZ<L.niche.zMax && L.niche.zMax<L.far);
   assert.equal(L.water.left,43);assert.equal(L.water.width,12);
   assert.equal(L.edges.H-L.dryerPower,27);assert.equal(L.ventY,9);
   assert.ok(L.units[1]-L.units[0]>=L.unitWidth);
   assert.ok(L.units[1]+L.unitWidth/2<L.vent);
   assert.ok(L.side-L.unitDepth>L.latch);
+});
+test('wall D recess stays clear of shower tile and leaves the glass track free',()=>{
+  const {niche:n}=evaluate('laundry'), c=evaluate('showerChase');
+  assert.ok(c.face<n.backX && c.start<n.zMin && c.end>n.zMax);
+  assert.ok(c.bottom<n.sill && c.top>n.sill+n.height);
+  assert.ok(c.start>evaluate('glassZ')+1);
+  assert.equal(evaluate('wetWalk(showerChase.face+1,laundry.drainZ)'),false);
+  assert.equal(evaluate('wetWalk(showerChase.face-1,laundry.drainZ)'),true);
 });
 test('single-file build includes offline previews, no external imports or missing assets',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');

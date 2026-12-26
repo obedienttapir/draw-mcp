@@ -56,7 +56,8 @@ if(location.hash==='#alcove'||location.hash==='#sizes'){
  if(location.hash==='#sizes')showDimensions();
 }else if(location.hash==='#wet')jumpRoom(0,'wet');
 else {
-  jumpRoom(5,location.hash==='#connections'?'connections':'room');
+  const views={'#niche':'facing','#corner':'corner','#connections':'connections'};
+  jumpRoom(5,views[location.hash]||'room');
   if(location.hash==='#laundry-sizes')showDimensions('laundry');
 }
 

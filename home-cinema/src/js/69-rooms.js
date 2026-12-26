@@ -57,7 +57,7 @@ function updateHouseNav(){
  if(k===6)btn('Both rooms',()=>jumpRoom(0,'wet'));
  if(k===5){
    actions.append(roomMenu('Laundry view',[
-     ['room','Washer & dryer'],['facing','Niche & drain'],['connections','Hookups on H'],
+     ['room','Washer & dryer'],['corner','D/E corner'],['facing','Niche · wall D'],['connections','Hookups on H'],
      ['entry','Doorway'],['above','Overhead'],['wet','Both rooms']
    ],v=>jumpRoom(v==='wet'?0:5,v),shot));
    btn(state.laundryTile?'Bare floor':'Tile preview',()=>{
@@ -102,7 +102,8 @@ function laundryPose(view,aspect){
  const small=aspect<.85;
  const [x,y,z,u,h,t,vertical,horizontal]={
     room:[-41,39,212,-1,24.3,188,67,61],
-    facing:[-22,47,165,-31,41,251,66,46],
+    corner:[-7,54,193,-51,41,247,73,59],
+    facing:[10,48,218,laundry.end,41,(laundry.step+laundry.far)/2,74,48],
     entry:[-18,55,210,-17,38,125,65,44],
     connections:[-37,44,181,32,37,179,70,83],
  }[view];

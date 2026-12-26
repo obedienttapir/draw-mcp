@@ -106,27 +106,31 @@ function buildLaundry(house,interior,wall,slab,H){
   const {box,disc,cyl,mat,black,white}=houseTools(shell);
   box(black,(L.hinge+L.latch)/2,.12,121.3,L.door,.22,.59);
   wetSurface(interior,L.outline,M.ceiling,L.ceiling,'Laundry · 84¾ inch ceiling',true);
-  // C and D keep the shower wall on x = -71, and preserve the south vanity.
+  // E is continuous across the back of the laundry. The recess faces +X
+  // from wall D, its left edge measured from the D/E corner.
   wall(-47,-bathStep,L.partition,-L.near);
-  wall(-71,-L.step,L.partition,-bathStep);
-  wall(-71,-257,L.end,-L.step);
+  wall(recessX,-L.step,L.partition,-bathStep);
   wall(L.side,-234,37,-L.near);
   wall(L.inset,-L.turn-4,L.side,-L.turn,M.wall,L.ceiling);
   wall(L.inset,-L.far-4,L.inset+4,-L.turn-4,M.wall,L.ceiling);
+  wall(L.end,-L.far-4,L.inset,-L.far,M.wall,L.ceiling);
 
-  // The niche is an opening in E. There is no uninterrupted wall behind it.
-  const x1=L.inset-N.left, x0=x1-N.width, back=L.far+N.depth;
-  wall(L.end,-L.far-4,x0,-L.far,M.wall,L.ceiling);
-  wall(x1,-L.far-4,L.inset,-L.far,M.wall,L.ceiling);
-  wall(x0,-L.far-4,x1,-L.far,M.wall,N.sill);
-  const shade=mat('#d7cbbb'),top=N.sill+N.height;
-  slab(M.wall,x0,-back,x1,-L.far,top,L.ceiling,interior);
-  slab(shade,x0,-back,x1,-L.far-4,N.sill-1,N.sill,interior);
-  slab(shade,x0-1,-back,x0,-L.far-4,N.sill,top,interior);
-  slab(shade,x1,-back,x1+1,-L.far-4,N.sill,top,interior);
-  const niche=slab(mat('#c8bcad'),x0-1,-back-1,x1+1,-back,N.sill-1,top+1,interior);
+  const top=N.sill+N.height;
+  wall(recessX,-N.zMin,L.end,-L.step);
+  wall(recessX,-257,L.end,-N.zMax);
+  wall(recessX,-N.zMax,L.end,-N.zMin,M.wall,N.sill);
+  slab(M.wall,recessX,-N.zMax,L.end,-N.zMin,top,H,interior);
+  const shade=mat('#d7cbbb');
+  if(N.backX<recessX){
+    // The sides, sill and head continue beyond the partition inside the tiled surround.
+    slab(shade,N.backX,-N.zMax,recessX,-N.zMin,N.sill-1,N.sill,interior);
+    slab(shade,N.backX,-N.zMax,recessX,-N.zMin,top,top+1,interior);
+    slab(shade,N.backX,-N.zMin,recessX,1-N.zMin,N.sill-1,top+1,interior);
+    slab(shade,N.backX,-N.zMax-1,recessX,-N.zMax,N.sill-1,top+1,interior);
+  }
+  const niche=slab(mat('#c8bcad'),N.backX-1,-N.zMax-1,N.backX,1-N.zMin,N.sill-1,top+1,interior);
   niche.name='Laundry · recessed niche back';
-  const fixtures=laundryGroup(shell,'Facing wall · capped drain and supplies',L.drainX,L.drainY,L.far,Math.PI);
+  const fixtures=laundryGroup(shell,'Wall D · capped drain and supplies',L.drainX,L.drainY,L.drainZ,Math.PI/2);
   const d=houseTools(fixtures);
   d.disc(black,0,0,.22,1.35,.43);d.disc(mat('#373b40'),0,0,2.28,.98,4.45);
   d.disc(mat('#b9b4b3',.53),0,0,4.5,1.04,.37);d.disc(mat('#176396'),0,0,4.94,.96,.55);

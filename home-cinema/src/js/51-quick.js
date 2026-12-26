@@ -133,7 +133,12 @@ const QF=`
        if(y< -122. && x<34.){
          float part=y< -194.?-67.:-43.;
          float d=min(abs(y+257.),min(abs(x+155.),abs(x-part)));
-         if(x>part){
+         // Include the recessed surfaces of D in the laundry lighting zone.
+         float wallD=${laundry.end.toFixed(2)},backD=${laundry.niche.backX.toFixed(2)};
+         bool inNiche=x>=backD-.01 && x<wallD && -y>=${laundry.niche.zMin.toFixed(2)}-.01
+           && -y<=${laundry.niche.zMax.toFixed(2)}+.01 && h>=${laundry.niche.sill.toFixed(2)}-.01
+           && h<=${(laundry.niche.sill+laundry.niche.height).toFixed(2)}+.01;
+         if(x>part || inNiche){
            // Two downlights on the lower ceiling, with soft wall bounce.
            vec3 p=vec3(-16.-x,84.5-h,156.+y),q=p+vec3(0.,0.,66.);
            l=normalize(dot(p,p)<dot(q,q)?p:q);
@@ -141,8 +146,7 @@ const QF=`
                        +(.2+.8*max(0.,dot(n,normalize(q))))/(1400.+dot(q,q));
            light=vec3(.91,.87,.9)*(.16+.26*sky)+vec3(1.,.89,.84)*energy*2550.;
            d=min(min(abs(x-33.),abs(x-part)),min(abs(y+252.5),abs(y+125.)));
-           // The recess is 11¼″ behind E, beyond the direct ceiling light.
-           light*=1.-.34*smoothstep(252.5,263.75,-y);
+           if(inNiche)light*=1.-.34*smoothstep(0.,wallD-backD,wallD-x);
            light*=1.-.16*(1.-smoothstep(0.,9.,abs(h-84.75)))*(1.-abs(n.y));
          }
          light*=1.-.27*max(0.,n.y)*(1.-smoothstep(0.,10.,d));

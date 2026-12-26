@@ -14,9 +14,15 @@ function solveLaundry(t){
     [end,far],[inset,far],[inset,turn],[side,turn],[side,near],[latch,near]];
   const rects=[[partition,-turn,side,-near],[end,-far,inset,-step],
     [partition,-far,inset,-near],[end,-turn,side,-step]];
+  // Facing D, the left edge is the D/E corner. Offsets run toward the hall
+  // along -Z. Plumbing projects into the laundry along +X.
+  const niche={left:4,width:23,sill:40,height:42,depth:t.nicheDepth};
+  niche.zMax=far-niche.left;
+  niche.zMin=niche.zMax-niche.width;
+  niche.backX=end-niche.depth;
   return {near,side,turn,far,inset,end,step,partition,hinge,latch,edges,outline,rects,
-    ceiling:t.ceiling, door:t.door, drainX:inset-t.drainLeft, drainY:t.drainHeight,
-    niche:{left:4,width:23,sill:40,height:42,depth:t.nicheDepth},
+    ceiling:t.ceiling, door:t.door, niche,
+    drainX:end, drainY:t.drainHeight, drainZ:far-t.drainLeft,
     // Positions along H are measured from the doorway end. Unlabelled equipment
     // dimensions are photographic estimates, independent of the wall solution.
     units:[41,68.5], unitWidth:27, unitDepth:35.5, unitHeight:38,

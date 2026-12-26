@@ -5,8 +5,16 @@ const wetBounds={
  laundry:laundry.rects
 };
 const recessX=-71, glassZ=219;
+// Wall D is shared. Keep the existing pan and sliding panels, and allow
+// 1″ backing plus tile behind the niche without obstructing the opening.
+const showerChase={
+  face:laundry.niche.backX-2,
+  start:laundry.niche.zMin-2,end:laundry.niche.zMax+2,
+  bottom:laundry.niche.sill-2,top:laundry.niche.sill+laundry.niche.height+2
+};
 function wetWalk(x,z){
  if(onLaundryFloor(x,z))return !inAppliance(x,z);
+ if(x>showerChase.face && z>=showerChase.start && z<=showerChase.end)return false;
  if(!wetBounds.bath.some(b=>insideBox(b,x,-z)))return false;
  if(x> -69&&z>132&&z<184)return false;
  if(x< -127&&z>164&&z<187)return false;
@@ -95,19 +103,34 @@ function wetRooms(house,interior,wall,slab,H){
  const frame=mat('#111719',.24),glass=cached('wetGlass',()=>new THREE.MeshStandardMaterial({color:'#b8d5d6',roughness:.17,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));
  box(tray,-113,1.7,237.5,84,3.25,39,.6);
  box(lining,-113,42.9,256.55,84,81.6,1.2,.09);
- for(let x of [-154.54,-71.47])box(lining,x,42.9,237.6,1,81.6,38.6,.08);
+ box(lining,-154.54,42.9,237.6,1,81.6,38.6,.08);
+ const {face,start,end,bottom,top}=showerChase;
+ // The tile returns around all four edges of the opening. There must be
+ // no tile surface crossing the niche at the old shower wall position.
+ const tile=(l,r,z0,z1,y0,y1)=>box(lining,(l+r)/2,(y0+y1)/2,(z0+z1)/2,r-l,y1-y0,z1-z0,.04);
+ tile(recessX-1,recessX,218.3,start,2.1,83.7);
+ tile(recessX-1,recessX,end,256.9,2.1,83.7);
+ tile(recessX-1,recessX,start,end,2.1,bottom);
+ tile(face,face+1,start,end,bottom,top);
+ tile(face+1,recessX,start,start+1,bottom,top);
+ tile(face+1,recessX,end-1,end,bottom,top);
+ tile(face+1,recessX,start+1,end-1,bottom,bottom+1);
+ tile(face+1,recessX,start+1,end-1,top-1,top);
  for(let x=-141;x< -71;x+=14)box(grout,x,43.5,255.85,.12,80,.08);
  for(let h of [30,57]){
   box(grout,-113,h,255.85,82,.13,.06);
-  for(let x of [-153.99,-72.01])box(grout,x,h,237.6,.08,.075,36.6);
+  box(grout,-153.99,h,237.6,.08,.075,36.6);
+  if(h<bottom)box(grout,recessX-1.01,h,237.6,.08,.075,36.6);
+  else box(grout,face-.01,h,(start+end)/2,.08,.075,end-start);
  }
  box(alu,-113,3.43,238.2,28,.2,1.46,.08);box(dark,-113,3.56,238.2,26,.1,.68);
  const pipe=(x,y,z,r,l)=>{const o=cyl(alu,x,y,z,r,l);o.rotation.z=Math.PI/2;return o;};
- pipe(-79,78,237.5,.48,14.8);pipe(-72.2,78,237.5,1.76,.64);
- cyl(alu,-86.25,77.1,237.5,.52,2.4);cyl(alu,-86.25,75.7,237.5,5.45,.76);
- cyl(dark,-86.25,75.24,237.5,5.12,.22);
- pipe(-72.65,44,237.5,3.5,1);pipe(-74,44,237.5,.91,2);
- box(alu,-75,42.9,237.5,.39,3.56,.66,.12);
+ const spray=(start+end)/2;
+ pipe(face-7,78,spray,.48,14.8);pipe(face-.2,78,spray,1.76,.64);
+ cyl(alu,face-14.25,77.1,spray,.52,2.4);cyl(alu,face-14.25,75.7,spray,5.45,.76);
+ cyl(dark,face-14.25,75.24,spray,5.12,.22);
+ pipe(face-.5,44,spray,3.5,1);pipe(face-2,44,spray,.91,2);
+ box(alu,face-3,42.9,spray,.39,3.56,.66,.12);
  for(const y of [4.1,78])box(frame,-113,y,glassZ,83.9,1.14,1.34,.1);
  for(const x of [-154,-72])box(frame,x,41,glassZ,.85,74,1.23,.15);
  box(glass,-92.9,41,219.8,42.1,73.4,.43);

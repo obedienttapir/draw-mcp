@@ -38,9 +38,10 @@ def run(page, covers):
     assert measure['geometry']['bay'][1] == [73, 162.75]
     assert measure['geometry']['bay'][4] == [202, 161.75]
     assert page.evaluate("object('Laundry · 84¾ inch ceiling').position.y") == 84.75
-    assert page.evaluate("object('Facing wall · capped drain and supplies').position.toArray()") == [-16.5,14,252.5]
+    assert page.evaluate("object('Wall D · capped drain and supplies').position.toArray()") == [-64,14,237.25]
+    assert page.evaluate("object('Wall D · capped drain and supplies').rotation.y") == math.pi/2
     assert page.evaluate("""()=>{const g=object('Laundry · recessed niche back');
-        return g.position.z-g.geometry.parameters.depth/2}""") == 263.75
+        return g.position.x+g.geometry.parameters.width/2}""") == -75.25
     assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]") == 166
     assert page.evaluate("object('Electrolux · dryer').matrixWorld.elements[14]") == 193.5
     assert page.evaluate('leaf().rotation.y') == -math.pi / 2
@@ -56,14 +57,20 @@ def run(page, covers):
     assert page.evaluate('slab().material.roughness') == .48
     button('Bare floor')
     view = page.get_by_label('Laundry view', exact=True)
-    for v in ('facing','entry','above','connections'):
+    for v in ('corner','facing','entry','above','connections'):
         view.select_option(v)
         page.evaluate('render()')
         assert page.evaluate("object('Electrolux washer and dryer').visible") == (v != 'connections')
         assert page.evaluate("m.camera().position.toArray().every(Number.isFinite)")
+        if v == 'facing':
+            assert page.evaluate("m.camera().getWorldDirection(m.camera().position.clone()).x") < -.95
     button('Sizes')
     assert page.locator('#laundrySheet').is_visible()
     assert page.locator('#laundrySheet .different').count() == 2
+    assert 'Drain from D/E corner' in page.locator('#laundrySheet').inner_text()
+    assert page.evaluate("""()=>{const s=document.querySelector('#laundrySheet svg'),
+        cut=s.querySelector('rect').getBBox(), p=s.querySelector('circle').getBBox();
+        return cut.width>cut.height && p.y<cut.y && p.x>cut.x && p.x+p.width<cut.x+cut.width}""")
     button('Cinema & rooms')
     assert page.locator('#dimensions svg').text_content().count('31.75″') == 2
     button('View TV alcove')

@@ -13,16 +13,16 @@ The planner opens with the washer on the left and the dryer on the right as seen
 | A · hinge side | 5½″ | 5½″ |
 | B · partition | 71¼″ | 71¼″ |
 | C · bathroom step | 24½″ | 24½″ |
-| D · beyond step | 55½″ | 56¼″ |
-| E · facing wall | 62¾″ | 62¾″ |
+| D · niche and sink plumbing | 55½″ | 56¼″ |
+| E · plain end wall | 62¾″ | 62¾″ |
 | F · end return | 24½″ | 24½″ |
 | G · setback | 34¼″ | 34¼″ |
 | H · appliance wall | 103″ | 103″ |
 | I · latch side | 36½″ | 37″ |
 
-The horizontal runs differ by ¾″ and the vertical runs by ½″ on the sketch. The model absorbs those differences at D and I. On E the niche is 11¼″ deep, with the drain centre 15¼″ from the left and 14″ above the floor. On H the 12″ water box starts 43″ from the door end and the dryer outlet is 27″ from the far end. The vent centre is about 9″ up. The niche opening, appliance sizes and positions, unmarked service locations, light placement, casing and other details are photo estimates. Verify them on site before ordering or building.
+The horizontal runs differ by ¾″ and the vertical runs by ½″ on the sketch. The model absorbs those differences at D and I. The niche is on the right-hand wall D as you enter the laundry. Wall E is plain. The niche is 11¼″ deep. Facing D, the drain centre is 15¼″ from the corner with E and 14″ above the floor. The model assumes a tiled projection behind the niche because its depth exceeds the estimated 7″ partition. The shower pan and sliding glass retain their previous dimensions. On H the 12″ water box starts 43″ from the door end and the dryer outlet is 27″ from the far end. The vent centre is about 9″ up. The niche opening, appliance sizes and positions, unmarked service locations, light placement, casing and other details are photo estimates. Verify them on site before ordering or building.
 
-Append `#laundry`, `#connections`, `#laundry-sizes`, `#wet`, `#alcove` or `#sizes` to the page address to start on the corresponding view. The room menu also opens the bedroom layouts, furniture editor and both cinema sectionals.
+Append `#laundry`, `#corner`, `#niche`, `#connections`, `#laundry-sizes`, `#wet`, `#alcove` or `#sizes` to the page address to start on the corresponding view. The room menu also opens the bedroom layouts, furniture editor and both cinema sectionals.
 
 ### Rendering
 
