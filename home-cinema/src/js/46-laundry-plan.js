@@ -34,6 +34,45 @@ function onLaundryFloor(x,z){
   return laundry.rects.some(([l,s,r,n])=>x>=l && x<=r && z>=-n && z<=-s);
 }
 function inAppliance(x,z){
-  const L=laundry;
-  return x>L.side-L.unitDepth && L.units.some(offset=>Math.abs(z-L.near-offset)<=L.unitWidth/2);
+  return laundryObstacles().some(([l,s,r,n])=>x>l&&x<=r&&-z>=s&&-z<n);
+}
+
+// Options share the surveyed shell. Positions on H increase to the right
+// when facing the machines. Positions on D start in the D/E corner.
+const laundryDesigns=[
+  {id:'tidepool',name:'Tidepool',paint:'#137376',contrast:'#8fc9bc',metal:'#d6a259',wood:'#c6925d',
+   tile:'24″ square porcelain with looping waves',rate:'Two sorting bins',
+   sink:'26″ fluted fireclay apron sink with a brass bridge tap',tower:23,
+   storage:'Twin pull-out hampers and a deep broom cupboard keep the folding surface clear.',
+   rails:[[27,100,70,12.5]]},
+  {id:'confetti',name:'Confetti',paint:'#be4d36',contrast:'#efaa8d',metal:'#c3c6c5',wood:'#935633',
+   tile:'24 × 48″ porcelain with oversized terrazzo chips',rate:'Longest single rail',
+   sink:'24″ stainless undermount with a pull-down spray and drain grooves',tower:17,
+   storage:'Three utility drawers, a hamper and open walnut cubbies put everyday supplies within reach.',
+   rails:[[10,100,70,12.5]]},
+  {id:'bloom',name:'Bloom',paint:'#6960aa',contrast:'#bbb5e6',metal:'#c79a56',wood:'#d0a16f',
+   tile:'24″ square porcelain with oversized daisies',rate:'Most hanging space',
+   sink:'26″ smooth butter-yellow apron basin with a high arc tap',tower:14,
+   storage:'Deep drawers and a slim upright cupboard leave a wider landing beside the basin. Lift the front pole out to reach the back one.',
+   rails:[[43,100,70,9.5],[43,100,68,27]]}
+];
+function laundryDesign(){
+  return laundryDesigns.find(o=>o.id===state.laundryDesign);
+}
+function laundryFit(design){
+  const L=laundry, width=L.edges.H, dryer=width-2.25-L.unitWidth/2;
+  const units=[dryer-L.unitWidth-1,dryer], top=L.unitHeight+2.25;
+  const towerEnd=L.edges.D-.5, towerStart=towerEnd-design.tower;
+  return {units,top,depth:33.5,left:.5,right:width-.5,baseEnd:units[0]-L.unitWidth/2-1,
+    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,
+    board:{x:L.side-22,y:top+1.25,z:L.near+2.25,width:14,length:39},
+    pole:design.rails.reduce((n,[a,b])=>n+b-a,0)};
+}
+// Plan rectangles use negative world Z. Both walk mode and the editor use
+// the same occupied areas, including the glass projecting past the worktop.
+function laundryObstacles(design=laundryDesign()){
+  const L=laundry, fit=design && laundryFit(design);
+  const rects=(fit||L).units.map(x=>[L.side-L.unitDepth,-L.near-x-L.unitWidth/2,L.side,-L.near-x+L.unitWidth/2]);
+  if(fit)rects.push([L.side-fit.depth,-L.turn,L.side,-L.near],[L.end,-L.far,L.end+fit.sinkDepth,-L.step]);
+  return rects;
 }

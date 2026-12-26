@@ -3,6 +3,8 @@
 // ===================================================================
 initMaterials();
 const restored = loadSaved();
+const laundryLink=laundryDesigns.find(o=>location.hash==='#'+o.id);
+if(laundryLink)state.laundryDesign=laundryLink.id;
 initControls();
 
 initPipeline();                                       // composers: quick frames while moving, full frames when still (52-render)
@@ -59,6 +61,7 @@ else {
   const views={'#niche':'facing','#corner':'corner','#connections':'connections'};
   jumpRoom(5,views[location.hash]||'room');
   if(location.hash==='#laundry-sizes')showDimensions('laundry');
+  if(location.hash==='#designs')compareLaundry();
 }
 
 /** Switch display quality; lights are rebuilt for the chosen path. */

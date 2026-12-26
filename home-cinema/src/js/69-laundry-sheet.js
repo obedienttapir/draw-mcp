@@ -8,12 +8,27 @@ function laundryDrawing(){
   const dim=(key,x,y,r=0)=>label(x,y,key+'  '+scaleText(L.edges[key]),r);
   const rect=(x,y,w,h,attrs)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+attrs+'/>';
   const path=(d,color,width=1)=>'<path d="'+d+'" stroke="'+color+'" fill="none" stroke-width="'+width+'"/>';
-  const swing=k*L.door;
+  const swing=k*L.door,design=laundryDesign(),fit=design&&laundryFit(design);
+  let furniture='';
+  if(fit){
+    const {left,right,depth,towerStart,towerEnd,sinkDepth,board}=fit;
+    const swatch='fill="'+design.paint+'"';
+    const caption=(x,y,t)=>'<g fill="#fff" font-size="10" font-family="system-ui" text-anchor="middle">'+label(x,y,t)+'</g>';
+    furniture=rect(X(L.near+left),Y(L.side),k*(right-left),k*depth,swatch)+
+      rect(X(L.far-towerEnd),Y(L.end+sinkDepth),k*(towerEnd-towerStart),k*sinkDepth,swatch)+
+      rect(X(L.far-towerStart),Y(L.end+sinkDepth),k*(towerStart-.5),k*sinkDepth,'fill="#fff6e9"')+
+      rect(X(L.drainZ)-23,Y(L.end+21),46,33,'rx="5" fill="#687f81"')+
+      caption(X(L.drainZ),Y(L.end+11),'Sink')+
+      caption(X(L.far-(towerEnd+towerStart)/2),Y(L.end+10),'Tall')+
+      caption(X(L.near+22),Y(L.side-9),'Counter')+
+      rect(X(board.z),Y(board.x+board.width/2),k*board.length,k*board.width,'rx="6" fill="none" stroke="#fff" stroke-dasharray="4 3"')+
+      caption(X(board.z+board.length/2),Y(board.x)+3,'Ironing');
+  }
   const line=[a,b,c,d,e,f,g,h,i,j].map(v=>v.join(',')).join(' ');
   return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laundry plan with A through I wall lengths" viewBox="0 0 380 313">'+
     '<polygon points="'+line+'" fill="#e6d6c0"/>'+
     rect(X(N.zMin),Y(L.end),k*N.width,k*N.depth,'fill="#e2c699" stroke="#875d36" stroke-dasharray="3 2"')+
-    L.units.map((u,index)=>{
+    furniture+(fit||L).units.map((u,index)=>{
       const x=X(u+L.near);
       return rect(x-k*L.unitWidth/2,i[1]+8,k*L.unitWidth,k*L.unitDepth-11,'rx="3" fill="#534d48"')+
         rect(x-23,i[1]+k*L.unitDepth-5,46,6,'rx="3" fill="#ac9985"')+
@@ -40,8 +55,24 @@ function laundrySheet(row,sub){
       h('td',{},key),h('td',{},scaleText(L.edges[key])),h('td',{},scaleText(laundryTape[key]))));
   }
   const table=h('table',{},h('thead',{},h('tr',{},['Wall','Model','Sketch'].map(t=>h('th',{},t)))),body);
-  const drain=L.far-L.drainZ;
-  sheet.append(plan,h('p',{class:'figNote'},'The niche is on wall D, shared with the shower. The blue dot marks the drain, measured from the corner with E.'),
+  const drain=L.far-L.drainZ, design=laundryDesign();
+  if(design){
+    const fit=laundryFit(design);
+    sheet.append(h('h3',{},design.name+' · proposed fit'));
+    sheet.append(plan,
+      h('p',{class:'figNote'},'The dashed board folds up against I. The blue dot marks the drain below the niche.'),
+      row('H · worktop',scaleText(fit.right-fit.left)+' × '+scaleText(fit.depth)),
+      row('Counter height',scaleText(fit.top)),
+      row('H · washer / dryer centres',fit.units.map(scaleText).join(' / ')),
+      row('H · nominal hanging length',design.rails.map(([a,b])=>scaleText(b-a)).join(' + ')),
+      row('Counter to pole',design.rails.map(r=>scaleText(r[2]-fit.top)).join(' / ')),
+      row('I · folding board',fit.board.length+'″ × '+fit.board.width+'″'),
+      row('D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight)),
+      h('p',{},'Machine centres are measured from the door end. Check the actual pair, side gaps, exhaust offset, counter support and shutoff access on site. Try the board at about 42″ high before fixing the hinge.'),
+      h('h3',{},'Room and services'));
+  }
+  if(!design)sheet.append(plan,h('p',{class:'figNote'},'The niche is on wall D, shared with the shower. The blue dot marks the drain, measured from the corner with E.'));
+  sheet.append(
     row('Ceiling throughout',scaleText(L.ceiling)),row('Door opening',scaleText(L.door)),
     row('Niche depth',scaleText(N.depth)),row('Drain from D/E corner',scaleText(drain)),row('Drain above floor',scaleText(L.drainY)),
     h('h3',{},'Appliance wall H'),

@@ -100,3 +100,63 @@ test('the ZIP contains only the current, byte-identical index.html',()=>{
   assert.deepEqual(Object.keys(archive),['index.html']);
   assert.ok(readFileSync(new URL('../index.html',import.meta.url)).equals(archive['index.html']));
 });
+
+test('the three laundry designs use the same shell, service points and appliance envelopes',()=>{
+  const L=evaluate('laundry');
+  const options=evaluate(`laundryDesigns.map(d=>{
+    state.laundryDesign=d.id;
+    const fit=laundryFit(laundryDesign());
+    return {fit,room:laundry,rails:d.rails,sheet:laundryDrawing(),obstacles:laundryObstacles()};
+  })`);
+  assert.equal(options.length,3);
+  assert.deepEqual(options.map(o=>o.fit.pole),[73,90,114]);
+  for(const {fit,room,rails,sheet,obstacles} of options){
+    assert.deepEqual(room,L);
+    assert.equal(fit.right-fit.left,102);
+    assert.deepEqual(fit.units,[59.25,87.25]);
+    assert.equal(fit.units[0]-L.unitWidth/2-fit.baseEnd,1);
+    assert.equal(fit.units[1]-fit.units[0]-L.unitWidth,1);
+    assert.equal(fit.right-.75-(fit.units[1]+L.unitWidth/2),1);
+    assert.equal(fit.top-1.25-L.unitHeight,1);
+    assert.ok(fit.depth<L.edges.G && fit.depth+3<L.edges.I);
+    assert.equal(fit.towerHeight,L.ceiling-.5);
+    assert.ok(fit.towerStart>L.niche.left+L.niche.width && fit.towerEnd<L.edges.D);
+    assert.ok(fit.sinkDepth<L.edges.C);
+    assert.equal(L.side-L.unitDepth-L.partition,37);
+    assert.equal(L.side-L.unitDepth-(L.end+fit.sinkDepth),37.75);
+    assert.ok(obstacles.every(([a,b,c,d])=>[[a,b],[a,d],[c,b],[c,d]].every(
+      ([x,y])=>L.rects.some(([l,s,r,n])=>x>=l&&x<=r&&y>=s&&y<=n))));
+    assert.match(sheet,/Ironing/);
+    assert.match(sheet,/Sink/);
+    assert.match(sheet,/H  103″/);
+    assert.match(sheet,/D  56.25″/);
+    const B=fit.board;
+    // The switch on I, upper doors on H and the stowed board are side by side.
+    assert.ok(B.x-B.width/2>L.latch+5.25+1.42 && B.x+B.width/2<L.side-13.7);
+    assert.ok(B.y+B.length<L.ceiling && B.y-1>fit.top);
+    assert.ok(B.z+B.length<L.near+fit.baseEnd);
+    // Even the rectangular swept envelope, including the rubber feet,
+    // clears each rail's end cap throughout the 90 degree motion.
+    const rim=.15, cap=.75, toWall=L.side-B.x-B.width/2-rim;
+    const sweep=Math.hypot(B.length+rim,B.y-fit.top);
+    for(const [start,end,height,depth] of rails){
+      // These two axes bound the entire arc, including the intermediate angles.
+      assert.ok(depth+cap<toWall || L.near+start-cap>B.z+sweep);
+      for(let angle=0;angle<=90;angle++){
+        const theta=angle*Math.PI/180;
+        const endZ=B.z+(B.length+rim)*Math.sin(theta)+(B.y-fit.top)*Math.cos(theta);
+        assert.ok(depth+cap<toWall || endZ<L.near+start-cap);
+      }
+      assert.ok(height-fit.top>27 && end<=L.edges.H);
+    }
+  }
+});
+test('walk obstacles follow the new pair, counter and sink, then return to the original',()=>{
+  const states=evaluate(`['','tidepool','confetti','bloom',''].map(id=>{
+    state.laundryDesign=id;
+    return [[6,134],[-55,239],[8,214],[-18,142],[-20,207],[-18,248]].map(([x,z])=>wetWalk(x,z));
+  })`);
+  assert.deepEqual(states[0],[true,true,true,true,true,true]);
+  for(const current of states.slice(1,4))assert.deepEqual(current,[false,false,false,true,true,true]);
+  assert.deepEqual(states[4],states[0]);
+});

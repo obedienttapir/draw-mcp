@@ -91,8 +91,60 @@ def run(page, covers):
     assert page.evaluate("m.mode()") == 'walk'
     page.locator('#mode-orbit').tap()
     assert page.evaluate("m.mode()") == 'orbit'
+    # The proposals must be reversible, not replacements for the existing room.
+    original=page.evaluate("m.dimensions().laundry")
+    other=page.evaluate("JSON.stringify([m.state().items,m.state().room,m.state().finish])")
+    button('3 designs')
+    assert page.locator('#laundryOptions article').count() == 3
+    button('View Tidepool')
+    pick=page.get_by_label('Laundry design',exact=True)
+    for key in ('tidepool','confetti','bloom'):
+        if pick.input_value()!=key:
+            pick.select_option(key)
+        page.evaluate('render()')
+        assert page.evaluate("m.dimensions().laundry")==original
+        assert page.evaluate("JSON.stringify([m.state().items,m.state().room,m.state().finish])")==other
+        assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==184.25
+        assert page.evaluate("object('Electrolux · dryer').matrixWorld.elements[14]")==212.25
+        assert page.evaluate("object('D · deep basin').matrixWorld.elements[14]")==237.25
+        assert page.evaluate("object('D · deep basin').parent.position.x")==-64
+        assert page.evaluate("slab().material.map.repeat.x")==1/48
+        assert page.evaluate("slab().material.map.image.width")==960
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    button('Undo')
+    assert pick.input_value()=='confetti'
+    view.select_option('ironing')
+    button('Open board')
+    page.evaluate('render()')
+    assert page.evaluate("object('I · folding ironing board').rotation.x")==math.pi/2
+    button('Stow board')
+    view.select_option('above')
+    page.evaluate('render()')
+    assert page.evaluate("!object('D · niche and upright cupboard').visible")
+    assert page.evaluate("object('D · cupboard in cutaway').visible")
+    assert page.evaluate("!object('H · wall storage and rails').visible")
+    assert page.evaluate("object('I · ironing bracket').visible===false")
+    view.select_option('connections')
+    page.evaluate('render()')
+    assert not page.evaluate("object('I · ironing bracket').visible")
+    assert not page.evaluate("object('Electrolux washer and dryer').visible")
+    assert page.evaluate("object('H · electrical, water and vent').visible")
+    view.select_option('facing')
+    page.evaluate('render()')
+    assert page.evaluate("object('I · folding ironing board').rotation.x")==0
+    assert page.evaluate("object('I · ironing bracket').visible")
+    assert page.evaluate("m.camera().getWorldDirection(m.camera().position.clone()).x") < -.95
+    button('Sizes')
+    assert '102″ × 33.5″' in page.locator('#laundrySheet').inner_text()
+    assert 'Ironing' in page.locator('#laundrySheet svg').text_content()
+    button('Close dimensions')
+    pick.select_option('original')
+    page.evaluate('render()')
+    assert page.evaluate("!object('D · deep basin') && !object('I · folding ironing board')")
+    assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==166
+    assert page.evaluate("slab().material.roughness")==.98
     assert not errors, errors
-    print('Offline room meshes, door, flooring, views, dimension sheets and walk mode passed.')
+    print('Offline room meshes, door, flooring, views, dimension sheets, walk mode and laundry options passed.')
 
 
 if __name__ == '__main__':

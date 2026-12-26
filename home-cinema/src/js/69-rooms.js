@@ -56,11 +56,23 @@ function updateHouseNav(){
  }
  if(k===6)btn('Both rooms',()=>jumpRoom(0,'wet'));
  if(k===5){
+   const design=laundryDesign();
+   if(!design&&shot==='ironing')shot='entry';
+   actions.append(h('button',{class:'laundryOptions',onclick:compareLaundry},design?'Compare':'3 designs'));
+   if(design)actions.append(roomMenu('Laundry design',[
+     ...laundryDesigns.map(o=>[o.id,o.name]),['original','Original room']
+   ],id=>chooseLaundry(id==='original'?'':id),design.id));
    actions.append(roomMenu('Laundry view',[
-     ['room','Washer & dryer'],['corner','D/E corner'],['facing','Niche · wall D'],['connections','Hookups on H'],
-     ['entry','Doorway'],['above','Overhead'],['wet','Both rooms']
+     ['room',design?'Counter & pair':'Washer & dryer'],['corner',design?'Floor & sink':'D/E corner'],
+     ['facing',design?'Sink alcove':'Niche · wall D'],['connections','Hookups on H'],
+     ['entry','Doorway'],...(design?[['ironing','Ironing board']]:[]),['above','Overhead'],['wet','Both rooms']
    ],v=>jumpRoom(v==='wet'?0:5,v),shot));
-   btn(state.laundryTile?'Bare floor':'Tile preview',()=>{
+   if(design)btn(state.ironingOpen?'Stow board':'Open board',()=>{
+     pushHistory();state.ironingOpen=!state.ironingOpen;commit();
+     if(mode!=='orbit'||shot!=='ironing'&&shot!=='above')jumpRoom(5,'ironing');
+     else invalidate(3);
+   });
+   else btn(state.laundryTile?'Bare floor':'Tile preview',()=>{
      pushHistory();state.laundryTile=!state.laundryTile;commit();invalidate(3);
    });
  }
@@ -94,20 +106,30 @@ function updateHouseNav(){
 // Keep the hall viewpoint fixed when the device rotates. Only the field
 // of view changes. The distance and pan the user picked are preserved.
 function utilityFov(aspect,pair){
+ if(roomKey===5&&shot==='above'&&laundryDesign()){
+   return 2*Math.atan(Math.max(145,166/Math.max(.15,aspect))/(2*280))/DEG;
+ }
  const size=pair?Math.max(352,310/Math.max(.15,aspect)):Math.max(290,191/Math.max(.15,aspect));
  return 2*Math.atan(size*Math.tan(25*DEG)/(pair?540:350))/DEG;
 }
 // Eye and target in world coordinates. Preserve the horizontal field on narrow phones.
 function laundryPose(view,aspect){
  const small=aspect<.85;
- const [x,y,z,u,h,t,vertical,horizontal]={
+ const design=laundryDesign();
+ const furnished={
+   room:small?[-38,48,202,0,41,192,90,81]:[-38.6,44,183,0,41,178,103,114],
+   corner:[-4,67,179,-38,20,230,82,61],
+   facing:[-3.6,47,224,-53,42,224,102,82],
+   ironing:[-30,58,175,12,52,145,71,63]
+ };
+ const [x,y,z,u,h,t,vertical,horizontal]=(design&&furnished[view])||{
     room:[-41,39,212,-1,24.3,188,67,61],
     corner:[-7,54,193,-51,41,247,73,59],
     facing:[10,48,218,laundry.end,41,(laundry.step+laundry.far)/2,74,48],
     entry:[-18,55,210,-17,38,125,65,44],
     connections:[-37,44,181,32,37,179,70,83],
  }[view];
- const fov=clamp(2*Math.atan(Math.tan(horizontal*DEG/2)/aspect)/DEG,vertical,small?124:90);
+ const fov=clamp(2*Math.atan(Math.tan(horizontal*DEG/2)/aspect)/DEG,vertical,small?(design?128:124):design?106:90);
  return {eye:new THREE.Vector3(x,y,z),target:new THREE.Vector3(u,h,t),fov};
 }
 function jumpRoom(k,v='room'){
@@ -118,6 +140,11 @@ function jumpRoom(k,v='room'){
  if(k===5&&v!=='above'){
    const pose=laundryPose(v,a);
    camera.position.copy(pose.eye);controls.target.copy(pose.target);camera.fov=pose.fov;
+ }else if(k===5&&v==='above'&&laundryDesign()){
+   // Align H along the top as on the measurement sheet.
+   controls.target.set((laundry.end+laundry.side)/2,18,(laundry.far+laundry.near)/2);
+   camera.position.copy(controls.target).add(new THREE.Vector3(-75,270,0));
+   camera.fov=utilityFov(a,false);
  }else if(v==='wet'||k===5||k===6){
    // View from the hallway, matching the reference orientation.
    const pair=v==='wet',b=pair?[-49,186.4,24]:k===6?[-101,191,26]:[-14,190,24];

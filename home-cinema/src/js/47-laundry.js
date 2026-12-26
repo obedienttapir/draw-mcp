@@ -156,19 +156,40 @@ function buildLaundry(house,interior,wall,slab,H){
   const outletWall=laundryGroup(interior,'Laundry · receptacle',L.partition,0,L.near,Math.PI/2);
   laundryPlate(outletWall,-36,47,'duplex');
   batchParts(switchWall);batchParts(outletWall);batchParts(lightTrim);
-  const Hwall=laundryGroup(house,'H · appliance wall',L.side,0,L.near,-Math.PI/2);
+  const furnishings=laundryGroup(house,'Laundry · furnishing options');
+  FX.laundry={base,sill,fixtures,furnishings};
+  fitLaundry();
+}
+function fitLaundry(){
+  const fx=FX.laundry,L=laundry,design=laundryDesign(),fit=design&&laundryFit(design);
+  disposeGroup(fx.furnishings);
+  const Hwall=laundryGroup(fx.furnishings,'H · appliance wall',L.side,0,L.near,-Math.PI/2);
   const pair=laundryGroup(Hwall,'Electrolux washer and dryer');
   const laundryHookups=laundryGroup(Hwall,'H · electrical, water and vent');
-  buildLaundryHookups(laundryHookups,pair,L);
-  for(const [index,x] of L.units.entries())buildFrontLoader(pair,x,index===1,L);
+  const machines=design?{...L,units:fit.units}:L;
+  buildLaundryHookups(laundryHookups,pair,machines,!!design);
+  for(const [i,x] of machines.units.entries())buildFrontLoader(pair,x,i===1,machines);
   const accessories=laundryGroup(pair,'Laundry · towels, detergent and basket');
-  laundryAccessories(accessories,L);
-  FX.laundry={base,sill,pair,accessories,laundryHookups};
+  let board,upper,tower;
+  if(design){
+    const m=laundryMaterials(design);
+    upper=laundryCounter(laundryGroup(pair,'H · worktop and storage'),m,fit);
+    tower=laundrySink(laundryGroup(fx.furnishings,'D · sink and tall storage',L.end,0,L.far,Math.PI/2),m,fit);
+    board=laundryBoard(fx.furnishings,m,fit);
+  }else laundryAccessories(accessories,L);
+  fx.fixtures.visible=!design;
+  Object.assign(fx,{pair,accessories,laundryHookups,board,upper,tower,design});
 }
 function syncLaundry(cut){
-  const {base,sill,pair,accessories}=FX.laundry;
-  base.material=sill.material=state.laundryTile?wetTile():laundryConcrete();
+  const {base,sill,pair,accessories,board,upper,tower,design,laundryHookups}=FX.laundry;
+  base.material=sill.material=design?laundryPorcelain(design):state.laundryTile?wetTile():laundryConcrete();
   pair.visible=!(roomKey===5&&shot==='connections'&&mode==='orbit');
+  if(board){
+    upper.visible=tower.upper.visible=!cut;
+    tower.cut.visible=cut;
+    board.parent.visible=pair.visible&&(!cut||!!state.ironingOpen);
+    board.rotation.x=state.ironingOpen?Math.PI/2:0;
+  }
   accessories.visible=!cut || (roomKey===5&&mode==='orbit');
-  FX.laundry.laundryHookups.visible=!cut;
+  laundryHookups.visible=!cut;
 }

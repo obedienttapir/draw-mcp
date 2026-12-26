@@ -54,8 +54,7 @@ function fitsRoom(it, x = it.x, y = it.y, rot = it.rot) {
   const fits=b=>fp.every(([a,c])=>insideBox(b,a,c));
   if([houseRooms[2],houseRooms[3],...storageSections(),houseRooms[7],...wetBounds.bath].some(fits))return true;
   if(wetBounds.laundry.some(fits)){
-    const L=laundry;
-    return L.units.every(d=>!convexOverlap(fp,rectPoly(L.side-L.unitDepth,-L.near-d-L.unitWidth/2,L.side,-L.near-d+L.unitWidth/2)));
+    return laundryObstacles().every(b=>!convexOverlap(fp,rectPoly(...b)));
   }
   const poly = geom().outline;
   if (!fp.every((p) => pointInPoly(p, poly))) return false;

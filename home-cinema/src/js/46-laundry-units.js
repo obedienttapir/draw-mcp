@@ -1,6 +1,6 @@
 // The connections stay on H when the appliances are hidden. Their flexible
 // leads and the ribbed exhaust hose move with the machines.
-function buildLaundryHookups(wall,pair,L){
+function buildLaundryHookups(wall,pair,L,finished){
   const {mat,box,disc,white,black}=houseTools(wall), W=L.water;
   const metal=mat('#a6a6a5',.56),x=W.left+W.width/2, y=W.bottom+W.height/2;
   box(mat('#bcb5a9'),x,y,.054,W.width,W.height,.11);
@@ -14,14 +14,17 @@ function buildLaundryHookups(wall,pair,L){
     laundryPipe(pair,mat('#515254'),[[tap,y-.48,1.8],[tap,y-1.2,2.86],[tap,y-6,3.06],[L.units[0]+sign*3,28,3.18],[L.units[0]+sign*3,28,4.6]],.35);
   }
   disc(black,x,y-.7,.3,1,.32);
-  laundryPipe(pair,mat('#595757'),[[x,y-.7,.4],[x,y+.33,2.3],[x,y-3,3],[x-2,17,3],[x-3,11,4.3]],.71);
+  laundryPipe(pair,mat('#595757'),[[x,y-.7,.4],[x,y+.33,2.3],[x,y-3,3],[x-2,17,3],[finished?L.units[0]-6:x-3,11,4.3]],.71);
   laundryPlate(wall,W.left+W.width+3,y,'duplex');
   laundryPlate(wall,L.dryerPower,14,'dryer');
   const v=L.vent,h=L.ventY;
   disc(metal,v,h,.35,2.62,.68);disc(black,v,h,.72,2.07,.14);
   laundryPipe(pair,black,[[W.left+W.width+3,y+.9,.37],[58,y+.7,2],[56,30,3],[52,28,4.6]],.19);
-  laundryPipe(pair,black,[[L.dryerPower,14,.49],[76,13,2.9],[80,5,3],[86,3,4],[85,14,5],[77,23,4.5]],.32);
-  const curve=new THREE.CatmullRomCurve3([[v,h,.6],[v,h,3],[v-1.5,h-2,5],[v-5,4.3,4.5],[v-9,3.4,2.3],[73,4.5,2.2],[69,5,4.56]].map(a=>new THREE.Vector3(...a)));
+  laundryPipe(pair,black,[[L.dryerPower,14,.49],[76,13,2.9],[80,5,3],[86,3,4],[85,14,5],[finished?L.units[1]-6:77,23,4.5]],.32);
+  // The original long duct is replaced by a short offset at the same vent.
+  const route=finished?[[v,h,.6],[v,h,1.6],[v-1,h-.5,2],[L.units[1]+1,7,2.05],[L.units[1],6,2.65],[L.units[1],6,4.56]]:
+    [[v,h,.6],[v,h,3],[v-1.5,h-2,5],[v-5,4.3,4.5],[v-9,3.4,2.3],[73,4.5,2.2],[69,5,4.56]];
+  const curve=new THREE.CatmullRomCurve3(route.map(a=>new THREE.Vector3(...a)));
   const segments=134,sides=12,duct=new THREE.TubeGeometry(curve,segments,2,sides,false);
   const p=duct.attributes.position,normal=duct.attributes.normal;
   for(let i=0;i<p.count;i++){
