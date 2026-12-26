@@ -1,27 +1,43 @@
-# Basement Cinema Planner
+# Basement Planner
 
-An interactive three.js model of the basement home cinema (Room 1 on the foundation plan, plus the strip past the W200 steel beam up to the fireplace wall). Use it to try furniture layouts, TV sizes, finishes and lighting before building.
+Download [index.html](index.html) and open it in a recent WebGL 2 browser. If a phone opens a file preview, download [the ZIP](Basement-Planner.zip) and extract the HTML file first. The page includes three.js, the renderer, its initial views and the model. It works offline. The latest layout stays in browser storage. Use **Layout code** to transfer it between browsers.
 
-Open `index.html` in a recent desktop or mobile browser. It loads three.js 0.186 and the fonts from public CDNs, so it needs an internet connection. Nothing else to install.
+### Room 5 · Laundry
+
+The planner opens with the washer on the left and the dryer on the right as seen from the aisle. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. **Tile preview** switches the floor finish without replacing the bare concrete in the initial layout.
+
+**Sizes → Laundry A–I** compares the photographed sketch with the built polygon. The plan keeps the hall, furnace partition and the four controlling wall lengths fixed. The 30″ door opens into the laundry. The ceiling is 84¾″ across the room.
+
+| Finished face | Sketch | Model |
+| --- | ---: | ---: |
+| A · hinge side | 5½″ | 5½″ |
+| B · partition | 71¼″ | 71¼″ |
+| C · bathroom step | 24½″ | 24½″ |
+| D · beyond step | 55½″ | 56¼″ |
+| E · facing wall | 62¾″ | 62¾″ |
+| F · end return | 24½″ | 24½″ |
+| G · setback | 34¼″ | 34¼″ |
+| H · appliance wall | 103″ | 103″ |
+| I · latch side | 36½″ | 37″ |
+
+The horizontal runs differ by ¾″ and the vertical runs by ½″ on the sketch. The model absorbs those differences at D and I. On E the niche is 11¼″ deep, with the drain centre 15¼″ from the left and 14″ above the floor. On H the 12″ water box starts 43″ from the door end and the dryer outlet is 27″ from the far end. The vent centre is about 9″ up. The niche opening, appliance sizes and positions, unmarked service locations, light placement, casing and other details are photo estimates. Verify them on site before ordering or building.
+
+Append `#laundry`, `#connections`, `#laundry-sizes`, `#wet`, `#alcove` or `#sizes` to the page address to start on the corresponding view. The room menu also opens the bedroom layouts, furniture editor and both cinema sectionals.
 
 ### Rendering
 
-- **Progressive**: while you move the camera (or drag a piece) the planner draws quick frames at whatever resolution keeps up, and the moment you stop it draws the full-quality picture. Nothing is drawn while nothing changes, and the flame animates only while the fireplace is on screen.
-- **Bounce light**: the room is captured from its middle and used as its own ambient light, so the walls, floor and lighting scene tint everything (one bounce, with matching reflections). It's recaptured only when the room, finishes, lights or layout change.
-- **Soft shadows** from the ceiling lights, drawn once when something changes (never per frame while you orbit), and **ambient occlusion** (contact shadows in corners and under furniture) on the full-quality picture.
-- **Two display modes**, under **Lighting › Display** (remembered per browser):
-  - **Standard** (default): the ceiling lights are grouped into a few zones, three of them casting shadows, with glow; full picture at up to 1.5× resolution. Runs on any phone or laptop.
-  - **High**: every pot light (the six over the main room with their own shadows), soft area light from the LED channels and glow, full picture at up to 2× resolution.
-- ACES tone mapping, 4× MSAA on every frame, and a guard that keeps a stray invalid pixel from a fabric shader from blooming into a black blotch.
+Standard uses a single forward shader, cached finishes and batched geometry. Movement adapts to device speed. Once the camera stops, the planner restores full resolution and adds contact shadows and glow. High quality uses individual lights and room reflections. Select the mode under Lighting. Quality is saved separately on touch devices.
 
-## What's modelled
+## Cinema dimensions
+
+The straight walls before the two angled corners each measure **31¾″**. The fireplace return starts 131″ from the stairs and the exterior return starts 130″ from the stairs. The ends of those straight walls are at 162¾″ and 161¾″ respectively. At 45° the two remaining cuts take 22¼″ and 23¼″ off the 129″ opening. The resulting flat TV wall is **83½″** across, centred 137″ from the fireplace wall. The earlier design review documents show the previous estimate.
 
 | Element | Value | Source |
 | --- | --- | --- |
 | Fireplace wall → exterior wall | 228″ (19′-0″) | tape measure |
 | Staircase wall → TV wall | 185″ (15′-5″) | tape measure |
 | Ceiling | 108″ (9′) | owner |
-| TV alcove (bay) | 10′-9″ (129″) wide at the opening, 84″ flat TV wall with 45° corners, 4′-7″ (55″) deep; its notch on the exterior side is 10′-10″ from the stair-side line, with a 2′-2″ jog to the exterior wall | tape measure, plan, photos |
+| TV alcove (bay) | 10′-9″ (129″) wide at the opening, 83½″ flat TV wall with 45° corners, 4′-7″ (55″) deep; its notch on the exterior side is 10′-10″ from the stair-side line, with a 2′-2″ jog to the exterior wall | tape measure, plan, photos |
 | Alcove bulkhead | follows the bay outline, 12″ deep, underside 7′-8″ | estimated from photos |
 | Fireplace wall | 10′-11″ (131″) long: on this side of the alcove the north wall sits 1″ further back than at the notch | tape measure |
 | Fireplace nook | 3′-9″ (45″) deep, from the fireplace wall to the corner of the wall facing the stairs | tape measure |
@@ -29,7 +45,7 @@ Open `index.html` in a recent desktop or mobile browser. It loads three.js 0.186
 | Steel beam bump | 18″ wide and 12″ deep on the north wall of the fireplace pocket: its face is 9′-11″ from the pocket's south wall; beam line 33″ from the fireplace wall | tape measure, plan, photos |
 | Stairs | U-shaped: the lower flight (40″ wide) rises along the staircase wall to an intermediate floor (landing) at the 10th step, then 5 more steps rise back west over the hallway closet to the main floor (the 5th is the main floor), 15 risers in all; bottom step 3′-11″ from the wall in front; tip of the stairs 11′-6″ from the exterior wall; open on the far side with a railing over the hallway | tape measure, photos |
 | Wall facing the TV (stairs' room side) | solid floor to ceiling for 91″ from the exterior-wall corner (pink); the panel under the stairs meets the floor 128″ from the corner (blue) and is 31″ high where the solid wall ends (orange); open with a railing above the panel | tape measure |
-| Wall the stairs face (west side of the landing and hallway) | solid for 4′-4″ from its corner with the main room, then a 5′-9″ opening through to the rest of the basement; the planner shows a 3′ stub of the passage beyond (an estimate), open at the far end | tape measure |
+| Wall the stairs face (west side of the landing and hallway) | solid for 4′-4″ from its corner with the main room, then a 5′-9″ opening through to the rest of the basement; the passage continues into the hall | tape measure |
 | Stair slope | set by that 31″ panel height: about 9¼″ tread run with 8⅛″ risers (122″ floor to floor over 15 risers) | from the tape numbers |
 | Landing and upper flight | the landing spans both flights at the east end (81″ up); the upper flight is 3′-6″ wide, beside the lower one behind a 4″ pony wall, and arrives at the main floor right over the hallway's closet wall | owner, main-floor plan, photos |
 | Stair sides | the upper flight's open side is a stained cut stringer, its saw-tooth under the treads, crossing the pony-wall cap in an X as seen from the room; stained skirt boards follow the nosing line along the walls of both flights | photos |
@@ -300,6 +316,11 @@ src/js/44-series468.js Tanguay Series 468 TV console (published size, proportion
 src/js/42-decor.js     wall décor: frames, gallery wall, mirrors, shelves, sconces, acoustic panels, procedural art
 src/js/45-styles.js    style sets, upholstery library, prices, lead times, scoring, spec sheet rows
 src/js/46-decor-styles.js wall décor variants, prices and default finishes
+src/js/46-laundry-*.js   wall datums, hookups and front-loading pair
+src/js/47-extra.js    other rooms, furniture and layouts
+src/js/47-laundry.js  solid walls, niche, door, finishes and exposed plumbing
+src/js/47-wet.js      shared partition, bathroom and glass shower
+src/js/48-house.js    house shell, door controls and sectionals
 src/js/50-view.js     renderer, cameras, presets, walk mode, plan dimensions, viewing maths
 src/js/52-render.js   rendering: quick/full frames, bounce light, shadows, ambient occlusion, glow
 src/js/55-edit.js     picking, dragging, measuring, keyboard
@@ -316,6 +337,7 @@ src/js/66-room-acoustics.js  RT60, first reflections and panel spots, speaker la
 src/js/66-tune-model.js  the customer view: five qualities, findings in words, the cumulative plan, sizing
 src/js/67-tune-*.js     the Cinema tuning studio: panel, charts, maps and overlays, Hear the difference, report
 src/js/68-photo.js     photo mode: lenses, framing, straight verticals, shutter, share and scene export
+src/js/69-*.js        room views and on-screen measurement sheets
 src/js/70-main.js     boot and render loop
 presentation/         design review: renders, slide sources and a readable README
 presentation/review/  design review No. 02: PDFs and the pipeline that renders and composes them
@@ -324,7 +346,11 @@ presentation/review/  design review No. 02: PDFs and the pipeline that renders a
 The JS files are fragments of one ES module and are concatenated in name order. After editing, rebuild `index.html`:
 
 ```
-node build.mjs
+npm ci
+npm run build
+npm test
 ```
+
+For the optional browser checks, install Python Playwright and Chromium, then run `python tests/planner.py`. After changing the opening view, run `python tests/planner.py --covers` followed by `npm run build` to refresh both embedded previews.
 
 World units are inches. Plan coordinates: `x` runs from the fireplace wall toward the exterior wall, `y` from the staircase wall toward the TV wall.

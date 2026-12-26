@@ -280,6 +280,7 @@ const isCustomised = () => state.items.some(hasOverrides);
 
 // ---------------- what a piece costs, how long it takes, how big it is ----------------
 function pieceSize(item, s) {
+ if(roomTypes[item.type]){const [w,d]=houseSize(item.type,{...roomTypes[item.type].defaults,...item.p});return {text:inch(w)+' × '+inch(d),run:w};}
   const p = { ...CATALOG[item.type].defaults, ...item.p }, v = (VARIANTS[item.type] || {})[s.variant] || {};
   switch (item.type) {
     case 'sectional': return { text: `${ftin(p.back)} × ${ftin(p.ret)} L, ${inch(p.depth)} deep, ${inch(v.H)} high`, run: p.back + p.ret - p.depth };

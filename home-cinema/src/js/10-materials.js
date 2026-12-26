@@ -19,14 +19,21 @@ function canvasTex(cv, srgb = true, rep = [1, 1]) {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rep[0], rep[1]);
-  t.anisotropy = 8;
+  t.anisotropy = isFast()?4:8;
   return t;
 }
-function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// Offscreen image sources are CPU authored. Avoid a GPU-to-CPU sync when they
+// are first used as textures, particularly costly on Android.
+function mkCanvas(w, h) {
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  c.getContext('2d',{willReadFrequently:true});
+  return c;
+}
 
 /** Wood: planks (floor) or one long board face (slats). Grain runs along canvas Y. */
 function woodCanvas({ base, grain, plankCols = 0, plankRows = 0, seed = 7, size = 1024, vary = 0.22 }) {
-  const cv = mkCanvas(size, size), g = cv.getContext('2d'), r = rng(seed);
+  const res=isFast()?(plankRows?768:288):size;
+  const cv=mkCanvas(res,res),g=cv.getContext('2d'),r=rng(seed);g.scale(res/size,res/size);
   g.fillStyle = base; g.fillRect(0, 0, size, size);
   const cols = Math.max(1, plankCols), colW = size / cols;
   for (let c = 0; c < cols; c++) {
@@ -70,11 +77,17 @@ function woodCanvas({ base, grain, plankCols = 0, plankRows = 0, seed = 7, size 
 
 function noiseCanvas(size, { base = '#808080', amp = 40, blobs = 0, seed = 3, dots = 0 } = {}) {
   const cv = mkCanvas(size, size), g = cv.getContext('2d'), r = rng(seed);
-  g.fillStyle = base; g.fillRect(0, 0, size, size);
-  const img = g.getImageData(0, 0, size, size), d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amp;
-    d[i] = clamp(d[i] + n, 0, 255); d[i + 1] = clamp(d[i + 1] + n, 0, 255); d[i + 2] = clamp(d[i + 2] + n, 0, 255);
+  const rgb=new THREE.Color(base).getHex(), red=rgb>>>16, green=rgb>>8&255, blue=rgb&255;
+  const img=g.createImageData(size,size),d=new Uint32Array(img.data.buffer);
+  // Prepack the shades, including clamping, once per swatch.
+  const tones=new Uint8ClampedArray(1024),pack=new Uint32Array(tones.buffer);
+  for(let i=0;i<256;i++){
+    const n=(i/255-.5)*amp;
+    tones[i*4]=red+n;tones[i*4+1]=green+n;tones[i*4+2]=blue+n;tones[i*4+3]=255;
+  }
+  let v=seed|1;
+  for(let i=0;i<d.length;i++){
+    v^=v<<13;v^=v>>>17;v^=v<<5;d[i]=pack[v&255];
   }
   g.putImageData(img, 0, 0);
   for (let i = 0; i < dots; i++) {           // boucle loops
@@ -87,7 +100,8 @@ function noiseCanvas(size, { base = '#808080', amp = 40, blobs = 0, seed = 3, do
 
 function rugCanvas(color, pattern, seed = 11, color2 = null) {
   const size = 512, shag = pattern === 'shag', jute = pattern === 'jute';
-  const cv = noiseCanvas(size, { base: color, amp: shag ? 60 : jute ? 46 : 26, seed }), g = cv.getContext('2d');
+  const cv = noiseCanvas(isFast()?256:size, { base: color, amp: shag ? 60 : jute ? 46 : 26, seed }), g = cv.getContext('2d');
+  g.scale(cv.width/size,cv.height/size);
   const r = rng(seed + 1), light = css(shade(color, 0.22)), dark = css(shade(color, -0.25)), second = color2 || css(shade(color, -0.4));
   if (pattern === 'vintage') {
     // distressed medallion: field, layered borders, central medallion, then wear
@@ -143,7 +157,7 @@ function rugCanvas(color, pattern, seed = 11, color2 = null) {
 
 /** Dark porcelain slab with soft white veining. */
 function stoneCanvas() {
-  const size = 512, cv = noiseCanvas(size, { base: '#2c2926', amp: 14, seed: 61 }), g = cv.getContext('2d'), r = rng(62);
+  const size = isFast()?256:512, cv = noiseCanvas(size, { base: '#2c2926', amp: 14, seed: 61 }), g = cv.getContext('2d'), r = rng(62);
   for (let i = 0; i < 16; i++) {
     g.strokeStyle = `rgba(232,226,214,${0.08 + r() * 0.22})`; g.lineWidth = 0.6 + r() * 2.4;
     g.beginPath(); let x = -20, y = r() * size; g.moveTo(x, y);
@@ -292,6 +306,9 @@ const WOODS = [['#3b281b', 'Walnut'], ['#1f1813', 'Ebony'], ['#7a5a3d', 'Oak'], 
 
 const M = {};               // shared materials, rebuilt by applyFinishes()
 const TEX = {};
+function lazyTexture(slot,create){
+ Object.defineProperty(TEX,slot,{get(){const value=create(); Object.defineProperty(TEX,slot,{value}); return value},configurable:true});
+}
 function initMaterials() {
   TEX.shadow = canvasTex(radialCanvas(), false);
   TEX.halo = (() => {                       // soft rounded-rectangle glow for TV bias lighting
@@ -307,14 +324,14 @@ function initMaterials() {
     return new THREE.CanvasTexture(cv);
   })();
   TEX.reeded = canvasTex(reededCanvas(), true, [6, 1]);
-  TEX.boucle = canvasTex(noiseCanvas(256, { base: '#808080', amp: 50, dots: 1400, seed: 21 }), false, [3, 3]);
+  lazyTexture('boucle',()=>canvasTex(noiseCanvas(256, { base: '#808080', amp: 50, dots: 1400, seed: 21 }), false, [3, 3]));
   TEX.linen = canvasTex(noiseCanvas(256, { base: '#808080', amp: 34, seed: 5 }), false, [4, 4]);
   TEX.paint = canvasTex(noiseCanvas(256, { base: '#808080', amp: 10, seed: 9 }), false, [8, 8]);
-  TEX.tweed = canvasTex(bumpCanvas('tweed'), false, [3, 3]);
-  TEX.leather = canvasTex(bumpCanvas('leather'), false, [2, 2]);
-  TEX.knit = canvasTex(bumpCanvas('knit'), false, [2, 2]);
-  TEX.corduroy = canvasTex(corduroyCanvas(false), false);
-  TEX.corduroyMap = canvasTex(corduroyCanvas(true), true);
+  lazyTexture('tweed',()=>canvasTex(bumpCanvas('tweed'), false, [3, 3]));
+  lazyTexture('leather',()=>canvasTex(bumpCanvas('leather'), false, [2, 2]));
+  lazyTexture('knit',()=>canvasTex(bumpCanvas('knit'), false, [2, 2]));
+  lazyTexture('corduroy',()=>canvasTex(corduroyCanvas(false), false));
+  lazyTexture('corduroyMap',()=>canvasTex(corduroyCanvas(true), true));
 
   M.wall = new THREE.MeshStandardMaterial({ color: state.finish.wall, roughness: 0.9, bumpMap: TEX.paint, bumpScale: 0.02 });   // matte
   M.trim = new THREE.MeshStandardMaterial({ color: state.finish.wall, roughness: 0.32 });                                         // satin baseboard
@@ -332,17 +349,16 @@ function initMaterials() {
   M.glassDark = new THREE.MeshStandardMaterial({ color: '#050505', roughness: 0.05, metalness: 0.9, transparent: true, opacity: 0.55, depthWrite: false });
   M.reeded = new THREE.MeshStandardMaterial({ map: TEX.reeded, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88,
     emissive: '#b8c6d4', emissiveMap: TEX.reeded, emissiveIntensity: 0.25 });
-  M.shadow = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false, opacity: 0.45 });
+  M.shadow = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false, opacity: 0.68 });
   M.led = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb46b').multiplyScalar(3), toneMapped: false });
   M.potOn = new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1dc').multiplyScalar(4), toneMapped: false });
   M.potOff = new THREE.MeshStandardMaterial({ color: '#d9d4cc', roughness: 0.4 });
   M.stepLight = new THREE.MeshBasicMaterial({ color: '#3a342c', toneMapped: false });
   M.smoked = new THREE.MeshStandardMaterial({ color: '#17110d', roughness: 0.1, metalness: 0.55 });
   M.matteBlack = new THREE.MeshStandardMaterial({ color: '#141210', roughness: 0.75, metalness: 0.1 });
-  M.slab = new THREE.MeshStandardMaterial({ map: canvasTex(stoneCanvas(), true), roughness: 0.35 });
+  Object.defineProperty(M,'slab',{get:()=>cached('fire-stone-slab',()=>new THREE.MeshStandardMaterial({map:canvasTex(stoneCanvas(),true),roughness:.35}))});
   M.bandGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc890').multiplyScalar(1.4), toneMapped: false });
   M.stone = new THREE.MeshStandardMaterial({ color: '#3a3733', roughness: 0.85 });
-  applyFinishes();
 }
 
 function woodTexture(def, cols, rows, seed, rep) {

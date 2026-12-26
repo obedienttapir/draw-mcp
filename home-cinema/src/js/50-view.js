@@ -2,8 +2,14 @@
 // 50 · Renderer, cameras, view modes, presets, labels, sightline
 // ===================================================================
 const stage = $('#stage');
-// every frame goes through a composer with its own 4× MSAA target (52-render), so the canvas needs no MSAA of its own
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+// Show the last rendered reference view if the device is using a viewer without 3D.
+const renderer = (() => {
+ try { return new THREE.WebGLRenderer({ antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:false }); }
+ catch(error){
+   $('#startStatus').textContent='Preview only. For interactive 3D, open this file in Chrome or another browser with WebGL 2 enabled.';
+   throw error;
+ }
+})();
 let forcePR = 0;                                   // set by the render hook for print artwork
 function pixelRatio() {
   if (forcePR) return forcePR;
@@ -14,17 +20,17 @@ renderer.setPixelRatio(pixelRatio());
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 // soft shadows (PCF: 5 filtered Vogel-disk taps) that don't depend on the camera: drawn once when something
 // changes (markShadowsDirty), never per frame while you orbit
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !isFast();
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
 renderer.domElement.tabIndex = 0;
-renderer.domElement.setAttribute('aria-label', '3D view of the basement cinema');
-RectAreaLightUniformsLib.init();
+renderer.domElement.setAttribute('aria-label', '3D view of the basement');
+
 scene.background = new THREE.Color('#120f0c');
-const pmrem = new THREE.PMREMGenerator(renderer);   // turns the captured room (52-render) into the scene's light
+let pmrem = null;   // turns the captured room (52-render) into the scene's light
 
 const labelRenderer = new CSS2DRenderer({ element: $('#labels') });
 
@@ -34,11 +40,22 @@ let activeCam = camera;
 let mode = 'orbit';
 
 // pointer handlers for picking are registered (in 55-edit) before controls, so they can veto a drag
-let controls = null, planControls = null;
+let controls = null, planControls = null, inputMotion=false;
+// Wheel and touch events can move the camera entirely between two rAFs.
+// Render those changes at the moving resolution, including direct pinch and pan.
+function markGesture(c){
+ let held=false;
+ c.addEventListener('start',()=>{held=true;});
+ c.addEventListener('end',()=>{held=false;});
+ c.addEventListener('change',()=>{if(held && c.enabled)inputMotion=true;});
+}
 function initControls() {
   controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = 89 * DEG; controls.minDistance = 20; controls.maxDistance = 900;
+  // Direct manipulation on touch. There is no long low-resolution glide
+  // between the user releasing a finger and the final detailed frame.
+  controls.enableDamping = !phone && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.dampingFactor = 0.12;
+  controls.maxPolarAngle = 110 * DEG; controls.minDistance = 20; controls.maxDistance = 2600;
   controls.screenSpacePanning = true;
   planControls = new OrbitControls(ortho, renderer.domElement);
   planControls.enableRotate = false; planControls.screenSpacePanning = true;
@@ -47,6 +64,7 @@ function initControls() {
   planControls.minZoom = 0.4; planControls.maxZoom = 6;
   planControls.enabled = false;
   planControls.addEventListener('change', updatePlanDensity);
+  markGesture(controls);markGesture(planControls);
 }
 let planFit = 0.5;                                     // inches per pixel of the fitted plan
 /** A small plan (a phone) hides the room-name tags and shrinks the dimension text until it is zoomed in. */
@@ -85,18 +103,30 @@ let tween = null;
 function presetPose(name) {
   const r = state.room, G = geom(), t = state.tv, seat = mainSeat();
   switch (name) {
-    case 'sofa': return { pos: seat ? P(seat.x, seat.y, 40) : P(G.tvX, 25, 40), target: P(G.tvX + t.offset, r.depth, t.center) };
-    case 'tvwall': return { pos: P(G.tvX, r.depth - 34, 62), target: P(G.tvX + 10, 25, 28) };
+    case 'alcove': return {pos:P(G.tvX,Math.max(10,G.mainY-113),51),target:P(G.tvX,r.depth,51)};
+    case 'sofa': {const stat=viewingStats();return {pos:seat?P(seat.x,seat.y,40):P(G.tvX,25,40),target:stat?P(stat.tv.x,stat.tv.y,stat.tv.z):P(G.tvX+t.offset,r.depth,t.center)};}
+    case 'tvwall': return { pos: P(G.tvX, r.depth - 20, 69), target: P(G.tvX + 8, 46, 24) };
     case 'lounge': return { pos: P(128, 18, 60), target: P(0, state.fireplace.center + 8, 50) };
     case 'stairs': return { pos: P(r.boxX + 18, -24, 64), target: P(G.tvX, G.mainY + 20, 38) };
-    default: return { pos: P(r.width + 70, -125, 330), target: P(r.width / 2 - 6, G.mainY / 2 + 14, 0) };
+    default: return { pos: P(r.width+53,-42,477),target:P(r.width/2,G.mainY/2-13,15) };
   }
 }
+function setCinemaLens(aspect) {
+ if(roomKey!==1||mode!=='orbit'||photo.on)return;
+ const G=geom(),r=state.room;
+ // Fit the full opening, the 26-inch jog and enough context to identify both returns.
+ const span=shot==='alcove'?(r.bayRight-r.bayLeft+56)/Math.max(1,G.mainY-Math.max(10,G.mainY-113)):
+   shot==='sofa'?1.49:shot==='tvwall'?1.6:shot==='lounge'?1.42:shot==='stairs'?1.49:0;
+ camera.fov=span?clamp(2*Math.atan(span/(2*aspect))/DEG,shot==='alcove'?54:50,127):50;
+ camera.updateProjectionMatrix();
+}
 function goPreset(name, instant = false) {
+ roomKey=1;shot=name;camera.fov=50;camera.updateProjectionMatrix();updateHouseNav();updateLabels();
   if (mode !== 'orbit') setMode('orbit');
   const { pos, target } = presetPose(name);
   const aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
-  if (name === 'overview' && aspect < 1.25) pos.sub(target).multiplyScalar(Math.min(2.2, Math.pow(1.25 / aspect, 0.7))).add(target);
+  setCinemaLens(aspect);
+  if (name === 'overview' && aspect < 1.25) pos.sub(target).multiplyScalar(Math.min(2.9, Math.pow(1.25 / aspect, 0.72))).add(target);
   $$('#presets button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     camera.position.copy(pos); controls.target.copy(target); controls.update(); invalidate(2); return;
@@ -116,6 +146,9 @@ function stepTween(dt) {
 // ---------------- walk mode ----------------
 const walk = { yaw: 0, pitch: 0, keys: new Set(), pos: new THREE.Vector3(), dragging: false, pad: 0 };
 function enterWalk() {
+  camera.fov=camera.aspect<.85?88:66;camera.updateProjectionMatrix();
+  if(!roomKey&&shot==='wet'){walk.pos.copy(P(-98,-99,62));walk.pitch=-.14;walk.yaw=Math.PI;return;}
+ if(roomKey>1){const [x,y,z,a]=({2:[-102,7,63,0],3:[105,-138,63,3.14],4:[165,-87,59,3.14],5:[-18,-140,63,3.14],6:[-96,-139,63,3.14],7:[6,-67,63,1.57]})[roomKey];walk.pos.copy(P(x,y,z));walk.pitch=roomKey===6?-.28:roomKey===5?-.23:-.12;walk.yaw=roomKey===5?a+.38:a;return;}
   const G = geom(), r = state.room;
   const start = P((r.boxX + r.stairStart) / 2, -r.stairWidth / 2, 64);      // foot of the stairs
   walk.pos.copy(start);
@@ -123,6 +156,14 @@ function enterWalk() {
   walk.yaw = Math.atan2(-look.x, -look.z); walk.pitch = -0.08;
 }
 function insideRoom(x, y) {
+ if(x<=33&&x>=-155&&y<=-125)return wetWalk(x,-y);
+ if([houseRooms[2],houseRooms[3],houseRooms[7],...storageSections()].some(b=>insideBox(b,x,y)))return true;
+ if(x>=25&&x<=46&&y<-52&&y>=-126)return true;
+ if(y>=-5&&y<=1&&x>-117&&x<-85&&state.basementDoors?.[2]!==false)return true;
+ if(y>=-126&&y<=-120&&((x>-117&&x<-85&&state.basementDoors?.[6]!==false)||(x>laundry.hinge&&x<laundry.latch&&state.basementDoors?.[5]!==false)))return true;
+ if(y>=-131&&y<=-125&&x>90&&x<122&&state.basementDoors?.[3]!==false)return true;
+ if(x>=137&&x<=143){const dy=geom().hallY+state.room.closetDoor;
+  if(y>dy&&y<dy+26&&state.basementDoors?.[4]!==false)return true;}
   const o = geom().outline; let inside = false;
   for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
     const [xi, yi] = o[i], [xj, yj] = o[j];
@@ -155,6 +196,10 @@ function stepWalk(dt) {
 function safeRect() {
   const W = stage.clientWidth, H = stage.clientHeight, s = stage.getBoundingClientRect();
   let l = 0, r = W, t = 74, b = H - 70;
+  const dock=document.querySelector('.dock').getBoundingClientRect();
+  const topBar=document.querySelector('.topbar').getBoundingClientRect();
+  if(dock.height>0)b=Math.min(b,dock.top-s.top-8);
+  if(topBar.height>0)t=Math.max(t,topBar.bottom-s.top+8);
   if (viewOnly()) { t = 56; b = H - 16; }                         // menus hidden: only the Show menus button
   const L = $('#leftPanel'), R = $('#rightPanel'), T = $('#tune');
   if (T && !T.hidden) {                                            // the tuning panel
@@ -172,8 +217,9 @@ function fitPlan() {
   const r = state.room, S = safeRect();
   // the room out to its outermost dimension lines (inches; see updateLabels), plus pixel margins for their labels,
   // which keep their screen size however small the plan gets
-  const minX = -46, maxX = r.width + 48, minY = geom().hallY - 24, maxY = r.depth + 34;
-  const pl = 36, pr = 74, pt = 18, pb = 18;
+  const small=phone||stage.clientWidth<780;
+  const minX=roomKey===1?(small?-28:-46):-165,maxX=r.width+(roomKey===1?(small?32:48):11), minY=roomKey===1?geom().hallY-24:-267,maxY=r.depth+(roomKey===1?42:10);
+  const pl=roomKey===1?34:15,pr=roomKey===1?(small?34:74):15,pt=16,pb=16;
   const scale = Math.max((maxX - minX) / Math.max(60, S.r - S.l - pl - pr), (maxY - minY) / Math.max(60, S.b - S.t - pt - pb));   // inches per px
   const cx = (minX - pl * scale + maxX + pr * scale) / 2, cy = (minY - pb * scale + maxY + pt * scale) / 2;
   const sx = (S.l + S.r) / 2, sy = (S.t + S.b) / 2;
@@ -190,14 +236,15 @@ function fitPlan() {
 function setMode(m) {
   if (m === mode && m !== 'plan') return;
   mode = m; tween = null;
+ if(m==='plan'&&roomKey!==1){roomKey=0;shot='room';updateHouseNav();}
   ['orbit', 'plan', 'walk'].forEach((k) => $('#mode-' + k).setAttribute('aria-pressed', String(k === m)));
   if (m !== 'orbit') $$('#presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
   controls.enabled = m === 'orbit';
   planControls.enabled = m === 'plan';
   activeCam = m === 'plan' ? ortho : camera;
   if (m === 'plan') fitPlan(); else updatePlanDensity();
-  if (m === 'walk') { enterWalk(); toast(matchMedia('(pointer: coarse)').matches ? 'Drag to look · hold ▲ to walk' : 'Drag to look · W A S D to walk · Shift to hurry'); }
-  if (m === 'orbit') { camera.up.set(0, 1, 0); if (camera.position.y < 30 || prevWalk) goPreset('overview'); }
+  if (m === 'walk') { enterWalk(); stepWalk(0); toast(matchMedia('(pointer: coarse)').matches ? 'Drag to look · hold ▲ to walk' : 'Drag to look · W A S D to walk · Shift to hurry'); }
+  if (m === 'orbit') { camera.up.set(0, 1, 0); if (camera.position.y < 30 || prevWalk) {if(roomKey===1)goPreset('overview');else jumpRoom(roomKey,shot);}else if(roomKey===0)jumpRoom(0,shot); }
   prevWalk = m === 'walk';
   labelsGroup.visible = true;
   updateLighting();
@@ -244,25 +291,12 @@ function dimLine(a, b, z, text, at = 0.5) {         // at: where along the line 
 
 /** The eye point of the prime seat (plan x, y) on the main sofa, or null. */
 function mainSeat() {
-  const it = state.items.find((i) => i.type === 'prettySectional') || state.items.find((i) => i.type === 'uSectional') || state.items.find((i) => i.type === 'sectional') || state.items.find((i) => i.type === 'sofa') || state.items.find((i) => i.type === 'recliner');
-  if (!it) return null;
-  const G = geom(), phi = it.rot * DEG, ex = [-Math.cos(phi), -Math.sin(phi)], ez = [-Math.sin(phi), Math.cos(phi)];
-  const p = { ...CATALOG[it.type].defaults, ...it.p };
-  let lx0, lx1, lz;
-  if (it.type === 'prettySectional') {
-    const u = prettySize(p), sx = p.side === 'right' ? -1 : 1;
-    [lx0, lx1] = [sx * (-u.W / 2 + PRETTY.depth + 6), sx * (u.W / 2 - PRETTY.open)]; lz = -u.D / 2 + 22;
-  } else if (it.type === 'uSectional') {
-    const u = uSectionalSize(p);
-    lx0 = -u.W / 2 + u.arm + 12; lx1 = u.W / 2 - u.arm - 12; lz = -u.D / 2 + 22;
-  } else if (it.type === 'sectional') {
-    const B = p.back, R = p.ret, d = p.depth;
-    [lx0, lx1] = p.side === 'left' ? [-(B / 2 - 6), B / 2 - d] : [-B / 2 + d, B / 2 - 6];
-    lz = -R / 2 + 22;
-  } else if (it.type === 'sofa') { lx0 = -p.w / 2 + 12; lx1 = p.w / 2 - 12; lz = -p.depth / 2 + 22; } else { lx0 = lx1 = 0; lz = 2; }
-  const tv = [G.tvX + state.tv.offset, state.room.depth];
-  const rel = [tv[0] - it.x, tv[1] - it.y];
-  const lx = clamp(rel[0] * ex[0] + rel[1] * ex[1], Math.min(lx0, lx1), Math.max(lx0, lx1));
+  const L=mainSeatLine(); if(!L)return null;
+  const {it,ex,ez,lx0,lx1,lz,xs}=L;
+  const G=geom(),rel=[G.tvX+state.tv.offset-it.x,state.room.depth-it.y];
+  const target=rel[0]*ex[0]+rel[1]*ex[1];
+  const lx=xs&&['zigane','enval'].includes(it.type)?xs.reduce((a,b)=>Math.abs(a-target)<Math.abs(b-target)?a:b):
+    clamp(target,Math.min(lx0,lx1),Math.max(lx0,lx1));
   return { x: it.x + lx * ex[0] + lz * ez[0], y: it.y + lx * ex[1] + lz * ez[1] };
 }
 
@@ -273,7 +307,7 @@ function viewingStats() {
   const onScreen = !!(t.screen && state.light.screenDown);
   const sd = onScreen ? screenDims() : null;
   const { w, h } = onScreen ? sd : tvDims(t.size);
-  const tv = onScreen ? { x: G.tvX, y: sd.y, z: sd.centre } : { x: G.tvX + t.offset, y: r.depth - face - 1, z: t.center };
+  const tv = onScreen ? { x: G.tvX, y: sd.y, z: sd.centre } : { x: G.tvX + t.offset, y: r.depth - face - 1.6 - .56, z: t.center };
   const eye = 40;
   const dist = Math.hypot(tv.x - seat.x, tv.y - seat.y);
   const hAngle = 2 * Math.atan(w / 2 / dist) / DEG;
@@ -283,16 +317,34 @@ function viewingStats() {
   const standW = (i) => (itemObjects.get(i.id) || {}).w || i.p.w || 70;
   const con = state.items.find((i) => STAND_TOP[i.type] != null && Math.abs(i.y - r.depth) < 30 && Math.abs(i.x - tv.x) < standW(i) / 2 + w / 2);
   const standTop = con ? ((itemObjects.get(con.id) || {}).top ?? STAND_TOP[con.type]) : 0;
-  const clearance = con && !onScreen ? (t.center - h / 2) - (standTop + SOUNDBAR_H) : null;
-  return { seat, tv, dist, hAngle, tilt, w, h, eye, fit: G.bay[3][0] - G.bay[2][0] - w, size30: sizeFor(30), size40: sizeFor(40), clearance, onScreen, screenFits: sd ? sd.fits : true };
+  const clearance = con && !onScreen ? (t.center - (h+.5) / 2) - (standTop + SOUNDBAR_H) : null;
+  return { seat, tv, dist, hAngle, tilt, w, h, eye, fit: r.bayFace-w-.5-2*Math.abs(t.offset), leftGap:(r.bayFace-w-.5)/2+t.offset, rightGap:(r.bayFace-w-.5)/2-t.offset, size30: sizeFor(30), size40: sizeFor(40), clearance, onScreen, screenFits: sd ? sd.fits : true };
 }
 
 let sightline = null;
 function updateLabels() {
   disposeGroup(labelsGroup); sightline = null; invalidate(2);
+ if(roomKey!==1){if(!roomKey&&mode!=='walk')for(let i=1;i<8;i++){
+ if(shot==='wet'&&![3,5,6,7].includes(i))continue;
+ const pt=({5:[-10,-157],6:[-95,-176],3:[96,-165],7:[-55,-62]})[i];
+ const [x,y,r,n]=houseRooms[i],obj=label((phone?i:i+' · '+houseNames[i])+'',pt?P(...pt,6):P((x+r)/2,(y+n)/2,35),'tag');
+ obj.element.style.pointerEvents='auto';obj.element.style.cursor='pointer';obj.element.title=houseNames[i];obj.element.onclick=()=>jumpRoom(i);
+ obj.element.tabIndex=0;obj.element.setAttribute('role','button');obj.element.setAttribute('aria-label','View '+houseNames[i]);
+ obj.element.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpRoom(i);}};
+ }return;}
   const r = state.room, G = geom();
   if (mode === 'plan') {
     const zz = r.ceiling + 2;
+    if (phone||stage.clientWidth<780) {
+      dimLine([0,G.hallY-22],[r.width,G.hallY-22],zz,'Width '+ftin(r.width));
+      dimLine([r.bayLeft,r.depth+41],[r.bayRight,r.depth+41],zz,'Opening '+ftin(r.bayRight-r.bayLeft));
+      dimLine([G.bay[2][0],r.depth+18],[G.bay[3][0],r.depth+18],zz,'Face '+ftin(r.bayFace));
+      dimLine([r.width+32,0],[r.width+32,r.depth],zz,ftin(r.depth));
+      dimLine([-28,0],[-28,G.westY],zz,ftin(G.westY));
+      dimLine([r.boxX,G.hallY+14],[G.hallEnd,G.hallY+14],zz,ftin(G.hallEnd-r.boxX));
+      if(state.showSpeakers)drawSpeakerPlan();
+      return;
+    }
     dimLine([0, G.hallY - 24], [r.width, G.hallY - 24], zz, `${ftin(r.width)}  fireplace wall → exterior wall`);
     dimLine([r.boxX, -r.stairWidth / 2], [r.stairStart, -r.stairWidth / 2], zz, ftin(r.stairStart - r.boxX));
     label('Hallway', P((r.boxX + G.hallEnd) / 2, G.hallY + 30, zz), 'tag');
@@ -317,6 +369,12 @@ function updateLabels() {
     dimLine([r.bayLeft, r.depth + 34], [r.bayRight, r.depth + 34], zz, `alcove ${ftin(r.bayRight - r.bayLeft)} · bulkhead at ${ftin(r.soffitBottom)}`);
     line([P(r.beamX, 0, zz), P(r.beamX, G.westY - r.pilasterD, zz)], dimMat, true);
     label('Steel beam W200', P(r.beamX, G.westY * 0.5, zz), 'tag', -90);
+    if(!phone && stage.clientWidth>=1050){
+      for(const [i,j,sign] of [[0,1,-1],[5,4,1]]){
+        const x=G.bay[i][0]+sign*8;
+        dimLine([x,G.bay[i][1]],[x,G.bay[j][1]],zz,inch(G.bay[j][1]-G.bay[i][1]));
+      }
+    }
     label('TV alcove', P(G.tvX, G.mainY + r.bayDepth * 0.55, zz), 'tag');
     if (r.beamDepth > 1) dimLine([0, G.westY + 14], [r.beamDepth, G.westY + 14], zz, `bulkhead at ${ftin(r.beamBottom)}`);
     label('Stairs ↑', P(r.stairStart + 14, -r.stairWidth * 0.7, zz), 'tag');
@@ -328,7 +386,7 @@ function updateLabels() {
   }
   const v = viewingStats();
   const overlays = mode === 'plan' || !viewOnly();
-  if (v && state.showSightline && mode !== 'walk' && overlays) {
+  if (v && state.showSightline && (mode==='plan'||shot==='overview') && mode !== 'walk' && overlays) {
     const a = P(v.seat.x, v.seat.y, v.eye), b = P(v.tv.x, v.tv.y, v.tv.z);
     const sl = [line([a, b], lineMat, true)];
     const dot = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 12), new THREE.MeshBasicMaterial({ color: '#d6a463', depthTest: false }));

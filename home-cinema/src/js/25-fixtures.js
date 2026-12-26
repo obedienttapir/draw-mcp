@@ -212,9 +212,10 @@ function buildStairs() {
     const ys = y0 - 0.6 - extra, yn = y1 - 2.5 + extra;
     treads.setMatrixAt(n, m4.compose(P(x0 - nose + len / 2, (ys + yn) / 2, top - 0.62), q, sc.set(len, 1.25, yn - ys)));
     risers.setMatrixAt(n, m4.compose(P(x0 + 0.4, (ys + yn) / 2 + 0.3, top - G.riserH / 2 - 0.62), q, sc.set(0.75, G.riserH - 1.25, yn - ys - 0.6)));
-    const fh = Math.max(0.1, top - 1.3);
+    const fb=x0+G.run>G.hallEnd?Math.max(0,top-G.riserH-2):0;
+    const fh=Math.max(.1,top-1.3-fb);
     // kept 3″ off the room side, so it can't flicker through the wall facing the TV from a distance
-    fills.setMatrixAt(n, m4.compose(P(x0 + G.run / 2 + 0.75, yc - 1.5, fh / 2), q, sc.set(G.run - 0.6, fh, wid - 3.2)));
+    fills.setMatrixAt(n, m4.compose(P(x0 + G.run / 2 + 0.75, yc - 1.5, fb + fh / 2), q, sc.set(G.run - 0.6, fh, wid - 3.2)));
     steps.push({ x0, top });
     if (top < H + 20) {                                    // low-glare light in each riser
       const lens = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 4), M.stepLight);
@@ -240,7 +241,7 @@ function buildStairs() {
     const m = new THREE.Mesh(geo, tileMat()); m.name = 'tile floor'; g.add(m); return m;
   };
   tilePlane([[xL, uy0], [r.width, uy0], [r.width, -0.2], [xL + 3.5, -0.2], [xL + 3.5, uy1], [xL, uy1]], xL + 3.5, Hl + 0.05);
-  slabAt(M.wall, xL + 0.8, r.width - 0.3, uy0 + 0.3, y1 - 3, 0, Hl - 1.3);                         // enclosed underneath
+  slabAt(M.wall, xL + 0.8, r.width - 0.3, uy0 + 0.3, y1 - 3, Math.min(66,Hl-2), Hl - 1.3);                         // enclosed underneath
   const lensL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 4), M.stepLight);
   lensL.position.copy(P(xL - 0.05, yc, Hl - G.riserH * 0.55)); g.add(lensL); FX.stepLights.push(lensL);
 
@@ -252,7 +253,7 @@ function buildStairs() {
     slabAt(M.stairWood, xw, xe + 1.2, uy0 + 0.3, uy1 + 0.5, top - 1.25, top);
     // underneath: the closet behind the hallway's east wall (from the floor), or just the floor structure over the hallway
     const xc = Math.max(xw, Math.min(xe - 0.8, G.hallEnd));
-    if (xe - 0.8 > xc) slabAt(M.wall, xc, xe - 0.8, uy0 + 0.3, uy1 - 0.3, 0, top - 1.3);
+    if (xe - 0.8 > xc) slabAt(M.wall, xc, xe - 0.8, uy0 + 0.3, uy1 - 0.3, Math.min(86,top-2), top - 1.3);
     if (xc > xw) slabAt(M.wall, xw, xc, uy0 + 0.3, uy1 - 0.3, H, Math.max(H + 0.1, top - 1.3));
     upSteps.push({ xw, xe, top });
     const lens = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 4), M.stepLight);
@@ -294,11 +295,11 @@ function buildStairs() {
 
   // knee walls under the stringers: room side (faces north) and hallway side (faces south)
   const knee = (x0, x1, side) => {
-    const pts = [[x0, 0], [x1, 0], [x1, Math.min(H, zAt(x1) - 3)], [Math.min(x1, xTop), Math.min(H, zAt(Math.min(x1, xTop)) - 3)]];
-    if (zAt(x0) - 3 > 0.5) pts.push([x0, zAt(x0) - 3]);
+    const pts = side>0 ? [[x0,0],[x1,0],[x1,r.stairKnee]] : [[x0, 0], [x1, 0], [x1, Math.min(H, zAt(x1) - 3)], [Math.min(x1, xTop), Math.min(H, zAt(Math.min(x1, xTop)) - 3)]];
+    if (side<0 && zAt(x0) - 3 > 0.5) pts.push([x0, zAt(x0) - 3]);
     const geo = new THREE.ShapeGeometry(shapeFrom(side > 0 ? pts.map(([x, z]) => [-x, z]) : pts));
     const m = new THREE.Mesh(geo, M.wall);
-    if (side > 0) { m.rotation.y = Math.PI; m.position.copy(P(0, 0.05, 0)); }   // mirrored + turned: faces north
+    if (side > 0) { m.name="Measured stair panel";m.rotation.y = Math.PI; m.position.copy(P(0, 0.05, 0)); }   // mirrored + turned: faces north
     else m.position.copy(P(0, y0 - 0.05, 0));                                       // faces south, into the hallway
     g.add(m);
   };
@@ -336,7 +337,7 @@ function buildStairs() {
   //      lower flight's rail height and capped by the handrail; above it you see the upper flight (as on site) ----
   const ponyTop = (x) => zAt(x) + G.riserH + rail;
   if (xL > openTo + 1) {
-    const pts = [[openTo, 0], [xL, 0], [xL, ponyTop(xL)], [openTo, ponyTop(openTo)]].map(([a, b]) => new THREE.Vector2(a, b));
+    const pts = [[openTo, Math.min(66,ponyTop(openTo)-.5)], [xL, 66], [xL, ponyTop(xL)], [openTo, ponyTop(openTo)]].map(([a, b]) => new THREE.Vector2(a, b));
     const pw = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 4, bevelEnabled: false }), M.wall);
     pw.position.z = -y0; pw.name = 'pony wall'; g.add(pw);                       // plan y from y0 - 4 to y0
     const plen = (xL - openTo) / Math.cos(Math.atan(slope)), pmid = (openTo + xL) / 2;
@@ -345,7 +346,7 @@ function buildStairs() {
   }
   // the tall newel at the landing, where the pony wall ends and the upper flight starts
   const nH = Hl + rail + 10;
-  slabAt(M.stairWood, xL - 0.2, xL + 3.8, y0 - 4, y0, 0, nH);
+  slabAt(M.stairWood, xL - 0.2, xL + 3.8, y0 - 4, y0, 66, nH);
   slabAt(M.stairWood, xL - 0.7, xL + 4.3, y0 - 4.5, y0 + 0.5, nH, nH + 1.2);
 
   // ---- the upper flight's open side (facing the lower flight): stringer, balusters, handrail, posts ----
@@ -510,7 +511,7 @@ function slabRect() {
 const SCREEN_OFF = 9;                                  // screen plane, inches in front of the TV wall
 function screenDims() {
   const s = tvDims(state.tv.screenSize || 110), r = state.room, G = geom();
-  const avail = r.bayFace + 2 * Math.min(SCREEN_OFF, G.a);  // alcove width at the screen plane (45° walls)
+  const avail = r.bayFace + 2 * Math.min(SCREEN_OFF, G.a, G.aRight);  // usable width centred on the flat face
   const centre = 50;                                   // image centre height
   return { ...s, centre, avail, fits: s.w + 6 <= avail, y: r.depth - SCREEN_OFF };
 }

@@ -1,0 +1,101 @@
+"""Browser checks for index.html. Use --covers to refresh the embedded opening views."""
+import argparse
+import base64
+import math
+import shutil
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+
+
+def run(page, covers):
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda c: errors.append(c.text[:350]) if c.type == 'error' else None)
+    page.on('request', lambda r: errors.append(r.url) if r.url.startswith('http') else None)
+    page.context.set_offline(True)
+    page.set_default_timeout(90000)
+    page.set_content((root/'index.html').read_text(encoding='utf-8'))
+    page.wait_for_function('window.__cinema && __cinema.frames()>0 && __cinema.idle()')
+    assert page.locator('#roomJump').input_value() == '5'
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.evaluate('window.m=__cinema;m.pause(true);m.pixelRatio(1)')
+    if covers:
+        for name, w, h in [('tall', 456, 992), ('wide', 1016, 620)]:
+            page.set_viewport_size(dict(width=w, height=h))
+            page.wait_for_function('()=>Math.abs(m.camera().aspect-innerWidth/innerHeight)<.002')
+            url = page.evaluate("m.capture('image/webp',.76)")
+            (root / 'src/previews' / (name + '.webp')).write_bytes(base64.b64decode(url.split(',')[1]))
+            print('Rendered', name, flush=True)
+    page.set_viewport_size(dict(width=412, height=875))
+    page.wait_for_function('()=>Math.abs(m.camera().aspect-innerWidth/innerHeight)<.002')
+    page.evaluate("""window.render=()=>{m.capture(null);m.scene.updateMatrixWorld(true)};
+        window.object=name=>m.scene.getObjectByName(name);
+        window.leaf=()=>object('Laundry · inward swing, 30 inch door');
+        window.slab=()=>object('Laundry · unfinished concrete');render()""")
+    measure = page.evaluate("m.dimensions()")
+    assert measure['geometry']['bay'][1] == [73, 162.75]
+    assert measure['geometry']['bay'][4] == [202, 161.75]
+    assert page.evaluate("object('Laundry · 84¾ inch ceiling').position.y") == 84.75
+    assert page.evaluate("object('Facing wall · capped drain and supplies').position.toArray()") == [-16.5,14,252.5]
+    assert page.evaluate("""()=>{const g=object('Laundry · recessed niche back');
+        return g.position.z-g.geometry.parameters.depth/2}""") == 263.75
+    assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]") == 166
+    assert page.evaluate("object('Electrolux · dryer').matrixWorld.elements[14]") == 193.5
+    assert page.evaluate('leaf().rotation.y') == -math.pi / 2
+    assert page.evaluate('slab().material.roughness') == .98
+    def button(label):
+        page.get_by_role('button', name=label, exact=True).tap(timeout=12000)
+    button('Close door')
+    page.evaluate('render()')
+    assert page.evaluate('leaf().rotation.y') == 0
+    button('Open door')
+    button('Tile preview')
+    page.evaluate('render()')
+    assert page.evaluate('slab().material.roughness') == .48
+    button('Bare floor')
+    view = page.get_by_label('Laundry view', exact=True)
+    for v in ('facing','entry','above','connections'):
+        view.select_option(v)
+        page.evaluate('render()')
+        assert page.evaluate("object('Electrolux washer and dryer').visible") == (v != 'connections')
+        assert page.evaluate("m.camera().position.toArray().every(Number.isFinite)")
+    button('Sizes')
+    assert page.locator('#laundrySheet').is_visible()
+    assert page.locator('#laundrySheet .different').count() == 2
+    button('Cinema & rooms')
+    assert page.locator('#dimensions svg').text_content().count('31.75″') == 2
+    button('View TV alcove')
+    assert page.locator('#roomJump').input_value() == '1'
+    page.evaluate('render()')
+    walls = page.evaluate("""()=>{const result=[];m.scene.traverse(o=>{
+      if(o.userData.bay && o.userData.wall)result.push(o.geometry.parameters.width)
+    });return result}""")
+    assert walls.count(31.75) == 2 and 83.5 in walls, walls
+    page.locator('#roomJump').select_option('wet')
+    button('Open shower')
+    page.evaluate('render()')
+    assert page.evaluate("object('Sliding shower panel').position.x") == 37
+    button('Close shower')
+    page.locator('#roomJump').select_option('5')
+    page.locator('#mode-walk').tap()
+    page.evaluate('render()')
+    assert page.evaluate("m.mode()") == 'walk'
+    page.locator('#mode-orbit').tap()
+    assert page.evaluate("m.mode()") == 'orbit'
+    assert not errors, errors
+    print('Offline room meshes, door, flooring, views, dimension sheets and walk mode passed.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--covers', action='store_true')
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium'),
+                                     args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+        page = browser.new_page(viewport=dict(width=412,height=875),is_mobile=True,
+                                has_touch=True,device_scale_factor=2.6)
+        run(page, args.covers)
+        browser.close()

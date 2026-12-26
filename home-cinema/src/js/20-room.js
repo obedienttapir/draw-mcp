@@ -39,14 +39,21 @@ function wallCap(p, q, z) {
   const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
   const ox = dy / len, oy = -dx / len;                       // outward unit normal
   const shape = new THREE.Shape();
-  const e = WALL_T;
-  // extend along the edge by e at both ends so corners close
-  const ux = dx / len, uy = dy / len;
-  const a = [p[0] - ux * e, p[1] - uy * e], b = [q[0] + ux * e, q[1] + uy * e];
-  shape.moveTo(a[0], a[1]); shape.lineTo(b[0], b[1]);
-  shape.lineTo(b[0] + ox * e, b[1] + oy * e); shape.lineTo(a[0] + ox * e, a[1] + oy * e);
+  shape.moveTo(p[0], p[1]); shape.lineTo(q[0], q[1]);
+  shape.lineTo(q[0] + ox*WALL_T,q[1] + oy*WALL_T);
+  shape.lineTo(p[0] + ox*WALL_T,p[1] + oy*WALL_T);
   const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2); geo.translate(0, z, 0);
   return new THREE.Mesh(geo, CAP_MAT);
+}
+
+function northCap(G,r,height){
+  const inside=[[r.width,G.mainY],...G.bay.slice().reverse(),[0,G.westY]];
+  const outside=offsetPolyline(inside,-WALL_T);
+  outside[0][0]+=WALL_T;outside[outside.length-1][0]-=WALL_T;
+  const g=new THREE.ShapeGeometry(shapeFrom([...inside,...outside.reverse()]));
+  g.rotateX(-Math.PI/2);g.translate(0,height,0);
+  const strip=new THREE.Mesh(g,CAP_MAT);strip.name='Alcove · mitered wall cap';
+  return strip;
 }
 
 /** Offset an open polyline by d to its left (miter joins). */
@@ -109,7 +116,8 @@ function buildRoom() {
   for (let i = 0; i < o.length; i++) {
     const p = o[i], q = o[(i + 1) % o.length];
     const isFireplaceWall = p[0] === 0 && q[0] === 0;
-    if (isFireplaceWall) continue;                       // built with openings below
+    if (isFireplaceWall) continue;
+    if((p[1]===G.hallY&&q[1]===G.hallY)||(p[0]===G.hallEnd&&q[0]===G.hallEnd))continue;                       // built with openings below
     const oe = G.openEdge;                               // the passage to the rest of the basement carries on: no wall there
     if (oe && p[0] === oe[0][0] && p[1] === oe[0][1] && q[0] === oe[1][0] && q[1] === oe[1][1]) continue;
     // past the hallway the stairs' south side is the pony wall and the landing (built with the stairs), not a full wall
@@ -127,9 +135,21 @@ function buildRoom() {
       if (inBay) quad.userData.bay = true;
       roomGroup.add(quad);
     }
-    roomGroup.add(wallCap(p, q, H + 0.2));
+    if(!(p[1]>=Math.min(G.mainY,G.westY)&&q[1]>=Math.min(G.mainY,G.westY)))roomGroup.add(wallCap(p,q,H+.2));
   }
 
+  roomGroup.add(northCap(G,r,H+.2));
+  if(r.width-r.bayRight>6){
+    const outlet=new THREE.Group();
+    outlet.name='Alcove · exterior return outlet';
+    outlet.position.copy(P((r.width+r.bayRight)/2,G.mainY,15));
+    roomGroup.add(outlet);
+    laundryPlate(outlet,0,0,'duplex');
+  }
+  for(const [x,y] of [[-WALL_T,0],[r.width,G.uy0],[r.boxX-WALL_T,G.hallY]]){
+    const g=new THREE.PlaneGeometry(WALL_T,WALL_T);g.rotateX(-Math.PI/2);
+    const m=new THREE.Mesh(g,CAP_MAT);m.position.copy(P(x+WALL_T/2,y-WALL_T/2,H+.2));roomGroup.add(m);
+  }
   // ---- fireplace wall with fireplace + two transom openings ----
   const { fp, tr } = fireplaceOpenings();
   const holes = [rect(fp.u0, fp.v0, fp.u1, fp.v1), ...tr.map((t) => rect(t.u0, t.v0, t.u1, t.v1))];
@@ -143,10 +163,13 @@ function buildRoom() {
   for (const h of [fp, ...tr]) addReveal(h, M.wall);
 
   // ---- the wall facing the TV: solid from the stairwell opening to the exterior wall (both faces) ----
+  FX.stairFaces=new THREE.Group();roomGroup.add(FX.stairFaces);
+  FX.stairCut=new THREE.Group();roomGroup.add(FX.stairCut);
   if (G.wallX < r.width - 0.5) {
-    const tv = wallQuad([G.wallX, 0], [r.width, 0], 0, H, M.wall); tv.name = 'wall facing TV'; roomGroup.add(tv);
-    roomGroup.add(wallQuad([r.width, 0], [G.wallX, 0], 0, H, M.wall));                     // its stair side
-    roomGroup.add(wallCap([G.wallX, 0], [r.width, 0], H + 0.2));
+    const tv = wallQuad([G.wallX, 0], [r.width, 0], 0, H, M.wall); tv.name = 'wall facing TV'; FX.stairFaces.add(tv);
+    FX.stairFaces.add(wallQuad([r.width, 0], [G.wallX, 0], 0, H, M.wall));                     // its stair side
+    FX.stairFaces.add(wallCap([G.wallX, 0], [r.width, 0], H + 0.2));
+    FX.stairCut.add(wallQuad([G.wallX,0],[r.width,0],0,31,M.wall),wallQuad([r.width,0],[G.wallX,0],0,31,M.wall),wallCap([G.wallX,0],[r.width,0],31.1));
   }
 
   // ---- ceiling with the stairwell opening ----
@@ -156,7 +179,10 @@ function buildRoom() {
   const ceil = new THREE.Mesh(ceilGeo, ceilMat); ceil.position.y = H; ceil.name = 'ceiling';
   roomGroup.add(ceil); FX.ceiling = ceil;
   // the U-stair's own walls below the ceiling: south (behind the upper flight and the landing) and east (beside the landing)
-  roomGroup.add(wallQuad([G.hallEnd, G.uy0], [r.width, G.uy0], 0, H, M.wall)); roomGroup.add(wallCap([G.hallEnd, G.uy0], [r.width, G.uy0], H + 0.2));
+  // Upper-flight wall starts over the storage ceiling and has no sill across the door.
+  const stepDown=clamp(173,G.hallEnd,r.width);
+  if(stepDown>G.hallEnd)roomGroup.add(wallQuad([G.hallEnd,G.uy0],[stepDown,G.uy0],86,H,M.wall));
+  if(stepDown<r.width)roomGroup.add(wallQuad([stepDown,G.uy0],[r.width,G.uy0],66,H,M.wall)); roomGroup.add(wallCap([G.hallEnd, G.uy0], [r.width, G.uy0], H + 0.2));
   roomGroup.add(wallQuad([r.width, G.uy0], [r.width, -r.stairWidth], 0, H, M.wall)); roomGroup.add(wallCap([r.width, G.uy0], [r.width, -r.stairWidth], H + 0.2));
   // the stairwell above the ceiling: a box round both flights and the landing, with a lid (inward faces only)
   const top = H + 110, sx0 = Math.min(stairOpenX, G.topX - 40), sy0 = G.uy0;
@@ -175,7 +201,7 @@ function buildRoom() {
   const inner = offsetPolyline(rev, r.soffitDepth);
   const soffitShape = shapeFrom([...rev, ...inner.slice().reverse()]);
   const sh = H - r.soffitBottom;
-  if (sh > 0.5) {
+  if (sh > 0.5 && r.soffitDepth>.05) {
     const sGeo = new THREE.ExtrudeGeometry(soffitShape, { depth: sh, bevelEnabled: false });
     sGeo.rotateX(-Math.PI / 2); sGeo.translate(0, r.soffitBottom, 0);
     const soffit = new THREE.Mesh(sGeo, M.bulkhead); soffit.name = 'bay bulkhead';
@@ -200,11 +226,6 @@ function buildRoom() {
   // the hallway: a door on its far wall (a third of the way from its east end, as on site)
   // and the closet door on its east wall, its 26″ opening starting closetDoor from the far wall
   const hallLen = G.hallEnd - r.boxX, farDoorX = Math.max(r.boxX + 20, G.hallEnd - hallLen * 0.34);
-  if (hallLen >= 40) roomGroup.add(makeDoor(farDoorX, G.hallY));
-  if (r.hallDepth >= 34) {
-    const cy = clamp(G.hallY + (r.closetDoor ?? 28) + 13, G.hallY + 16, -r.stairWidth - 16);
-    roomGroup.add(makeDoor(G.hallEnd, cy, -Math.PI / 2, 26));
-  }
   if (state.finish.baseboards !== false) {
     const cy = clamp(G.hallY + (r.closetDoor ?? 28) + 13, G.hallY + 16, -r.stairWidth - 16);
     buildBaseboards(G, r, { far: hallLen >= 40 ? [farDoorX - 17.6, farDoorX + 17.6] : null, closet: r.hallDepth >= 34 ? [cy - 15.6, cy + 15.6] : null });
@@ -216,6 +237,16 @@ function buildRoom() {
   const pilCap = new THREE.Mesh(new THREE.PlaneGeometry(r.pilasterW, r.pilasterD), CAP_MAT);
   pilCap.rotation.x = -Math.PI / 2; pilCap.position.copy(P(r.beamX, G.westY - r.pilasterD / 2, H + 0.25));
   roomGroup.add(pilCap);
+  FX.hallEdges=new THREE.Group();roomGroup.add(FX.hallEdges);
+  const addEdge=(a,b)=>FX.hallEdges.add(wallQuad(a,b,0,29,M.wall),wallCap(a,b,29.1));
+  const dx=clamp(farDoorX-16,r.boxX+1,G.hallEnd-1),cx=G.hallEnd,dy=G.hallY+r.closetDoor;
+  // At the verified size, use the house jambs at x=90 and 122.
+  const start=G.hallEnd===138&&r.boxX===45?90:dx;
+  addEdge([r.boxX,G.hallY],[start,G.hallY]);
+  if(start+32<cx)addEdge([start+32,G.hallY],[cx,G.hallY]);
+  if(dy>G.hallY)addEdge([cx,G.hallY],[cx,dy]);
+  if(dy+26< -r.stairWidth)addEdge([cx,dy+26],[cx,-r.stairWidth]);
+  buildHouse();
 }
 
 /** Jamb/head/sill faces lining an opening in the fireplace wall (thickness WALL_T, toward -X). */
@@ -271,7 +302,8 @@ function buildBaseboards(G, r, doors) {
   const oe = G.openEdge, sw = r.stairWidth, bayBack = [G.bay[3], G.bay[2]];
   for (let i = 0; i < n; i++) {
     let a = o[i], b = o[(i + 1) % n];
-    if (oe && same(a, oe[0]) && same(b, oe[1])) continue;                                   // the passage carries on
+    if (oe && same(a, oe[0]) && same(b, oe[1])) continue;
+    if((a[1]===G.hallY&&b[1]===G.hallY)||(a[0]===G.hallEnd&&b[0]===G.hallEnd))continue;                                   // the passage carries on
     if (a[0] === 0 && b[0] === 0 && state.finish.fireplaceSlats) continue;                // slat wall to the floor
     if (same(a, bayBack[0]) && same(b, bayBack[1]) && state.finish.tvSlats) continue;
     const inStrip = (p) => p[1] <= 0.01 && p[1] >= -sw - 0.01 && p[0] >= r.stairStart - 0.01;

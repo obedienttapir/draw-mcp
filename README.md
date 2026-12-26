@@ -3,4 +3,4 @@ A demo for making a LLM wrapper draw shapes
 
 ## Projects
 
-- [`home-cinema/`](home-cinema/) — Basement Cinema Planner: an interactive three.js design app for the basement home-cinema renovation (TV alcove, L-sectional, fireplace lounge). Open `home-cinema/index.html` in a browser.
+- [`home-cinema/`](home-cinema/) — [Basement Planner](home-cinema/index.html) with an offline 3D model of the cinema, bedroom, laundry, bathroom, furnace room, storage and hall. Open `home-cinema/index.html` in a browser.

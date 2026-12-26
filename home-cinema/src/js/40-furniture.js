@@ -5,7 +5,7 @@
 // (variant, cover, colour, wood, metal, stone: see 45-styles.js) and
 // returns { group, w, d, shadows: [[x, z, w, d]] }.
 // ===================================================================
-const rbox = (w, h, d, r = 1.5, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01));
+const rbox=partGeometry;
 function meshAt(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; }
 /** Box spanning x0..x1, y0..y1, z0..z1 (rounded). */
 function span(parent, mat, x0, x1, y0, y1, z0, z1, r = 1.5) {
@@ -710,11 +710,16 @@ function buildItem(item) {
   const def = CATALOG[item.type]; if (!def) return;
   item.p = { ...def.defaults, ...item.p };
   const built = FACTORIES[item.type](item.p, item, resolveSpec(item));
+  if(roomTypes[item.type]){
+    const parts=[];
+    built.group.traverse(o=>{if(o.isGroup)parts.push(o)});
+    for(const part of parts)batchParts(part);
+  }
   const holder = new THREE.Group();
   holder.add(built.group);
   for (const [x, z, w, d] of built.shadows) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.3, d * 1.3), M.shadow);
-    s.rotation.x = -Math.PI / 2; s.position.set(x, 0.25, z); s.renderOrder = 1; holder.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.55, d * 1.55), M.shadow);
+    s.rotation.x = -Math.PI / 2; s.position.set(x, 0.43, z); s.renderOrder = 1; holder.add(s);
   }
   holder.userData.itemId = item.id;
   holder.traverse((o) => { o.userData.itemId = item.id; });

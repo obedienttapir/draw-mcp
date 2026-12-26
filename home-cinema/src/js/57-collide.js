@@ -51,6 +51,12 @@ function floorObstacles() {
 function fitsRoom(it, x = it.x, y = it.y, rot = it.rot) {
   if (isWallType(it.type)) return true;                     // wall pieces are kept on a wall by placeOnWall instead
   const fp = footprint(it, x, y, rot); if (!fp) return true;
+  const fits=b=>fp.every(([a,c])=>insideBox(b,a,c));
+  if([houseRooms[2],houseRooms[3],...storageSections(),houseRooms[7],...wetBounds.bath].some(fits))return true;
+  if(wetBounds.laundry.some(fits)){
+    const L=laundry;
+    return L.units.every(d=>!convexOverlap(fp,rectPoly(L.side-L.unitDepth,-L.near-d-L.unitWidth/2,L.side,-L.near-d+L.unitWidth/2)));
+  }
   const poly = geom().outline;
   if (!fp.every((p) => pointInPoly(p, poly))) return false;
   for (let i = 0; i < 4; i++) for (let j = 0; j < poly.length; j++) {

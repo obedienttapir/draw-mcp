@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -21,7 +21,8 @@ const QUALITY_KEY = 'basement-cinema-quality';
 
 // Display quality is a per-device preference (not part of a layout). Fast is the default:
 // 1x pixel ratio with adaptive scaling, no glow pass, no area lights, a few zone lights.
-let quality = (() => { try { return localStorage.getItem(QUALITY_KEY) === 'high' ? 'high' : 'fast'; } catch (e) { return 'fast'; } })();
+const phone=matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<920);
+let quality = (() => { try { return localStorage.getItem(phone?QUALITY_KEY+'-touch':QUALITY_KEY) === 'high' ? 'high' : 'fast'; } catch (e) { return 'fast'; } })();
 const isFast = () => quality !== 'high';
 let dprScale = 1;                       // adaptive resolution factor in fast mode
 // Render on demand: frames are drawn only while something changes or animates.
@@ -34,17 +35,17 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const P = (x, y, z = 0) => new THREE.Vector3(x, z, -y);   // plan (x, y) + height z -> world
 
-/** 185 -> 15′-5″ ; halves shown as ½ */
+/** 185 -> 15′-5″ ; preserve quarter inches on tape dimensions */
 function ftin(v) {
   const neg = v < 0; v = Math.abs(v);
-  let inches = Math.round(v * 2) / 2;
+  let inches = Math.round(v * 4) / 4;
   let ft = Math.floor(inches / 12);
   let rem = inches - ft * 12;
   if (rem >= 12) { ft += 1; rem -= 12; }
-  const whole = Math.floor(rem), half = rem - whole >= 0.5 ? '½' : '';
-  return `${neg ? '-' : ''}${ft}′-${whole}${half}″`;
+  const whole = Math.floor(rem), fraction = ['', '¼', '½', '¾'][(rem - whole)*4];
+  return `${neg ? '-' : ''}${ft}′-${whole}${fraction}″`;
 }
-const inch = (v) => `${Math.round(v * 2) / 2}″`;
+const inch = (v) => `${Math.round(v * 4) / 4}″`;
 const tvDims = (diag) => ({ w: diag * 16 / Math.hypot(16, 9), h: diag * 9 / Math.hypot(16, 9) });
 
 let _uid = 1;
@@ -65,7 +66,8 @@ const DEFAULT_STATE = {
     bayDepth: 55,          // north wall line -> TV wall: the alcove notch on the exterior side is 10'-10" from the stair-side line
     bayLeft: 73,           // x of bay's west return: alcove measures 10'-9" across
     bayRight: 202,         // x of bay's east return (2'-2" jog to exterior wall)
-    bayFace: 84,           // flat TV wall inside the bay
+    bayReturnLeft: 31.75, bayReturnRight: 31.75, // straight sections, from each opening corner
+    bayFace: 83.5,         // derived below from the two 45° cuts
     soffitDepth: 12,       // bay bulkhead projection from the bay walls
     soffitBottom: 92,      // bay bulkhead underside
     beamX: 33,             // steel beam centre line (W200) from fireplace wall
@@ -74,7 +76,7 @@ const DEFAULT_STATE = {
     beamBottom: 94,        // bulkhead underside over fireplace lounge
     pilasterW: 18, pilasterD: 12,   // steel-beam bump: its face is 9'-11" from the south end of the fireplace pocket
     boxX: 45,              // wall the stairs face: fireplace alcove is 3'-9" deep from its corner
-    stairWidth: 40, stairStart: 92, risers: 16, floorToFloor: 122,   // 3'-11" landing, tip 11'-6" from the exterior wall
+    stairWidth: 40, stairStart: 92, risers: 15, floorToFloor: 122,   // 3'-11" landing, tip 11'-6" from the exterior wall
     // a U-shaped stair: the lower flight rises east to an intermediate floor (landing) at the 10th step, then 5 more
     // steps rise back west over the hallway closet to the main floor (the 5th is the main floor itself)
     landingStep: 10, upperSteps: 5, upperWidth: 42,
@@ -110,7 +112,7 @@ const DEFAULT_STATE = {
   // the owner's evaluation of the sets: kept out of undo, travels with the layout code
   study: { weights: { ...DEFAULT_WEIGHTS }, ratings: {}, notes: {}, shortlist: [], pick: null },
   option: 'original',
-  showSightline: true,
+  showSightline: false,
   showSpeakers: false,
   // Cinema tuning: analysis choices and acoustic treatment (the subwoofers themselves are items)
   tune: {
@@ -123,7 +125,7 @@ const DEFAULT_STATE = {
       p: { back: 136, ret: 104, depth: 38, side: 'right' } },
     { id: 'rug-main', type: 'rug', x: 140, y: 78, rot: 0, p: { w: 120, d: 96 } },
     { id: 'ottoman', type: 'ottoman', x: 136, y: 82, rot: 0, p: { w: 40, d: 30 } },
-    { id: 'console', type: 'console', x: 137.5, y: 177, rot: 180, p: { w: 70 } },
+    { id: 'console', type: 'console', x: 137, y: 177, rot: 180, p: { w: 70 } },
     { id: 'rug-lounge', type: 'rug', x: 54, y: 64, rot: 90, p: { w: 96, d: 72 } },
     { id: 'chair-a', type: 'loungeChair', x: 50, y: 30, rot: 35, p: {} },
     { id: 'chair-b', type: 'loungeChair', x: 50, y: 98, rot: 145, p: {} },
@@ -171,16 +173,40 @@ const RECOMMENDED_STATE = (() => {
 })();
 let state = clone(DEFAULT_STATE);
 
+function constrainRoom(r){
+  // A face wider than the opening or a cut deeper than the bay inverts wall triangles.
+  r.bayLeft=clamp(r.bayLeft,2,r.bayRight-3);
+  r.bayDepth=clamp(r.bayDepth,24,r.depth-1);
+  const span=r.bayRight-r.bayLeft;
+  r.fireWall=Math.min(r.fireWall,r.depth-2);
+  // Both 45° facets must leave at least 1″ of flat wall and 1″ of straight return.
+  const leftDepth=r.depth-r.fireWall;
+  let left=clamp(leftDepth-r.bayReturnLeft,1,leftDepth-1);
+  let right=clamp(r.bayDepth-r.bayReturnRight,1,r.bayDepth-1);
+  if(left+right>span-1){
+    const scale=(span-3)/(left+right-2);
+    left=1+(left-1)*scale;right=1+(right-1)*scale;
+  }
+  r.bayReturnLeft=leftDepth-left;
+  r.bayReturnRight=r.bayDepth-right;
+  r.bayFace=span-left-right;
+  r.soffitBottom=Math.min(r.soffitBottom,r.ceiling);
+  r.beamBottom=Math.min(r.beamBottom,r.ceiling);
+  r.risers=r.landingStep+r.upperSteps;
+  r.hallEnd=clamp(r.boxX+r.hallWidth,r.boxX+24,r.width-1);
+}
 /** Everything the scene needs that is derived from the editable room numbers. */
 function geom(r = state.room) {
   const mainY = r.depth - r.bayDepth;
-  const a = Math.max(0, (r.bayRight - r.bayLeft - r.bayFace) / 2);
-  const ret = Math.max(0, r.bayDepth - a);
-  // the north wall on the fireplace side of the alcove (the fireplace wall's length) can sit off the exterior side's line
-  const westY = clamp(r.fireWall || mainY, mainY - 24, mainY + ret - 1);
+  // At each rear corner the 45° cut consumes the same width and depth.
+  // The two returns meet the fireplace (131) and exterior (130) independently.
+  const westY = r.fireWall;
+  const leftTurn=westY+r.bayReturnLeft, rightTurn=mainY+r.bayReturnRight;
+  const a=r.depth-leftTurn, aRight=r.depth-rightTurn;
+  const ret=Math.min(leftTurn,rightTurn)-mainY; // common clearance for ceiling fixtures
   const bay = [
-    [r.bayLeft, westY], [r.bayLeft, mainY + ret], [r.bayLeft + a, r.depth],
-    [r.bayRight - a, r.depth], [r.bayRight, mainY + ret], [r.bayRight, mainY],
+    [r.bayLeft, westY], [r.bayLeft, leftTurn], [r.bayLeft + a, r.depth],
+    [r.bayRight - aRight, r.depth], [r.bayRight, rightTurn], [r.bayRight, mainY],
   ];
   const tvX = (bay[2][0] + bay[3][0]) / 2;
   // floor outline, counter-clockwise (interior on the left of each edge)
@@ -208,7 +234,7 @@ function geom(r = state.room) {
   // one, behind a 4″ pony wall, and arrives at the main floor at topX
   const xL = Math.min(r.width - 24, r.stairStart + treads * run), topX = xL - (upperSteps - 1) * run;
   const uy1 = -r.stairWidth - 4, uy0 = uy1 - clamp(r.upperWidth ?? 42, 30, 54);
-  return { mainY, westY, a, ret, bay, tvX, outline, riserH, treads, run, hallY, hallEnd, wallX, kneeX, openEdge, oy0, oy1, runX,
+  return { mainY, westY, a, aRight, ret, bay, tvX, outline, riserH, treads, run, hallY, hallEnd, wallX, kneeX, openEdge, oy0, oy1, runX,
     landingStep, upperSteps, xL, topX, uy0, uy1 };
 }
 
@@ -249,6 +275,22 @@ function applyState(obj, record = true) {
     tune: { ...d.tune, ...(obj.tune || {}), dsp: { ...((obj.tune || {}).dsp || {}) } },
     study: { ...d.study, ...(obj.study || {}), weights: { ...d.study.weights, ...((obj.study || {}).weights || {}) } },
   };
+  // Older saves used a common turn line. Upgrade the stock alcove while
+  // keeping custom measurements and manually moved furniture in place.
+  const room=state.room;
+  if (obj.room?.bayReturnLeft==null) {
+    const custom=!stale && (['bayLeft','bayRight','depth','bayDepth','fireWall'].some(k=>room[k]!==d.room[k]) ||
+      (obj.room?.bayFace!=null && obj.room.bayFace!==84));
+    if(custom){
+      const cut=(room.bayRight-room.bayLeft-(obj.room.bayFace??84))/2;
+      room.bayReturnLeft=room.depth-room.fireWall-cut;
+      room.bayReturnRight=room.bayDepth-cut;
+    } else {
+      const c=state.items.find(it=>it.id==='console');
+      if(c?.x===137.5&&c.y===177)c.x=geom(room).tvX;
+    }
+  }
+  constrainRoom(room);
   if (!obj.style) migrateLegacyStyle();
   // the planner's old default wall colour moves to the new default, Shoji White
   if (state.finish.wall === '#cbc2b3') state.finish.wall = '#e6dfcc';

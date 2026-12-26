@@ -37,7 +37,7 @@ let moveScale = 1;                                    // adaptive factor on the 
 
 /** A composer rendering into a 4× MSAA half-float target, with optional ambient occlusion and glow. */
 function makeComposer(withAO) {
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: phone?0:4 });
   const c = new EffectComposer(renderer, rt);
   const rp = new RenderPass(scene, camera); c.addPass(rp);
   c.addPass(new ShaderPass(NanGuardShader));
@@ -57,19 +57,41 @@ function makeComposer(withAO) {
 }
 let PIPE = null;
 function initPipeline() {
+  if(isFast()||PIPE)return;
+  highLights();
+  pmrem = new THREE.PMREMGenerator(renderer);
   PIPE = { move: makeComposer(false), still: makeComposer(true) };
   sizePipeline();
 }
-const stillPR = () => (forcePR || Math.min(window.devicePixelRatio || 1, rq().still));
+const stillPR = () => (forcePR || Math.min(window.devicePixelRatio || 1,phone?(isFast()?Math.min(1.9,Math.sqrt(1370000/Math.max(1,stage.clientWidth*stage.clientHeight))):1.65):rq().still));
+function livePixels(moving){
+ if(!isFast()||photo.busy||forcePR)return;
+ const pr=moving?movePR():stillPR();
+ if(Math.abs(renderer.getPixelRatio()-pr)>.01)renderer.setPixelRatio(pr);
+}
 const movePR = () => (forcePR || clamp(Math.min(window.devicePixelRatio || 1, rq().move) * moveScale, 0.45, stillPR()));
 function sizePipeline() {
-  if (!PIPE) return;
+  if (!PIPE||isFast()) return;
   const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
   PIPE.still.c.setPixelRatio(stillPR()); PIPE.still.c.setSize(w, h);
   PIPE.move.c.setPixelRatio(movePR()); PIPE.move.c.setSize(w, h);
 }
 /** Draw the view with one of the composers ('move' quick, 'still' full). */
+let openingFrame=true;
 function drawView(cam, which) {
+ houseSync(cam);
+ if(openingFrame){
+   openingFrame=false;
+   // The first live frame replaces the static cover on this same browser paint.
+   const cover=$('#loading');
+   cover.classList.add('done');
+   cover.replaceChildren();
+ }
+ if(isFast()){
+   renderer.shadowMap.enabled=false;
+   quickDraw(cam,which==='still');return;
+ }
+ initPipeline();renderer.shadowMap.enabled=true;
   updateShadowsIfDirty();
   const p = PIPE[which], glow = rq().bloom && state.light.bloom && mode !== 'plan';
   p.rp.camera = cam;
@@ -81,12 +103,14 @@ function drawView(cam, which) {
 /** One full-quality frame at an explicit size into the canvas (photos, thumbnails, print). Call resize() after. */
 function drawStillAt(cam, W, H) {
   // 3K/4K photos: no MSAA (the pixel density does the anti-aliasing), which keeps a 4K shot from needing ~1 GB of GPU memory
+  if(isFast()){renderer.setPixelRatio(1);renderer.setSize(W,H,false);drawView(cam,'still');return;}
+  initPipeline();
   const big = W * H > 3.5e6;
   if (big) setSamples(PIPE.still.c, 0);
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   PIPE.still.c.setPixelRatio(1); PIPE.still.c.setSize(W, H);
   drawView(cam, 'still');
-  if (big) setSamples(PIPE.still.c, 4);                 // the picture is already in the canvas; normal frames get MSAA back
+  if (big) setSamples(PIPE.still.c, phone?0:4);                 // the picture is already in the canvas; normal frames get MSAA back
 }
 function setSamples(c, n) {
   for (const rt of [c.renderTarget1, c.renderTarget2]) if (rt.samples !== n) { rt.samples = n; rt.dispose(); }
@@ -134,10 +158,12 @@ const guardCubeMat = new THREE.ShaderMaterial({
 const guardScene = new THREE.Scene(); guardScene.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), guardCubeMat));
 /** Something lit or coloured changed: recapture the room's light once things settle. */
 function markEnvDirty(delay = 250) {
-  clearTimeout(envTimer);
+  clearTimeout(envTimer);if(isFast()){envDirty=false;return;}
   envTimer = setTimeout(() => { envDirty = true; invalidate(2); }, delay);
 }
 function captureEnv() {
+  if(isFast()){envDirty=false;return;}
+  initPipeline();renderer.shadowMap.enabled=true;
   envDirty = false;
   const size = rq().env;
   if (!envCube || envCube.width !== size) {

@@ -1,0 +1,90 @@
+import { test } from 'node:test';
+import { unzipSync } from 'three/addons/libs/fflate.module.js';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+// Exercise the same module fragments used by the offline page, without a WebGL context.
+const source = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
+const code=['00-core','46-laundry-plan','47-extra','47-wet','69-rooms','69-sizes','69-laundry-sheet']
+  .map(source).join('\n').replace(/^import .*$/gm,'');
+function evaluate(expression) {
+  const json=runInNewContext(code+'\nJSON.stringify(('+expression+'))',{
+    matchMedia:()=>({matches:false}),navigator:{maxTouchPoints:0},CATALOG:{},FACTORIES:{},
+  });
+  return JSON.parse(json);
+}
+
+test('field measurements keep independent 31¾″ straight walls with two 45° facets',()=>{
+  const {bay,tvX}=evaluate('geom()');
+  assert.deepEqual(bay,[[73,131],[73,162.75],[95.25,185],[178.75,185],[202,161.75],[202,130]]);
+  assert.equal(tvX,137);
+  assert.equal(evaluate('state.room.bayFace'),83.5);
+  assert.equal(evaluate('ftin(31.75)'),'2′-7¾″');
+  assert.equal((evaluate('bayDrawing()').match(/31.75″/g)||[]).length,2);
+  const rows=Object.fromEntries(evaluate('geometryRows(state.room,state.fireplace)'));
+  for(const side of ['left','right'])assert.equal(rows['Straight return · '+side],31.75);
+});
+test('old layouts update stock geometry and leave customised widths or moved furniture alone',()=>{
+  const result=evaluate(`[{}, {face:79}, {console:130}].map(opts=>{
+    const o=clone(DEFAULT_STATE);
+    delete o.room.bayReturnLeft;delete o.room.bayReturnRight;
+    o.room.bayFace=opts.face??84;
+    o.items.find(i=>i.id==='console').x=opts.console??137.5;
+    o.finish.wall='#112233';
+    applyState(o,false);
+    return [state.room.bayFace,state.items.find(i=>i.id==='console').x,state.finish.wall];
+  })`);
+  assert.deepEqual(result,[[83.5,137,'#112233'],[79,137.5,'#112233'],[83.5,130,'#112233']]);
+});
+test('changing a single return keeps the other fixed and respects room limits',()=>{
+  const results=evaluate(`[31,31.75,32,99].map(length=>{
+    const r=clone(DEFAULT_STATE.room);
+    r.bayReturnRight=length;constrainRoom(r);
+    const {bay}=geom(r);
+    return [bay[1][1]-bay[0][1],bay[4][1]-bay[5][1],r.bayFace];
+  })`);
+  assert.deepEqual(results,[[31.75,31,82.75],[31.75,31.75,83.5],[31.75,32,83.75],[31.75,54,105.75]]);
+});
+test('the actual floor polygon closes at D and I and preserves H, F, E and G',()=>{
+  const {outline,edges,ceiling,door}=evaluate('laundry');
+  assert.deepEqual(edges,{A:5.5,B:71.25,C:24.5,D:56.25,E:62.75,F:24.5,G:34.25,H:103,I:37});
+  assert.equal(ceiling,84.75);assert.equal(door,30);
+  const lengths=outline.map(([x,z],i)=>{
+    const [u,v]=outline[(i+1)%outline.length];assert.ok(x===u||z===v);
+    return Math.hypot(x-u,z-v);
+  });
+  assert.deepEqual(lengths,[...Object.values(edges),door]);
+  const tape=evaluate('laundryTape');
+  assert.equal(edges.D-tape.D,.75);assert.equal(edges.I-tape.I,.5);
+  assert.equal(evaluate('laundryDrawing().includes("H  103″")'),true);
+});
+test('floor, walk mode and appliance obstacles use both steps',()=>{
+  const cases=[[15,220,true],[15,230,false],[-50,181,false],[-50,200,true],[-18,230,true],
+    [-18,125,true],[-23,166,true],[11,166,false],[15,193,false],[1,252,false],[-23,255,false]];
+  for(const [x,z,ok] of cases) assert.equal(evaluate('wetWalk('+x+','+z+')'),ok,[x,z].join(','));
+  assert.equal(evaluate('wetWalk(-140,219)'),false);
+  assert.equal(evaluate('(state.basementDoors={shower:true}, wetWalk(-140,219))'),true);
+});
+test('H and E service datums and hardware placement',()=>{
+  const L=evaluate('laundry');
+  assert.equal(L.niche.depth,11.25);
+  assert.equal(L.inset-L.drainX,15.25);assert.equal(L.drainY,14);
+  assert.equal(L.water.left,43);assert.equal(L.water.width,12);
+  assert.equal(L.edges.H-L.dryerPower,27);assert.equal(L.ventY,9);
+  assert.ok(L.units[1]-L.units[0]>=L.unitWidth);
+  assert.ok(L.units[1]+L.unitWidth/2<L.vent);
+  assert.ok(L.side-L.unitDepth>L.latch);
+});
+test('single-file build includes offline previews, no external imports or missing assets',()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  assert.equal((html.match(/data:image\/webp;base64,/g)||[]).length,2);
+  assert.doesNotMatch(html,/__(TALL|WIDE|HALF_TABLES)__|<(?:script|link)[^>]+(?:src|href)=["']https?:/);
+  assert.ok(html.includes('unfinished concrete'));
+});
+
+test('the ZIP contains only the current, byte-identical index.html',()=>{
+  const archive=unzipSync(readFileSync(new URL('../Basement-Planner.zip',import.meta.url)));
+  assert.deepEqual(Object.keys(archive),['index.html']);
+  assert.ok(readFileSync(new URL('../index.html',import.meta.url)).equals(archive['index.html']));
+});

@@ -29,7 +29,18 @@ function slider(id, labelText, min, max, step, value, fmt, onInput) {
   let dirty = false;
   input.addEventListener('input', () => {
     if (!dirty) { pushHistory(); dirty = true; }
-    const v = parseFloat(input.value); out.textContent = fmt(v); onInput(v);
+    const v=parseFloat(input.value),old=id.startsWith('room-')?geom():null,depth=state.room.depth;
+    out.textContent=fmt(v); onInput(v);
+    if(old){
+      const r=state.room;
+      if(id==='room-width'&&r.beamDepth===old.bay[0][0])r.beamDepth=r.bayLeft;
+      constrainRoom(r);trackConsole(old.tvX,depth);
+      for(const [key,val] of Object.entries({bayReturnLeft:r.bayReturnLeft,bayReturnRight:r.bayReturnRight,fireWall:r.fireWall,notch:r.depth-r.bayDepth,beamDepth:r.beamDepth,soffitBottom:r.soffitBottom,beamBottom:r.beamBottom})){
+        const el=$('#room-'+key);
+        if(el){if(key==='bayReturnLeft')el.max=r.depth-r.fireWall-1;if(key==='bayReturnRight')el.max=r.bayDepth-1;if(key==='notch')el.max=r.depth-24;if(key==='beamDepth')el.max=Math.max(84,r.bayLeft);if(key.endsWith('Bottom'))el.max=r.ceiling;
+          el.value=val;$('#room-'+key+'-v').textContent=ftin(val);}
+      }
+    }
   });
   input.addEventListener('change', () => { dirty = false; commit(false); });
   return h('div', { class: 'slider' }, h('div', { class: 'row' }, h('label', { for: id }, labelText), out), input);
@@ -68,6 +79,7 @@ function initTabs() {
   $$('#leftPanel .tabs button').forEach((b) => b.addEventListener('click', () => {
     $$('#leftPanel .tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
     $$('#leftPanel .scroll').forEach((s) => (s.hidden = s.id !== 'tab-' + b.dataset.tab));
+    if(b.dataset.tab==='style')renderStyleTab();
   }));
 }
 
@@ -121,9 +133,9 @@ function renderLighting() {
     q.append(h('button', { class: 'chip', 'aria-pressed': String(quality === val), onclick: () => { if (quality !== val) setQuality(val); } }, text));
   }
   root.append(group('Display', q, h('p', { class: 'note' }, isFast()
-    ? 'Standard: soft shadows from the ceiling lights, light bouncing off the walls and floor, contact shadows in corners and under furniture, and glow, on any phone or laptop. High adds every ceiling light with its own shadow, soft light from the LED channels and sharper detail.'
-    : 'High: every ceiling light with its own shadow, soft light from the LED channels and glow, at up to 2× resolution. Standard is lighter on the battery.'),
-    h('p', { class: 'note' }, 'Both stay smooth while you move: quick frames during the move, then the full-quality picture the moment you stop.')));
+    ? 'Standard uses warm cove lighting, material detail, soft contact shadows and glow. High adds light reflections and cast shadows.'
+    : 'High uses individual ceiling lights, area lighting and glow. Standard uses less battery.'),
+    h('p', { class: 'note' }, phone?'Your choice is saved in this browser. Detail adapts while you move.':'While you move, detail adapts to keep the view responsive.')));
 }
 
 // one-click fireplace wall combinations: windows + surround + slats
@@ -197,6 +209,7 @@ function renderRoomTab() {
   const rs = (k, label, min, max, step = 1) => slider('room-' + k, label, min, max, step, r[k], ftin, (v) => { r[k] = v; queue(rebuildAll); });
   const fs = (k, label, min, max) => slider('fp-' + k, label, min, max, 1, f[k], ftin, (v) => { f[k] = v; queue(rebuildAll); });
   root.append(group('Measured',
+    h('button',{class:'btn',onclick:showDimensions},'Compare with site measurements'),
     slider('room-width', 'Fireplace wall → exterior wall', 180, 280, 1, r.width, ftin, (v) => {
       const d = v - r.width; r.width = v; r.bayLeft += d; r.bayRight += d; queue(rebuildAll);   // keep the 2′-2″ jog
     }),
@@ -204,7 +217,7 @@ function renderRoomTab() {
       const notch = r.depth - r.bayDepth; r.depth = v; r.bayDepth = Math.max(24, v - notch); queue(rebuildAll);   // keep the notch
     }),
     rs('ceiling', 'Ceiling height', 90, 120),
-    slider('room-notch', 'Stairs → TV alcove notch', 80, Math.round(r.depth - 30), 1, r.depth - r.bayDepth, ftin, (v) => {
+    slider('room-notch', 'Stairs → TV alcove notch', 80, Math.round(r.depth - 24), 1, r.depth - r.bayDepth, ftin, (v) => {
       r.bayDepth = Math.max(24, r.depth - v); queue(rebuildAll);
     }),
     rs('fireWall', 'Fireplace wall', 90, 170),
@@ -213,8 +226,10 @@ function renderRoomTab() {
       if (r.beamDepth === r.bayLeft) r.beamDepth = r.bayRight - v;                    // the bulkhead stops at the alcove's edge
       r.bayLeft = r.bayRight - v; queue(rebuildAll);
     }),
+    rs('bayReturnLeft', 'Straight return · fireplace side', 1, r.depth-r.fireWall-1, .25),
+    rs('bayReturnRight', 'Straight return · exterior side', 1, r.bayDepth-1, .25),
     rs('boxX', 'Fireplace nook depth', 24, 72),
-    h('p', { class: 'note' }, 'Your tape numbers. Plan view shows each one as a dimension, with the bottom step and the tip of the stairs.')));
+    h('p', { class: 'note' }, 'Use Sizes to see the full dimension list, including the first riser and the stair nosing.')));
   root.append(group('Stairs and hallway',
     rs('stairWall', 'Wall facing TV, solid part (pink)', 0, Math.round(r.width - r.stairStart - 12)),
     rs('stairPanel', 'Corner → stair panel at the floor (blue)', Math.round(r.stairWall || 0), Math.round(r.width - r.stairStart)),
@@ -230,11 +245,10 @@ function renderRoomTab() {
     rs('westRun', 'Passage shown beyond the opening (estimate)', 6, Math.max(7, r.boxX - 1)),
     h('p', { class: 'note' }, 'Measured from the exterior-wall corner along the wall facing the TV, and around the hallway behind the stairs. The orange height sets the stair slope.')));
   root.append(group('From the plan and photos',
-    rs('bayFace', 'TV wall width', 60, 110),
     rs('soffitBottom', 'Alcove bulkhead height', 80, r.ceiling),
     rs('soffitDepth', 'Alcove bulkhead depth', 0, 24),
     rs('beamBottom', 'Fireplace bulkhead height', 80, r.ceiling),
-    rs('beamDepth', 'Fireplace bulkhead depth', 0, 84),
+    rs('beamDepth', 'Fireplace bulkhead depth', 0, Math.max(84,r.bayLeft)),
     rs('beamX', 'Steel beam from fireplace wall', 12, 60),
     h('p', { class: 'note' }, 'These are estimates. Set them to your measurements and everything rebuilds.')));
   root.append(group('Fireplace + windows',
@@ -257,13 +271,16 @@ function rebuildTV() {
   if (FX.tv) { fixturesGroup.remove(FX.tv.group); disposeGroup(FX.tv.group); }
   buildTV(); updateLighting(); drawOutline(); updateLabels();
 }
-function rebuildAll() {
+function rebuildAll() { setupHouse();
+  constrainRoom(state.room);
   markShadowsDirty();
   applyFinishes(); buildRoom(); buildFixtures(); buildLights(); buildAllItems(); updateLighting();
   updateLabels(); drawOutline(); updateRoomSub();
 }
-function refreshPanels() { renderFurnish(); renderStyleTab(); renderLighting(); renderFinishes(); renderRoomTab(); renderInspector(); }
+function refreshPanels() { renderFurnish(); if(!$('#tab-style').hidden)renderStyleTab(); renderLighting(); renderFinishes(); renderRoomTab(); renderInspector(); }
 function updateRoomSub() {
+ if(!roomKey&&shot==='wet'){$('#roomSub').textContent='5 + 6 · Bath & laundry';return;}
+ if(roomKey!==1){const [x,y,r,n]=houseRooms[roomKey];$('#roomSub').textContent=roomKey?houseNames[roomKey]+' · '+ftin(r-x)+' × '+ftin(n-y):'7 rooms · Floor plan';return;}
   const r = state.room;
   $('#roomSub').textContent = `Room 1 · ${ftin(r.width)} × ${ftin(r.depth)} · ${ftin(r.ceiling)} ceiling`;
 }

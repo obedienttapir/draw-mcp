@@ -9,13 +9,18 @@
 // ---------------- listening positions ----------------
 /** The main seating piece and its seat line (same frame as mainSeat). */
 function mainSeatLine() {
-  const it = state.items.find((i) => i.type === 'prettySectional') || state.items.find((i) => i.type === 'uSectional')
+  const it = state.items.find(i=>i.type==='enval'||i.type==='zigane') || state.items.find((i) => i.type === 'prettySectional') || state.items.find((i) => i.type === 'uSectional')
     || state.items.find((i) => i.type === 'sectional') || state.items.find((i) => i.type === 'sofa') || state.items.find((i) => i.type === 'recliner');
   if (!it) return null;
   const phi = it.rot * DEG, ex = [-Math.cos(phi), -Math.sin(phi)], ez = [-Math.sin(phi), Math.cos(phi)];
   const p = { ...CATALOG[it.type].defaults, ...it.p };
   let lx0 = 0, lx1 = 0, lz = 2, xs = null;
-  if (it.type === 'prettySectional') {
+  if(it.type==='zigane'||it.type==='enval'){
+    // Local x centres of the actual front-facing cushions. Local z starts at the rear rail.
+    const enval=it.type==='enval',[w,d]=houseSize(it.type,p);
+    xs=(enval?[49,75,104.2]:[53,83]).map(x=>x-w/2);
+    lx0=xs[0];lx1=xs[xs.length-1];lz=22-d/2;
+  }else if (it.type === 'prettySectional') {
     const u = prettySize(p), sx = p.side === 'right' ? -1 : 1;
     [lx0, lx1] = [sx * (-u.W / 2 + PRETTY.depth + 6), sx * (u.W / 2 - PRETTY.open)]; lz = -u.D / 2 + 22;
   } else if (it.type === 'uSectional') {
@@ -165,7 +170,7 @@ function subCandidates() {
   const byCell = new Map();
   for (const [k, di, dj] of g.walls) { if (!g.room[k] || g.Y[k] < 4) continue; const v = byCell.get(k) || [0, 0, 0]; v[0] -= di; v[1] -= dj; v[2]++; byCell.set(k, v); }
   // big pieces block a spot; small ones (a plant, a lamp, a bar cart) can move, and the spot says so
-  const BIG = { uSectional: 1, prettySectional: 1, sectional: 1, sofa: 1, recliner: 1, loungeChair: 1, console: 1, aetherStand: 1, series468: 1, towerSpeaker: 1, ottoman: 1 };
+  const BIG = { enval: 1, zigane: 1, uSectional: 1, prettySectional: 1, sectional: 1, sofa: 1, recliner: 1, loungeChair: 1, console: 1, aetherStand: 1, series468: 1, towerSpeaker: 1, ottoman: 1 };
   const blockers = state.items.filter((it) => BIG[it.type]).map((it) => footprint(it)).filter(Boolean);
   const movable = state.items.filter((it) => !BIG[it.type] && it.type !== 'subwoofer' && it.type !== 'rug' && !isWallType(it.type)).map((it) => ({ it, fp: footprint(it) })).filter((q) => q.fp);
   const fp = state.fireplace;
@@ -214,7 +219,7 @@ function subPresets() {
     ['fc', '1 · front corner', [[r.width, G.mainY]]],
     ['tv', '1 · under the TV', [[G.tvX, r.depth]]],
     ['2fc', '2 · front corners', [[0, G.westY], [r.width, G.mainY]]],
-    ['2al', '2 · alcove sides', [[G.bay[0][0], G.mainY + G.ret], [G.bay[5][0], G.mainY + G.ret]]],
+    ['2al', '2 · alcove sides', [G.bay[1], G.bay[4]]],
     ['2fb', '2 · front and back walls', [[G.tvX, r.depth], [back, 0]]],
     ['2lr', '2 · side walls, middle', [[0, midY], [r.width, midY]]],
     ['4mid', '4 · middle of each wall', [[G.tvX, r.depth], [back, 0], [0, midY], [r.width, midY]]],

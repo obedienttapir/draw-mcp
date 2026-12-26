@@ -2,7 +2,7 @@
 // 65 · Details panel (selection inspector + viewing report), commit,
 //      layout-code dialog, narrow-screen panel toggles
 // ===================================================================
-const SEATING_MAIN = { prettySectional: 1, uSectional: 1, sectional: 1, sofa: 1, recliner: 1 };
+const SEATING_MAIN = { enval:1, zigane:1, prettySectional: 1, uSectional: 1, sectional: 1, sofa: 1, recliner: 1 };
 const TV_SIZES = [65, 75, 77, 83, 85, 98];
 
 function viewingReport() {
@@ -10,7 +10,7 @@ function viewingReport() {
   if (!v) return group('Viewing', h('p', { class: 'empty' }, 'Add a sofa, sectional or recliner to see viewing distance and angle.'));
   const pct = clamp(v.hAngle / 50, 0, 1) * 100;
   const verdict = v.hAngle >= 36 ? ['ok', 'Cinema immersion (THX 36°+)'] : v.hAngle >= 30 ? ['ok', 'Meets SMPTE 30° minimum'] : v.hAngle >= 24 ? ['warn', 'Comfortable, a bit small for cinema'] : ['bad', 'Small for this distance'];
-  const fits = v.onScreen ? (v.screenFits ? ['ok', 'Screen fits inside the alcove'] : ['bad', 'Screen is wider than the alcove at the bulkhead']) : v.fit >= 4 ? ['ok', `Fits the alcove with ${inch(v.fit / 2)} each side`] : v.fit >= 0 ? ['warn', `Tight: ${inch(v.fit / 2)} each side`] : ['bad', `${inch(-v.fit)} wider than the TV wall`];
+  const fits = v.onScreen ? (v.screenFits ? ['ok', 'Screen fits inside the alcove'] : ['bad', 'Screen is wider than the alcove at the bulkhead']) : v.fit<0 ? ['bad', `Bezel extends ${inch(-v.fit/2)} past the flat wall`] : [v.fit>=4?'ok':'warn',`Bezel clearance · ${inch(v.leftGap)} left · ${inch(v.rightGap)} right`];
   const tilt = Math.abs(v.tilt) <= 15 ? ['ok', `Eyes ${v.tilt >= 0 ? 'look up' : 'look down'} ${Math.abs(v.tilt).toFixed(0)}° to centre`] : ['warn', `Neck tilt ${v.tilt.toFixed(0)}° (aim under 15°)`];
   const stat = (k, val) => h('div', { class: 'stat' }, h('span', { class: 'k' }, k), h('span', { class: 'v' }, val));
   const meter = h('div', { class: 'meter', title: 'Horizontal field of view, 0–50°' }, h('i', { style: `width:${pct}%` }),
@@ -55,7 +55,7 @@ function itemDims(it) {
   return `${size} · centre ${ftin(it.x)} from fireplace wall, ${ftin(it.y)} from stairs · turned ${Math.round(it.rot)}°`;
 }
 
-function renderInspector() {
+function renderInspector() { updateHouseNav();
   const body = $('#inspBody'); body.replaceChildren();
   if (!selected) {
     inspHead('Nothing selected', 'Home cinema', 'Click a piece of furniture, the TV or the fireplace');

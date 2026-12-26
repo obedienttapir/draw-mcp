@@ -149,7 +149,7 @@ el.addEventListener('pointermove', (e) => {
   drag.moved = true;
   if (isWallType(it.type)) { dragOnWall(it, obj); return; }
   // walls stop the piece; it slides along them instead of passing through, and snaps flush when it comes close
-  [it.x, it.y] = resolveMove(it, clamp(nx, -40, state.room.width + 40), clamp(ny, -state.room.stairWidth - 40, state.room.depth + 40));
+  [it.x, it.y] = resolveMove(it, clamp(nx, -180, state.room.width + 40), clamp(ny, -265, state.room.depth + 40));
   const [sx, sy, snapped] = snapToWalls(it, it.x, it.y);
   if (snapped && !drag.snapped) buzz(6);
   drag.snapped = snapped; it.x = sx; it.y = sy;
@@ -276,7 +276,7 @@ function addItem(type, at, style) {
   const G = geom(), r = state.room;
   // a TV stand added from the catalogue goes straight under the TV, against the TV wall
   const standAt = STAND_TOP[type] != null && FACTORIES[type] ? { x: G.tvX + state.tv.offset, y: r.depth - 10 } : null;
-  const pos = at || standAt || { x: r.width * 0.55, y: G.mainY * 0.5 };
+  const pos = at || (roomKey===2&&!def.wall?{x:-81,y:66}:null) || standAt || { x: r.width * 0.55, y: G.mainY * 0.5 };
   const it = { id: uid(type), type, x: pos.x, y: pos.y, rot: 0, p: clone(def.defaults) };
   if (SEATING[type]) it.rot = squareFacing(it, G.tvX + state.tv.offset, state.room.depth);   // square to the TV wall
   else if (STAND_TOP[type] != null) it.rot = 180;            // TV stands face into the room from the TV wall

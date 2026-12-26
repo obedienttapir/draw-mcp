@@ -1,12 +1,16 @@
 <div id="app">
   <div id="stage"></div>
   <div id="labels"></div>
-  <div class="loading" id="loading">Loading 3D room…</div>
+  <div class="loading" id="loading">
+    <picture><source media="(max-aspect-ratio:155/176)" srcset="data:image/webp;base64,__TALL__"><img src="data:image/webp;base64,__WIDE__" fetchpriority="high" alt="Laundry with washer and dryer, chrome doors and bare concrete floor with a glass shower across the back"></picture>
+    <div class="start" id="startStatus" role="status"><i aria-hidden="true"></i>Opening 3D view…</div>
+    <noscript><style>#startStatus{display:none}</style><div class="start">Open this file in a browser with JavaScript enabled to use the 3D planner.</div></noscript>
+  </div>
 
   <header class="topbar">
     <div class="brand">
-      <span class="mark">Basement Cinema</span>
-      <span class="sub" id="roomSub">Room 1 · 228″ × 185″ · 9′ ceiling</span>
+      <span class="mark">Basement</span>
+      <span class="sub" id="roomSub">5 · Laundry</span>
     </div>
     <div class="seg" role="group" aria-label="View mode">
       <button id="mode-orbit" aria-pressed="true" title="Orbit around the room (1)">3D</button>
@@ -43,11 +47,12 @@
     <div class="scroll" id="inspBody"></div>
   </aside>
 
-  <div class="dock">
+  <div class="dock"><select id="roomJump" aria-label="Room"></select><div id="roomActions" class="seg"></div>
     <div class="seg" role="group" aria-label="Camera presets" id="presets">
       <button data-preset="overview">Overview</button>
       <button data-preset="sofa">From sofa</button>
-      <button data-preset="tvwall">TV wall</button>
+      <button data-preset="alcove">TV alcove</button>
+      <button data-preset="tvwall">From TV</button>
       <button data-preset="lounge">Fireplace</button>
       <button data-preset="stairs">From stairs</button>
     </div>
@@ -56,6 +61,7 @@
       <button data-walk="-1" title="Hold to step back">▼</button>
     </div>
     <div class="seg" role="group" aria-label="Tools">
+      <button id="sizesBtn" title="Check room dimensions and TV fit">Sizes</button>
       <button id="measureBtn" aria-pressed="false" title="Tape measure: click two points (M)">Measure</button>
     </div>
   </div>
