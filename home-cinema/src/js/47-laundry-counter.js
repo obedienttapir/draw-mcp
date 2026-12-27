@@ -41,7 +41,7 @@ function laundryCounter(g,m,f){
 
   // Upper fittings come off with the walls in the overhead cutaway.
   if(!f.storage)laundryStack(g,m,92,top,13,12,3);
-  batchParts(g);
+  fleurOakGrain(g,m);batchParts(g);
   const upper=laundryGroup(g,'H · wall storage and rails');
   laundryUpper(upper,m,f);
   return upper;
@@ -49,7 +49,7 @@ function laundryCounter(g,m,f){
 function laundryUpper(g,m,f){
   const {box,mat}=houseTools(g),id=m.design.id;
   const {left,right,top}=f;
-  laundrySplash(g,f.storage?fleurPaint('wall'):laundryPorcelain(m.design,true),left,right,top+2.45,f.bay?f.towerHeight:74,.08);
+  laundrySplash(g,f.storage?fleurPaint('wall'):laundryPorcelain(m.design,true),left,right,top+2.45,f.bay||f.storage?f.towerHeight:74,.08);
   const high=74,ceiling=f.towerHeight;
   function upper(a,b,bottom,n,finish){
     span(g,m.shadow,a,b,bottom,ceiling,.2,11.65,.04);

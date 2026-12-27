@@ -22,7 +22,7 @@ function laundryDrawing(){
     if(p){
       const tall=(start,w,name,r)=>rect(X(L.near+start),Y(L.side),k*w,k*p.depth,'fill="#4c6c85" stroke="#fff"')+
         caption(X(L.near+start+w/2)+(r?3:0),Y(L.side-p.depth/2)+(r?0:3),name,r);
-      furniture+=tall(p.start,p.closet,'Tall',0)+tall(p.split,p.rack,'Rack',-90);
+      furniture+=tall(p.start,p.closet,fit.carry?'Baskets':'Tall',0)+tall(p.split,p.rack,'Rack',-90);
       for(const [i,name] of ['Lights','Darks'].entries()){
         const z=L.far-p.sinkBase-p.binWidth*(i+1);
         furniture+=rect(X(z),Y(L.end+sinkDepth),k*p.binWidth,k*sinkDepth,'fill="#567584" stroke="#fff"')+
@@ -82,6 +82,12 @@ function laundrySheet(row,sub){
         row((p?'H':'D')+' · tray to pole',scaleText(fit.bay.height-fit.bay.tray)),
         h('p',{},'A 36″ shirt has 4″ of air below it. A 60″ dress has 8″. Measure from the pole centre with the garment on its hanger. Check your reach at the 80¼″ rail and provide blocking for wet loads. Leave the door end clear for ironing.'),
       ]:[]),
+      ...(fit.carry?[
+        row('H · clean baskets',fit.carry.levels.length+' × '+scaleText(fit.carry.width)+' W × '+scaleText(fit.carry.depth)+' D × '+scaleText(fit.carry.height)+' H'),
+        row('H · basket shelves from floor',fit.carry.levels.map(scaleText).join(' / ')),
+        row('H · clear height per section',scaleText(fit.carry.clear)),
+        h('p',{},'Lift each basket by its handholds and carry it upstairs. Check the rim and loaded height against the folded door and shelf before ordering. A 36″ shirt clears the folding counter by 4″.'),
+      ]:[]),
       row(boardAt+' · folding board',fit.board.length+'″ × '+fit.board.width+'″'),
       ...(p?[
         row('H · cupboard / pull-out widths',scaleText(p.closet)+' / '+scaleText(p.rack)),
@@ -89,7 +95,7 @@ function laundrySheet(row,sub){
         row('D · delicates rail height',scaleText(p.sinkPole)),
         row('D · hamper fronts','2 × 12⅞″'),
         row('D · hamper travel',scaleText(p.hamperTravel)),
-        h('p',{},'Leave the cupboard open while drying. Pull out either hamper from the side and close it before opening a machine. About 18½″ remains at the tightest point with the drawer out.'),
+        h('p',{},(fit.carry?'Keep clean baskets in the tall cupboard. ':'Leave the cupboard open while drying. ')+'Pull out either hamper from the side and close it before opening a machine. About 18½″ remains at the tightest point with the drawer out.'),
       ]:[row(fit.bay?'D · bay width / height':'D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight))]),
       h('p',{},'Machine centres are measured from the door end. Check the actual pair, side gaps, exhaust offset, counter support and shutoff access on site. Try the board at about 42″ high before fixing the hinge.'),
       h('h3',{},'Room and services'));

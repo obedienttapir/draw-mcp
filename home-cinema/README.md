@@ -16,6 +16,16 @@ Spans use the model’s bounds, including recesses where present. The dimensions
 
 New layouts open on **Fleur · Blue Mist**, with the washer on the left and dryer on the right as seen from the aisle. A saved layout keeps its selection. Open `#laundry` for the original room. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. In the original room, **Tile preview** switches between tile and bare concrete.
 
+#### Fleur in Harbour Blue
+
+Start at `#harbour` for the finished room, `#harbour-baskets` for the clean baskets or `#harbour-open` for all the cabinetry open. The [five-page design book](presentation/laundry/Fleur-Harbour-Blue.pdf) shows the cabinet elevations, clearances, services and lights. Download the [offline gallery](presentation/laundry/Fleur-Harbour-Blue-Gallery.html) and open it in a browser to compare the cabinet positions.
+
+The same 23″ cabinet, folding front and top linen flap enclose two removable clean baskets. Shelf tops at 17½″ and 36″ leave 17¾″ of clear height each. The model allows 16″ wide × 19″ deep × 12″ high per basket, including the rim and recessed handholds. Check the actual basket past the fully folded door, pull and hinges before ordering. Keep heavy loads low. The pair of dirty-laundry drawers stays by the sink.
+
+Choose **Finishes · 2700 K → Tall cupboard** to use **Two carry baskets** or **Dress rail** with any finish. **View inside** opens the cupboard. A chosen interior stays in place as you compare finishes. The basket version keeps the 53″ shirt rail above the worktop. It has 40″ of drop for a garment on a hanger.
+
+Harbour Blue pairs a slate blue Shaker finish with matte black hardware and oak on both worktops. Specify a finish suitable for wet areas. Seal both faces, all edges, tap holes and sink cutouts. Allow for wood movement at fasteners and keep the service cover removable.
+
 #### Fleur in Honey Oak
 
 The [five-page design book](presentation/laundry/Fleur-Honey-Oak.pdf) pairs the closed and open cabinets with garment drops, a dimensioned plan, lighting positions and service locations. Recheck D and I on site before ordering. Download the [offline gallery](presentation/laundry/Fleur-Honey-Oak-Gallery.html) and open the HTML file in a browser to explore 42 views. Choose **Closed**, **Open** or **Full travel** on a cabinet view to compare the same angle.
@@ -35,9 +45,10 @@ In **Finishes · 2700 K**, each wall starts on **Auto** and follows the cabinet 
 | Honey Oak | Travertine-look slab, bronze strip and ivory flutes | Matching slab on three sides, bronze flutes in the niche |
 | Inkwell | Marine fan tile over a marble-look slab | Fan tile behind the shelves and in a nickel-edged arch |
 | Wild Fig | Blush pickets with copper edges | Magnolia mural, rose pickets on the sides and in the recess |
+| Harbour Blue | Travertine-look slab, black trim and ivory flutes | Matching slab and blue flutes in the niche |
 | Inkwell + Delft | Blue Mist finishes, navy joinery and nickel | Blue Mist mural with the original blue waterjet floor |
 
-The 69″ worktop retains its quartz lip and 20″ lift-off utility cover. The tile stops below the concealed light. The end return follows the 33½″ worktop depth. At the sink, the tile comes down to the deck on all three sides and runs 23¾″ along each return. The arch in Inkwell is a surface inlay beside the existing 23 × 42″ opening. Check the build-up, changes of plane, shelf joints, fixture locations and valve access on site.
+The 69″ worktop retains its matching lip and 20″ lift-off utility cover. The tile stops below the concealed light. The end return follows the 33½″ worktop depth. At the sink, the tile comes down to the deck on all three sides and runs 23¾″ along each return. The arch in Inkwell is a surface inlay beside the existing 23 × 42″ opening. Check the build-up, changes of plane, shelf joints, fixture locations and valve access on site.
 
 #### Fleur finishes and lighting
 
@@ -45,13 +56,14 @@ The [earlier finish booklet](presentation/laundry/Fleur-Finishes.pdf) shows both
 
 Use **Fleur finish** to compare palettes without moving the camera, including when all cabinets are open. **Finishes · 2700 K** lets you keep the blue waterjet floor across palettes, restore the original floral wallcovering or adjust the lights. These settings save with the layout.
 
-| Palette | Cabinet finish | Metal | Quartz | Large-format porcelain |
+| Palette | Cabinet finish | Metal | Worktop | Large-format porcelain |
 | --- | --- | --- | --- | --- |
 | Blue Mist | Powder blue and soft white | Champagne brass | Pearl | 24″ blue waterjet print |
 | Laurel | Laurel green | Aged brass | Warm ivory | 24″ sage and ivory checks |
 | Honey Oak | Oak veneer | Dark bronze | Linen | 24″ octagons with cocoa dots |
 | Inkwell | Ink blue | Satin nickel | Snow | 24″ indigo compass stars |
 | Wild Fig | Mulberry | Brushed copper | Blush | 24 × 48″ rose and plum terrazzo |
+| Harbour Blue | Slate blue | Matte black | Sealed oak | 24″ blue-grey medallions on ivory |
 
 Use five diffused 3″ recessed lights at a fixed 2700 K, 850 delivered lumens each, 90° beam and CRI 95 or higher. The two task pairs sit forward of the drying rails, between the user and the hanging clothes. Aim all lights straight down. Check joists, utilities, mounting depth, local requirements, fixture ratings and dimmer compatibility on site.
 
@@ -73,9 +85,9 @@ Open **Compare** (**5 designs** from the original room) to compare [the original
 | Confetti · `#confetti` | 24 × 48″ terrazzo print | 17″ cabinet with open shelves | One 90″ rail | Three drawers and a hamper |
 | Bloom · `#bloom` | 24 × 24″ violet daisies | 14″ slim cupboard | Two 57″ rails | Six drawers |
 | Céleste · `#celeste` | Blue and white waterjet scrolls | 24″ open dress bay | One 73″ high rail | Two hampers and two drawers |
-| Fleur · `#fleur` | Five palettes including the blue waterjet print | Twin hamper drawers | 53″ high rail and an 18″ dress rail | 23″ cupboard, 10″ supply pull-out and three drawers |
+| Fleur · `#fleur` | Six palettes including Harbour Blue | Twin hamper drawers | 53″ high rail and an optional 18″ dress rail | 23″ cupboard, 10″ supply pull-out and three drawers |
 
-In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent supply rack slides out 20″ as a single unit. The 69 × 33½″ counter starts at the fixed panel beside the supply rack. The ironing board mounts on that panel. Move the shirts to the dryer end before lowering it, as shown in **Open board**. The cupboard provides the same 68″ drop as Céleste’s dress bay. Leave its doors open while drying.
+In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent supply rack slides out 20″ as a single unit. The 69 × 33½″ counter starts at the fixed panel beside the supply rack. The ironing board mounts on that panel. Move the shirts to the dryer end before lowering it, as shown in **Open board**. With **Dress rail** selected the cupboard provides the same 68″ drop as Céleste’s dress bay. Leave its doors open while drying.
 
 Facing D, the 26″ fluted sink sits on the left under the original recess. Shoji White trim outlines the opening. The shelf back and surrounding walls follow the selected finish. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
 

@@ -3,8 +3,11 @@
 // ===================================================================
 initMaterials();
 const restored = loadSaved();
-const openFleur=location.hash==='#fleur-open';
-const laundryLink=laundryDesigns.find(o=>o.id===(openFleur?'fleur':location.hash.slice(1)));
+const harbour=['#harbour','#harbour-open','#harbour-baskets'].includes(location.hash);
+const openFleur=['#fleur-open','#harbour-open'].includes(location.hash);
+if(harbour)Object.assign(state,{fleurFinish:'harbour',fleurCupboard:'baskets',
+  fleurWaterjet:false,fleurCounterAccent:'auto',fleurSinkAccent:'auto'});
+const laundryLink=laundryDesigns.find(o=>o.id===(openFleur||harbour?'fleur':location.hash.slice(1)));
 if(laundryLink)state.laundryDesign=laundryLink.id;
 else if(!restored&&!location.hash)state.laundryDesign='fleur';
 else if(location.hash==='#laundry')state.laundryDesign='';
@@ -62,7 +65,7 @@ if(location.hash==='#alcove'||location.hash==='#sizes'){
  if(location.hash==='#sizes')showDimensions();
 }else if(location.hash==='#wet')jumpRoom(0,'wet');
 else {
-  const views={'#niche':'facing','#corner':'corner','#connections':'connections'};
+  const views={'#harbour-baskets':'cupboard','#niche':'facing','#corner':'corner','#connections':'connections'};
   jumpRoom(5,openFleur?'allPair':views[location.hash]||'room');
   if(location.hash==='#laundry-sizes')showDimensions('laundry');
   if(location.hash==='#designs')compareLaundry();

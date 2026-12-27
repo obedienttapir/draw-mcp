@@ -40,7 +40,7 @@ function compareLaundry(){
       h('small',{},'0'+(i+1)+'  /  '+o.rate),h('h3',{},o.name),
       h('strong',{},o.rails.length===2?'2 × 57″ rails':plan.pole+'″ rail','  ·  ',plan.storage?'2 hampers':o.tower+(plan.bay?'″ bay':'″ tower')),
       h('div',{},laundryDrops(o).map(scaleText).join(' / ')+' drop'),result,
-      h('p',{},o.tile+'.'),h('p',{},o.sink+'.'),h('p',{},o.storage),use));
+      h('p',{},o.tile+'.'),h('p',{},o.sink+'.'),h('p',{},plan.carry?'Two removable clean baskets in the tall cupboard, a 10″ supply rack and a 69″ folding counter.':o.storage),use));
   });
 
   // The fit check is a temporary comparison, not a change to the layout.

@@ -392,8 +392,9 @@ def run(page, covers):
         'oak': ('H · slab backsplash','D · travertine'),
         'ink': ('H · slab backsplash','D · marine fan arch'),
         'fig': ('H · backsplash field','D · feature panel'),
+        'harbour': ('H · slab backsplash','D · travertine'),
     }
-    for style in ('laurel','oak','ink','fig','mist'):
+    for style in ('laurel','oak','ink','fig','harbour','mist'):
         finish.select_option(style)
         assert drawers()==[22,22,22,18,20,19,19] and view.input_value()=='allSink'
         assert page.evaluate('m.dimensions().laundry')==original
@@ -407,7 +408,11 @@ def run(page, covers):
         assert page.evaluate("m.scene.getObjectsByProperty('name','D · tiled return').length")==2
         assert page.evaluate("object('H · lift-off service cover').position.z")==3
         assert not page.evaluate("object('H · 36″ shirt').visible")
-    assert len(textures)==5
+        for name in ('H · clean basket 1','H · clean basket 2'):
+            assert page.evaluate("name=>!!object(name)",name)==(style=='harbour')
+        for name in ('H · dress rail','H · 60″ dress','H · removable drip tray'):
+            assert page.evaluate("name=>!!object(name)",name)==(style!='harbour')
+    assert len(textures)==6
     assert page.evaluate("object('Fleur · 2700 K downlights').children.filter(o=>o.isSpotLight).length")==5
     floor=page.evaluate("slab().material.map.uuid")
     button('Finishes · 2700 K')

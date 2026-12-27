@@ -22,9 +22,12 @@ function fleurStudio(){
   }
   const counter=menu('counter','fleurCounterAccent','Counter backsplash');
   const sink=menu('sink','fleurSinkAccent','Sink surround');
+  const cupboard=roomMenu('Tall cupboard',[['baskets','Two carry baskets'],['dress','Dress rail']],
+    id=>change(fleurFinish().id,{fleurCupboard:id}),fleurCupboardMode());
   function refresh(){
     const finish=fleurFinish();
     choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(fleurFinishes[i]===finish)));
+    cupboard.value=fleurCupboardMode();
     waterjet.checked=!!state.fleurWaterjet;
     counter.options[0].textContent='Auto · '+fleurAccents[finish.id].counter;
     sink.options[0].textContent='Auto · '+fleurAccents[finish.id].sink;
@@ -59,6 +62,7 @@ function fleurStudio(){
     h('div',{class:'fleurChoices'},...choices),description,
     h('label',{},waterjet,' Keep the blue waterjet floor'),
     h('label',{},shirts,' Show shirts on the rail'),
+    h('div',{class:'fleurWalls'},h('span',{},'Tall cupboard'),cupboard,detail('cupboard','View inside')),
     h('h3',{},'Backsplashes'),
     h('p',{},'Auto follows the cabinet palette. Choose a finish to keep it on that wall.'),
     h('div',{class:'fleurWalls'},

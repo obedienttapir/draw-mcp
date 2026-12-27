@@ -78,7 +78,7 @@ function laundryMaterials(design){
   const finish=design.joinery&&fleurFinish();
   const cabinet=color=>finish?.id==='oak'?fleurOak():paint(color);
   const wood=woodMat(design.wood),casework=cabinet(finish?.paint||design.paint);
-  const slab=cached('laundry stone '+(finish?.id||design.id),()=>{
+  const slab=finish?.oakTop?fleurWorktopOak():cached('laundry stone '+(finish?.id||design.id),()=>{
     const cv=noiseCanvas(512,{base:finish?.slab||(design.id==='confetti'?'#f7d9bb':design.id==='celeste'?'#f4f4f2':'#fff9ea'),amp:16,seed:818});
     const g=cv.getContext('2d'),r=rng(64);
     for(let i=0;i<1400;i++){
@@ -86,7 +86,7 @@ function laundryMaterials(design){
     }
     return new THREE.MeshStandardMaterial({map:canvasTex(cv),roughness:.31});
   });
-  return {design,wood,casework,slab,pale:paint(design.contrast),sink:finish&&cabinet(finish.sink),
+  return {design,wood,casework,slab,barPulls:finish?.barPulls,oakTop:finish?.oakTop,pale:paint(design.contrast),sink:finish&&cabinet(finish.sink),
     brushed:paint(finish?.metal||design.metal,.24,.77),
     shadow:paint(css(shade(finish?.paint||design.paint,-.68))),enamel:paint(design.id==='bloom'?'#ffda77':'#fffcf4',.19),
     stainless:paint('#b9c0c3',.27,.76),light:cached('laundry strip',()=>new THREE.MeshBasicMaterial({color:'#fff4d8'}))};
@@ -118,7 +118,7 @@ function laundryFront(g,m,x0,x1,y0,y1,z,pull='horizontal',finish=m.casework){
   if(pull==='none')return;
   const side=pull==='left'||pull==='right',below=pull==='low';
   const u=side?(pull==='left'?x0+1.73:x1-1.73):x,v=pull==='middle'?y:side?Math.min(y,y0+32):below?y0+1.7:y1-2.0;
-  if((type==='celeste'||type==='fleur')&&(below||side)){
+  if(!m.barPulls&&(type==='celeste'||type==='fleur')&&(below||side)){
     disc(m.brushed,u,v,z+.06,.83,.13);
     disc(m.brushed,u,v,z+.45,.24,.82);
     houseTools(g).ball(m.brushed,u,v,z+.91,.64,.64,.43);
@@ -126,10 +126,10 @@ function laundryFront(g,m,x0,x1,y0,y1,z,pull='horizontal',finish=m.casework){
     disc(m.brushed,u,v,z+.25,.43,.8);
     disc(finish===m.casework?m.pale:m.casework,u,v,z+.72,1.05,.39);
   }else{
-    const half=side?Math.min(5,h/3):Math.min(3.5,w/4);
+    const half=side?Math.min(m.barPulls?3.5:5,h/3):Math.min(3.5,w/4);
     const start=[u-(side?0:half),v-(side?half:0),z+1.02],end=[2*u-start[0],2*v-start[1],z+1.02];
     for(const [a,b] of [start,end])disc(m.brushed,a,b,z+.45,.22,1.17);
-    strut(g,m.brushed,start,end,.19,.19,16);
+    strut(g,m.brushed,start,end,m.barPulls?.23:.19,undefined,16);
   }
 }
 function laundryStack(g,m,x,y,z,width,count){

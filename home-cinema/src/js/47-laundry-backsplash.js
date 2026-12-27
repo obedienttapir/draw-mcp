@@ -13,10 +13,10 @@ function fleurEdge(g,m,l,r,y,z=.37){
   return span(g,m.brushed,l,r,y-.09,y+.09,.04,z,.04);
 }
 // Real concave and convex surfaces retain their shadows in an oblique view.
-function fleurRibs(g,bounds,z,dark=false){
+function fleurRibs(g,bounds,z,color='#ede0c8'){
   const [l,r,b,t]=bounds,n=Math.round((r-l)/1.12),w=(r-l)/n;
-  const mat=cached('Fluted porcelain '+dark,()=>new THREE.MeshStandardMaterial({
-    color:dark?'#97654b':'#ede0c8',roughness:.39
+  const mat=cached('Fluted porcelain '+color,()=>new THREE.MeshStandardMaterial({
+    color,roughness:.39
   }));
   const geo=new THREE.PlaneGeometry(r-l,t-b,n*10,1);
   const p=geo.attributes.position;
@@ -42,7 +42,7 @@ function fleurArch(g,m,material,w){
   laundryPipe(g,m.brushed,outline.slice(2).map(([x,y])=>[x,y,.38]),.145,90);
 }
 function fleurFoldSplash(parent,m,fit){
-  const id=fleurAccent('counter');
+  const chosen=fleurAccent('counter'),id=chosen==='harbour'?'oak':chosen;
   if(id==='plain')return;
   const g=laundryGroup(parent,'H · folding backsplash');
   const wing=laundryGroup(g,'H · folding return',laundry.edges.H,0,0,-Math.PI/2);
@@ -76,7 +76,7 @@ function fleurFoldSplash(parent,m,fit){
   batchParts(wing);batchParts(g);
 }
 function fleurSinkSplash(parent,m,f,sides){
-  const id=fleurAccent('sink');
+  const chosen=fleurAccent('sink'),id=chosen==='harbour'?'oak':chosen;
   if(id==='plain'||id==='floral')return;
   const g=laundryGroup(parent,'D · sink backsplash');
   const {surround,inset,sinkSide}=fleurPanels(f),L=laundry;
@@ -94,7 +94,7 @@ function fleurSinkSplash(parent,m,f,sides){
   }
   if(laurel||oak)for(const [l,r] of [[0,a],[b,w]])fleurEdge(g,m,l,r,join,.42);
   if(ink)fleurArch(g,m,glaze,w);
-  if(oak)fleurRibs(g,inset,.14-L.niche.depth,true);
+  if(oak)fleurRibs(g,inset,.14-L.niche.depth,chosen==='harbour'?'#54768b':'#97654b');
   else fleurPanel(g,'D · recessed tile',glaze,inset,.3-L.niche.depth,a-1,bottom);
   // Trim the existing casing on the outside of the opening. The shelf
   // edges and the lights under them are kept clear of the cladding.

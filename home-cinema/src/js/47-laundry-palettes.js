@@ -10,7 +10,8 @@ function fleurTile(id){
   };
   g.fillStyle=id==='fig'?'#f6e6d7':'#f5efe1';g.fillRect(0,0,960,960);
   for(const x of [0,480])for(const y of [0,480]){
-    if(id==='laurel'){
+    if(id==='harbour')harbourMedallions(g,x,y);
+    else if(id==='laurel'){
       g.fillStyle=x===y?'#a1ac97':'#f5f1df';g.fillRect(x,y,480,480);
     }else if(id==='oak'){
       for(const a of [-1,1])for(const b of [-1,1]){

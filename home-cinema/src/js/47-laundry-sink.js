@@ -111,7 +111,7 @@ function laundrySink(g,m,f){
   cyl(shadow,s,steel?43.43:44.26,12,.52,.16);
 
   const base=f.storage&&fleurVanity(g,m,f,s,(front+back)/2-1.31);
-  batchParts(sink);batchParts(g);
+  fleurOakGrain(g,m);batchParts(sink);batchParts(g);
   const upper=laundryGroup(g,'D · niche and upright cupboard');
   laundryTower(upper,m,f);
   if(base)return {upper,...base};
@@ -151,7 +151,7 @@ function laundryTower(g,m,f){
     cyl(brushed,x,71.67+h,-5,.43,.43);
   }
   if(f.storage){
-    batchParts(g);return;
+    fleurOakGrain(g,m);batchParts(g);return;
   }
   if(f.bay){
     laundryDressBay(g,m,f);

@@ -330,16 +330,54 @@ test('walk obstacles follow the new pair, counter and sink, then return to the o
 
 test('Fleur finishes only change materials and preserve both wall layouts',()=>{
   const rows=evaluate(`fleurFinishes.map(o=>{
-    state.laundryDesign='fleur';state.fleurFinish=o.id;
+    state.laundryDesign='fleur';state.fleurFinish=o.id;state.fleurCupboard='dress';
     const floor=fleurFloor().id;
     state.fleurWaterjet=true;const locked=fleurFloor().id;state.fleurWaterjet=false;
     return {id:o.id,floor,locked,fit:laundryFit(laundryDesign()),obstacles:laundryObstacles()};
   })`);
-  assert.deepEqual(rows.map(o=>o.id),['mist','laurel','oak','ink','fig']);
+  assert.deepEqual(rows.map(o=>o.id),['mist','laurel','oak','ink','fig','harbour']);
   for(const row of rows){
     assert.equal(row.floor,row.id);assert.equal(row.locked,'mist');
     assert.deepEqual(row.fit,rows[0].fit);assert.deepEqual(row.obstacles,rows[0].obstacles);
   }
+});
+
+test('Harbour Blue fits two clean baskets past the folded door without moving the joinery',()=>{
+  const {original,fit,plan,drops,shirt,dress,other,previous}=evaluate(`(()=>{
+    state.laundryDesign='fleur';const d=laundryDesign();
+    const capture=()=>({fit:laundryFit(d),obstacles:laundryObstacles()});
+    const original=capture();
+    state.fleurFinish='harbour';
+    const fit=capture(),plan=planData(5),drops=laundryDrops(d);
+    const shirt=laundryGarmentFit(d,36),dress=laundryGarmentFit(d,60);
+    state.fleurCupboard='baskets';state.fleurFinish='oak';
+    const other=capture();
+    state.fleurCupboard='dress';state.fleurFinish='harbour';
+    return {original,fit,plan,drops,shirt,dress,other,previous:capture()};
+  })()`);
+  assert.deepEqual(previous,original);
+  assert.deepEqual(other,fit);
+  const {carry:c,storage:p,bay}=fit.fit;
+  assert.equal(bay,null);
+  assert.deepEqual(fit,{...original,fit:{...original.fit,bay:null,carry:c}});
+  assert.deepEqual([c.width,c.depth,c.height,c.levels,c.clear],[16,19,12,[17.5,36],17.75]);
+  for(const y of c.levels){
+    const ceiling=c.shelves[c.shelves.indexOf(y)+1]-c.thickness;
+    assert.equal(ceiling-y-c.height,5.75);
+  }
+  const angle=p.angle*Math.PI/180;
+  // Bound the folded leaf and the full bar pull, including its standoffs.
+  const edge=p.hinge+(p.split-p.hinge)*Math.cos(angle)+(.75+1.02+.23)*Math.sin(angle);
+  assert.ok(c.centre-c.width/2-edge>.5);
+  assert.ok(p.split-.75-.1-(c.centre+c.width/2)>.5);
+  assert.ok(c.front-c.depth>1.29 && c.front<p.depth-.75);
+  assert.deepEqual(drops,[40]);
+  assert.deepEqual(shirt,{place:'Counter rail',margin:4});
+  assert.deepEqual(dress,{place:'',margin:-20});
+  const sizes=Object.fromEntries(plan.sections.flatMap(s=>s.rows));
+  assert.equal(sizes['Clean baskets'],'2 × 16″ × 19″');
+  assert.equal(sizes['Shelf clearance'],'17¾″');
+  assert.equal(sizes['Dress drop'],undefined);
 });
 
 test('Fleur directs a separate pair of 2700 K lights to each worktop and dims the entry',()=>{

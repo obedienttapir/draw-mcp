@@ -5,7 +5,8 @@ function fleurCupboards(parent,m,f){
   const g=laundryGroup(parent,'H · fitted cupboards');
   const {box}=houseTools(g),high=f.towerHeight;
   span(g,m.shadow,a,c,0,4,.1,d-3,.05);
-  laundryDressBay(g,m,{...f,towerStart:a,towerEnd:b});
+  if(f.carry)fleurBasketCabinet(g,m,f);
+  else laundryDressBay(g,m,{...f,towerStart:a,towerEnd:b});
   const flap=fleurLinenShelf(g,m,f);
   const drawers=fleurDrawers(g,m,f);
   span(g,m.casework,a,hinge,4,high,.15,d-.1,.045);
@@ -14,8 +15,8 @@ function fleurCupboards(parent,m,f){
   const half=(b-hinge)/2;
   const first=laundryGroup(g,'H · cupboard hinge',hinge,0,d-.75);
   const next=laundryGroup(first,'H · cupboard fold',half,0,0);
-  laundryFront(first,m,0,half,4,f.bay.shelf,.75,'none');
-  laundryFront(next,m,0,half,4,f.bay.shelf,.75,'right');
+  laundryFront(first,m,0,half,4,p.shelf,.75,'none');
+  laundryFront(next,m,0,half,4,p.shelf,.75,'right');
   for(const h of [8,40,72])houseTools(next).cyl(m.brushed,0,h,.005,.105,2.94);
   for(const side of [b,c-.75])span(g,m.casework,side,side+.75,4,high,.15,d-.76,.05);
   span(g,m.pale,b+.75,c-.75,4,high,.14,1.1,.05);

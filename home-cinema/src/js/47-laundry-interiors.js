@@ -29,7 +29,7 @@ function fleurDrawer(parent,m,name,a,b,lo,hi,z,depth,fill){
 
 function fleurLinenShelf(g,m,f){
   const {start:a,split:b,depth:d}=f.storage;
-  const y=f.bay.shelf,h=f.towerHeight-1.31,mid=(a+b)/2;
+  const y=f.storage.shelf,h=f.towerHeight-1.31,mid=(a+b)/2;
   span(g,m.wood,a+.75,b-.75,y,h,.55,1.29,.04);
   span(g,m.casework,a+.75,b-.75,h-.46,h,1.29,d-.77,.04);
   for(const dx of [-4.84,4.84])laundryStack(g,m,mid+dx,y+.75,d-6.12,8.95,2);

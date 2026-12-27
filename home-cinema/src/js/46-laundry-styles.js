@@ -9,7 +9,9 @@ const fleurFinishes=[
   {id:'ink',name:'Inkwell',paint:'#253e5b',sink:'#253e5b',metal:'#c4c7c9',slab:'#f6f7f7',
    details:'Ink blue · satin nickel · snow quartz',floor:'Indigo compass stars'},
   {id:'fig',name:'Wild Fig',paint:'#814957',sink:'#814957',metal:'#cd9867',slab:'#f3ded1',
-   details:'Mulberry · brushed copper · blush quartz',floor:'Rose and plum terrazzo'}
+   details:'Mulberry · brushed copper · blush quartz',floor:'Rose and plum terrazzo'},
+  {id:'harbour',name:'Harbour Blue',paint:'#50788e',sink:'#50788e',metal:'#232628',slab:'#c4925b',oakTop:true,barPulls:true,
+   details:'Slate blue · matte black · sealed oak',floor:'Blue-grey floral medallions on ivory'}
 ];
 function fleurFinish(){
   return fleurFinishes.find(f=>f.id===state.fleurFinish)||fleurFinishes[0];

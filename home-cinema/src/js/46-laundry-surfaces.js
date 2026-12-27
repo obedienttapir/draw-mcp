@@ -5,6 +5,7 @@ const fleurAccents={
   laurel:{counter:'Celadon herringbone',sink:'Lemon boughs + celadon'},
   oak:{counter:'Travertine + ivory ribs',sink:'Travertine + bronze flutes'},
   ink:{counter:'Marine fans + marble',sink:'Fan arch + marble'},
+  harbour:{counter:'Travertine + ivory ribs',sink:'Travertine + blue flutes'},
   fig:{counter:'Rose pickets',sink:'Magnolias + rose pickets'}
 };
 function fleurAccent(area){

@@ -62,7 +62,7 @@ const laundryDesigns=[
    rails:[[27,100,80.25,17]],upperDoors:[4.5,25],
    bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5}},
   {id:'fleur',name:'Fleur',paint:'#99b6c8',contrast:'#eef2ef',metal:'#c5a16b',wood:'#c59b70',
-   tile:'Five finish palettes with Shoji White walls, ceiling and trim',rate:'Tall storage and sorting',
+   tile:'Six finish palettes with Shoji White walls, ceiling and trim',rate:'Tall storage and sorting',
    sink:'Fluted apron basin, bridge tap and two hamper drawers below a shared utility drawer',
    storage:'A 23″-wide cupboard and a 10″ supply pull-out reach the ceiling beside the 69″ worktop. Open them in Laundry view.',
    rails:[[47,100,80.25,17]],tower:0,
@@ -90,6 +90,18 @@ function fleurOpenings(view,p,full=false){
     bins:['lights','darks'].map(id=>all||view==='hampers'||view===id?p.hamperTravel:0)
   };
 }
+// Outside sizes include the rim and the recessed handholds. The two wide
+// openings sit at lift height, with linen shelves below and above them.
+const fleurCarry={
+  width:16,depth:19,height:12,centre:13.75,front:22,thickness:.75,
+  shelves:[4.75,17.5,36,54.5,65.5],
+  get levels(){return this.shelves.slice(1,3)},
+  get clear(){return this.shelves[2]-this.shelves[1]-this.thickness}
+};
+function fleurCupboardMode(){
+  if(['baskets','dress'].includes(state.fleurCupboard))return state.fleurCupboard;
+  return fleurFinish().id==='harbour'?'baskets':'dress';
+}
 function laundryFit(design){
   const L=laundry, width=L.edges.H, dryer=width-2.25-L.unitWidth/2;
   const units=[dryer-L.unitWidth-1,dryer], top=L.unitHeight+2.25;
@@ -97,9 +109,10 @@ function laundryFit(design){
   // The tall pair in Fleur occupies the first 33″ before the worktop.
   // Its ironing hinge moves from I to the fixed end panel on H.
   const j=design.joinery,left=.5+(j?j.closet+j.rack:0);
-  const storage=j&&{...j,start:.5,split:.5+j.closet,end:left,binWidth:(towerEnd-j.sinkBase)/2};
+  const carry=j&&fleurCupboardMode()==='baskets'?fleurCarry:null;
+  const storage=j&&{...j,shelf:design.bay.shelf,start:.5,split:.5+j.closet,end:left,binWidth:(towerEnd-j.sinkBase)/2};
   return {units,top,depth:33.5,left,right:width-.5,baseEnd:units[0]-L.unitWidth/2-1,storage,
-    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,bay:design.bay,
+    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,bay:carry?null:design.bay,carry,
     board:{x:L.side-(j?16:22),y:top+1.25,z:L.near+(j?left:0)+2.25,width:14,length:39},
     pole:design.rails.reduce((n,[a,b])=>n+b-a,0)};
 }

@@ -104,6 +104,8 @@ function planData(key,inches=false){
       ['Drain from E',u(L.far-L.drainZ)],['Drain height',u(L.drainY)],['Water box on H',u(L.water.left)]);
     if(fit)add('Storage',['Rail length',u(fit.pole)],['Rail to counter',design.rails.map(([, ,y])=>u(y-fit.top)).join(' / ')],
       ['Ironing board',pair(fit.board.length,fit.board.width)],
+      ...(fit.carry?[['Clean baskets','2 × '+pair(fit.carry.width,fit.carry.depth)],['Basket height',u(fit.carry.height)],
+        ['Shelf heights',fit.carry.levels.map(v=>u(v)).join(' / ')],['Shelf clearance',u(fit.carry.clear)]]:[]),
       ...(fit.bay?[['Dress drop',u(fit.bay.height-fit.bay.tray)]]:[]),
       ...(fit.storage?[['Tall unit',u(fit.storage.closet)],['Pull-out',u(fit.storage.rack)],['Sink base',u(fit.storage.sinkBase)],
         ['Hamper face',u(fit.storage.binWidth)],['Hamper travel',u(fit.storage.hamperTravel)]]:[]));
