@@ -182,11 +182,24 @@ function fitLaundry(){
   fx.fixtures.visible=!design;
   Object.assign(fx,{pair,accessories,laundryHookups,board,upper,tower,design,storage});
 }
-function syncLaundry(cut){
+function syncLaundry(cut,cam){
   const {base,sill,pair,accessories,board,upper,tower,design,laundryHookups}=FX.laundry;
+  // Both elevations look through the opposite wall. Keep the section at
+  // the aisle as the camera zooms. Other views use the usual near plane.
+  const section=roomKey===5&&mode==='orbit'&&design?.joinery&&!cut;
+  const facingH=section&&shot==='allPair'&&cam.position.x<-26;
+  const facingD=section&&shot==='allSink'&&cam.position.x>-6;
+  if(cam===camera){
+    const near=facingH?-30-cam.position.x:facingD?cam.position.x+6:1;
+    if(cam.near!==Math.max(1,near)){
+      cam.near=Math.max(1,near);
+      cam.updateProjectionMatrix();
+    }
+  }
   base.material=sill.material=design?laundryPorcelain(design):state.laundryTile?wetTile():laundryConcrete();
   pair.visible=!(roomKey===5&&shot==='connections'&&mode==='orbit');
   if(board){
+    tower.upper.parent.visible=!facingH;
     upper.visible=tower.upper.visible=!cut;
     if(tower.cut)tower.cut.visible=cut;
     if(FX.laundry.storage)syncFleur(FX.laundry,cut);

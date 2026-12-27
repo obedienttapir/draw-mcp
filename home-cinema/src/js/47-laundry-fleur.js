@@ -6,6 +6,8 @@ function fleurCupboards(parent,m,f){
   const {box}=houseTools(g),high=f.towerHeight;
   span(g,m.shadow,a,c,0,4,.1,d-3,.05);
   laundryDressBay(g,m,{...f,towerStart:a,towerEnd:b});
+  const flap=fleurLinenShelf(g,m,f);
+  const drawers=fleurDrawers(g,m,f);
   span(g,m.casework,a,hinge,4,high,.15,d-.1,.045);
   // A bi-fold leaf reaches half the distance of a single door. The hinge
   // lies on the back edge so the two backs face each other when folded.
@@ -61,7 +63,7 @@ function fleurCupboards(parent,m,f){
   for(const part of [first,next,rack,g])batchParts(part);
   const cap=span(parent,m.casework,a,c,0,37,.1,d,.11);
   cap.name='H · tall units in cutaway';
-  return {g,first,next,rack,cap,p};
+  return {g,first,next,rack,flap,drawers,cap,p};
 }
 
 // D gets two independent full-extension drawers. All the moving parts,
@@ -101,18 +103,23 @@ function fleurHampers(g,m,f){
   });
 }
 
-// Open views are temporary. Returning to a normal view, plan or walk mode
-// closes the fixtures so the saved floor footprint remains accurate.
+// Opening a drawer changes neither the room layout nor the walk footprint.
+function moveFleurDrawer(part,travel){
+  part.drawer.position.z=travel;
+  part.guide.position.z=travel/2;
+}
 function syncFleur(fx,cut){
-  const {g,first,next,rack,cap,p}=fx.storage;
-  const view=roomKey===5&&mode==='orbit'&&!cut?shot:'';
-  g.visible=!cut;cap.visible=cut;
-  const angle=view==='cupboard'?p.angle*DEG:0;
-  first.rotation.y=-angle;next.rotation.y=2*angle;
-  rack.position.z=view==='supplies'?p.travel:0;
-  fx.tower.bins.forEach((bin,i)=>{
-    bin.position.z=view==='hampers'||view===(i?'darks':'lights')?p.hamperTravel:0;
-  });
+  const {g,first,next,rack,cap,p,drawers,flap,full}=fx.storage;
+  const view=roomKey===5&&mode==='orbit'?shot:'';
+  const opened=fleurOpenings(view,p,full);
+  g.visible=!cut||isFleurView(view);cap.visible=!g.visible;
+  first.rotation.y=-opened.dress*DEG;next.rotation.y=2*opened.dress*DEG;
+  flap.rotation.x=-opened.flap*DEG;
+  rack.position.z=opened.rack;
+  drawers.forEach((part,i)=>moveFleurDrawer(part,opened.drawers[i]));
+  fx.tower.doors.forEach((door,i)=>door.rotation.y=(i?1:-1)*opened.basin*DEG);
+  moveFleurDrawer(fx.tower.utility,opened.utility);
+  fx.tower.bins.forEach((bin,i)=>bin.position.z=opened.bins[i]);
   for(const o of fx.upper.children){
     const home=o.userData.parking;
     if(!home)continue;

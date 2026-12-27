@@ -19,12 +19,10 @@ function laundryCounter(g,m,f){
   span(g,m.casework,right-.75,right,0,top-1.25,1,32.8,.045);
   span(g,m.shadow,b+.4,right-.8,37.5,top-1.25,.15,1.45,.03);
   span(g,m.shadow,left+.4,baseEnd-.4,.15,4.2,.65,28.8,.08);
-  span(g,m.shadow,left,baseEnd,4,top-1.25,6,31.62,.08);
-  for(const x of [left+.38,baseEnd-.38])box(m.casework,x,21.5,19.4,.75,35,26,.06);
+  if(!f.storage)span(g,m.shadow,left,baseEnd,4,top-1.25,6,31.62,.08);
+  for(const x of [left+.38,baseEnd-.38])box(m.casework,x,21.5,f.storage?19:19.4,.75,35,f.storage?25.4:26,.06);
   const mid=(left+baseEnd)/2;
-  if(f.storage){
-    for(const [lo,hi] of [[4,18],[18,30],[30,38.94]])laundryFront(g,m,left,baseEnd,lo,hi,32.47,'middle');
-  }else for(let i=0;i<2;i++){
+  if(!f.storage)for(let i=0;i<2;i++){
     const x0=i?mid:left,x1=i?baseEnd:mid;
     if(id==='celeste'){
       laundryFront(g,m,x0,x1,4,31.25,32.47);

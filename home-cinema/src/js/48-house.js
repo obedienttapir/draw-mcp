@@ -85,7 +85,7 @@ function houseSync(cam){
  if(!house)return;
  const cut=mode==='plan'||cam.position.y>=state.room.ceiling||
    (cam.position.y>=laundry.ceiling&&onLaundryFloor(cam.position.x,cam.position.z));
- syncLaundry(cut);
+ syncLaundry(cut,cam);
  const abbreviated=mode==='orbit'&&cut&&cam.position.z>0;
  FX.stairCut.visible=abbreviated;FX.stairFaces.visible=!abbreviated;
  FX.hallEdges.visible=roomKey===1&&cut;

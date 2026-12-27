@@ -22,7 +22,21 @@ In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent sup
 
 Facing D, the 26″ fluted sink sits on the left under the original recess. Pale blue flowers surround the shelves. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
 
-Use **Laundry view** to open the tall cupboard, the supply pull-out, either hamper or both. The moving parts return to their closed positions in other views and in walk mode.
+#### Fleur with all cabinets open
+
+See the [cabinet interiors and aisle dimensions](presentation/laundry/Fleur-Open-Cabinets.pdf). To start with the cabinetry open, append `#fleur-open` to the planner address. From Fleur, choose **Open all**. The **Laundry view** menu offers five views with every compartment open.
+
+| View | What to inspect |
+| --- | --- |
+| All · machines | The folding cupboard, overhead linen flap, supply rack and drawer stack |
+| All · sink | Both basin doors, the shallow drawer and the two hampers |
+| All · doorway | The slide-out shelves and staggered drawer boxes from the entrance |
+| All · reverse | The gap between the extended drawers and the appliances |
+| All · overhead | The open footprint of both cabinet runs |
+
+The first two views look through the opposite wall. Use **Full travel** to extend all three machine-side drawers to 22″ and the utility drawer to 18″. **Stagger** shows 8″, 15″ and 22″ of travel from top to bottom and 10″ for the utility drawer. The supply rack and hamper drawers stay at full extension. The bottom drawer leaves about 16¾″ from its pull to the partition. Close the drawers before walking through.
+
+The same menu has close-ups of individual compartments. The upper door lifts above the hanging rail and two hinged doors expose the sink trap and valves. Use **Close all** to return to the corresponding regular view. Cabinet positions are temporary and close in walk mode. The openings use concept hardware and illustrative contents. Verify real door, hinge, slide, crown and knob clearances on site.
 
 In **Compare**, choose a sample garment or move **Pole to hem** to the measured length on its hanger. Measure from the centre of the pole to the lowest hem. A green result allows a 2″ gap for air. This is a design allowance. The tool checks vertical clearance only. Also check the width of the hanger and skirt, the weight of wet laundry and the reach needed to lift a hook.
 

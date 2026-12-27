@@ -68,10 +68,27 @@ const laundryDesigns=[
    rails:[[47,100,80.25,17]],tower:0,
    bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5},
    joinery:{closet:23,rack:10,depth:23.65,travel:20,hinge:1.3,angle:85,
-     sinkBase:30,hamperTravel:19,sinkPole:78.5}}
+     sinkBase:30,hamperTravel:19,sinkPole:78.5,doorAngle:80,flapAngle:88,
+     drawerTravel:22,utilityTravel:18}}
 ];
 function laundryDesign(){
   return laundryDesigns.find(o=>o.id===state.laundryDesign);
+}
+// Inspect either wall with every fitting open. Staggering the drawers
+// exposes all three trays while leaving room to look into the hampers.
+const fleurOpenViews=['allPair','allSink','allEntry','allEnd','allTop'];
+function fleurOpenings(view,p,full=false){
+  const all=fleurOpenViews.includes(view);
+  const stack=view==='drawers'||all;
+  return {
+    dress:all||view==='cupboard'?p.angle:0,
+    flap:all||view==='linen'?p.flapAngle:0,
+    rack:all||view==='supplies'?p.travel:0,
+    drawers:['bottom','middle','top'].map((name,i)=>stack?p.drawerTravel-(full?0:i*7):view===name?p.drawerTravel:0),
+    basin:all||view==='basin'?p.doorAngle:0,
+    utility:all&&!full?10:all||view==='utility'?p.utilityTravel:0,
+    bins:['lights','darks'].map(id=>all||view==='hampers'||view===id?p.hamperTravel:0)
+  };
 }
 function laundryFit(design){
   const L=laundry, width=L.edges.H, dryer=width-2.25-L.unitWidth/2;

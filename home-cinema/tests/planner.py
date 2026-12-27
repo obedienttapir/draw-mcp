@@ -177,6 +177,51 @@ def run(page, covers):
         page.evaluate('render()')
         assert page.evaluate("object('H · cupboard hinge').rotation.y")==0
         assert page.evaluate("['H · sliding supply tower','D · Lights hamper','D · Darks hamper'].map(n=>object(n).position.z)")==travel
+    def drawers():
+        page.evaluate('render()')
+        return page.evaluate("""['H · bottom drawer','H · middle drawer','H · top drawer','D · utility drawer',
+            'H · sliding supply tower','D · Lights hamper','D · Darks hamper'].map(n=>object(n).position.z)""")
+    closed=[0]*7
+    assert drawers()==closed
+    button('Open all')
+    assert view.input_value()=='allPair'
+    for key in ('allPair','allSink','allEntry','allEnd','allTop'):
+        view.select_option(key)
+        assert drawers()==[22,15,8,10,20,19,19]
+        assert page.evaluate("object('H · middle drawer · slide').position.z")==7.5
+        assert page.evaluate("object('H · fitted cupboards').visible")
+        assert page.evaluate("object('D · sink and tall storage').visible")==(key!='allPair')
+        angles=page.evaluate("""[object('H · cupboard hinge').rotation.y,object('H · linen flap').rotation.x,
+            object('D · left basin door').rotation.y,object('D · right basin door').rotation.y]""")
+        assert [round(math.degrees(n)) for n in angles]==[-85,-88,-80,80]
+        assert page.evaluate("m.camera().near>1")==(key in ('allPair','allSink'))
+    button('Full travel')
+    assert drawers()==[22,22,22,18,20,19,19]
+    view.select_option('allSink')
+    assert drawers()==[22,22,22,18,20,19,19]
+    button('Stagger')
+    assert drawers()==[22,15,8,10,20,19,19]
+    button('Close all')
+    assert view.input_value()=='facing' and drawers()==closed
+    assert page.evaluate("m.camera().near")==1
+    for i,key in enumerate(('bottom','middle','top','utility')):
+        view.select_option(key)
+        expected=closed.copy()
+        expected[i]=18 if key=='utility' else 22
+        assert drawers()==expected
+    view.select_option('basin')
+    assert drawers()==closed and page.evaluate("object('D · left basin door').rotation.y<0")
+    view.select_option('linen')
+    assert drawers()==closed and page.evaluate("object('H · linen flap').rotation.x<0")
+    assert page.evaluate("object('D · left basin door').rotation.y")==0
+    view.select_option('allEntry')
+    page.locator('#mode-walk').tap()
+    assert drawers()==closed
+    page.locator('#mode-orbit').tap()
+    assert drawers()==[22,15,8,10,20,19,19]
+    view.select_option('room')
+    assert drawers()==closed
+    assert page.evaluate("m.dimensions().laundry")==original
     button('Open board')
     page.evaluate('render()')
     assert page.evaluate("object('H · 36″ shirt').position.x")==80

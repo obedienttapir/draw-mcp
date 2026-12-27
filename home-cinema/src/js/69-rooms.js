@@ -1,7 +1,21 @@
 let navReady=false;
-const fleurViews=[['cupboard','Open cupboard'],['supplies','Open supply rack'],
+const fleurViews=[
+ ['allPair','All · machines'],['allSink','All · sink'],['allEntry','All · doorway'],
+ ['allEnd','All · reverse'],['allTop','All · overhead'],
+ ['cupboard','Open cupboard'],['linen','Linen flap'],['supplies','Open supply rack'],
+ ['drawers','Drawer stack'],['top','Top drawer'],['middle','Middle drawer'],['bottom','Bottom drawer'],
+ ['basin','Under the sink'],['utility','Utility drawer'],
  ['hampers','Open both bins'],['lights','Lights hamper'],['darks','Darks hamper']];
 const isFleurView=v=>fleurViews.some(([key])=>key===v);
+const laundryOverhead=v=>v==='above'||v==='allTop';
+function fleurToggleView(v){
+ const normal={allPair:'room',allSink:'facing',allEntry:'entry',allEnd:'corner',allTop:'above'};
+ if(normal[v])return normal[v];
+ if(v==='above')return 'allTop';
+ if(v==='entry')return 'allEntry';
+ if(v==='corner')return 'allEnd';
+ return ['facing','basin','utility','hampers','lights','darks'].includes(v)?'allSink':'allPair';
+}
 const bedroomNames=['Corner study','Centered queen','Shared use','Corner desk'];
 const insideBox=(bounds,x,y)=>x>=bounds[0]&&y>=bounds[1]&&x<=bounds[2]&&y<=bounds[3];
 function roomMenu(title, rows, fn, value=''){
@@ -71,6 +85,15 @@ function updateHouseNav(){
      ['facing',design?'Sink alcove':'Niche · wall D'],...(design?.joinery?fleurViews:[]),['connections','Hookups on H'],
      ['entry','Doorway'],...(design?[['ironing','Ironing board']]:[]),['above','Overhead'],['wet','Both rooms']
    ],v=>jumpRoom(v==='wet'?0:5,v),shot));
+   if(design?.joinery){
+     const all=fleurOpenViews.includes(shot);
+     btn(all?'Close all':'Open all',()=>jumpRoom(5,fleurToggleView(shot)));
+     const cabinets=FX.laundry.storage;
+     if(all||shot==='drawers')btn(cabinets.full?'Stagger':'Full travel',()=>{
+       cabinets.full=!cabinets.full;
+       updateHouseNav();markShadowsDirty();invalidate(3);
+     });
+   }
    if(design)btn(state.ironingOpen?'Stow board':'Open board',()=>{
      pushHistory();state.ironingOpen=!state.ironingOpen;commit();
      if(mode!=='orbit'||shot!=='ironing'&&shot!=='above')jumpRoom(5,'ironing');
@@ -110,7 +133,7 @@ function updateHouseNav(){
 // Keep the hall viewpoint fixed when the device rotates. Only the field
 // of view changes. The distance and pan the user picked are preserved.
 function utilityFov(aspect,pair){
- if(roomKey===5&&shot==='above'&&laundryDesign()){
+ if(roomKey===5&&laundryOverhead(shot)&&laundryDesign()){
    return 2*Math.atan(Math.max(145,166/Math.max(.15,aspect))/(2*280))/DEG;
  }
  const size=pair?Math.max(352,310/Math.max(.15,aspect)):Math.max(290,191/Math.max(.15,aspect));
@@ -128,7 +151,18 @@ function laundryPose(view,aspect){
    ironing:design?.joinery?[-35,58,207,9,53,181,80,91]:[-30,58,175,12,52,145,71,63],
    hampers:bins,lights:bins,darks:bins,
    supplies:[-37.5,47,193,-1,43,149,96,78],
-   cupboard:[-30.2,45,143,10,42,137.5,105,62]
+   cupboard:[-30.2,45,143,10,42,137.5,105,62],
+   allPair:small?[-48,42,158,0,40,170,99,95]:[-110,41,175,0,41,175,55,64],
+   allSink:[14,40,224.375,-44,33,224.375,94,90],
+   allEntry:[-25.5,56,126.5,-10,33,196,82,88],
+   allEnd:[-10,48,251,-14,26,175,84,96],
+   linen:[-31,73,151,9,79.2,137,43,52],
+   drawers:[-37,59,185,-7,20,163,89,69],
+   top:[-33,62,177,-10,33,164,68,53],
+   middle:[-36,53,177,-10,23,164,68,53],
+   bottom:[-36,42,177,-10,10,164,70,54],
+   basin:[-6,17,236.9,-48,14,237.25,59,69],
+   utility:[-6,58,228,-34,29,208,72,75]
  };
  const [x,y,z,u,h,t,vertical,horizontal]=(design&&furnished[view])||{
     room:[-41,39,212,-1,24.3,188,67,61],
@@ -137,8 +171,8 @@ function laundryPose(view,aspect){
     entry:[-18,55,210,-17,38,125,65,44],
     connections:[-37,44,181,32,37,179,70,83],
  }[view];
- const wide=design?.joinery&&view==='room';
- const fov=clamp(2*Math.atan(Math.tan(horizontal*DEG/2)/aspect)/DEG,vertical,small?(wide?140:design?128:124):design?106:90);
+ const all=fleurOpenViews.includes(view),wide=design?.joinery&&(view==='room'||all);
+ const fov=clamp(2*Math.atan(Math.tan(horizontal*DEG/2)/aspect)/DEG,vertical,small?(wide?143:design?128:124):all?121:design?106:90);
  return {eye:new THREE.Vector3(x,y,z),target:new THREE.Vector3(u,h,t),fov};
 }
 function jumpRoom(k,v='room'){
@@ -146,13 +180,14 @@ function jumpRoom(k,v='room'){
  roomKey=k;shot=v;tween=null;
  if(k===1){goPreset('overview',true);return;}
  const [l,s,r,n]=houseRooms[k],a=camera.aspect,portrait=a<.86;
- if(k===5&&v!=='above'){
+ if(k===5&&!laundryOverhead(v)){
    const pose=laundryPose(v,a);
    camera.position.copy(pose.eye);controls.target.copy(pose.target);camera.fov=pose.fov;
- }else if(k===5&&v==='above'&&laundryDesign()){
+ }else if(k===5&&laundryOverhead(v)&&laundryDesign()){
    // Align H along the top as on the measurement sheet.
    controls.target.set((laundry.end+laundry.side)/2,18,(laundry.far+laundry.near)/2);
-   camera.position.copy(controls.target).add(new THREE.Vector3(-75,270,0));
+   if(v==='allTop')controls.target.x+=3;
+   camera.position.copy(controls.target).add(v==='allTop'?new THREE.Vector3(-6,301,0):new THREE.Vector3(-75,270,0));
    camera.fov=utilityFov(a,false);
  }else if(v==='wet'||k===5||k===6){
    // View from the hallway, matching the reference orientation.

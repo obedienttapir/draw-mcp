@@ -207,6 +207,41 @@ test('Fleur keeps the tall storage clear of the entry and the twin hampers off t
   const openAisle=L.side-L.unitDepth-L.end-(22.7+p.hamperTravel+handle);
   assert.ok(openAisle>18.5 && openAisle<19);
 });
+test('Fleur opens every compartment from five angles and also reveals each drawer on its own',()=>{
+  const {all,focus,full,closed}=evaluate(`(()=>{
+    const p=laundryFit(laundryDesigns.find(d=>d.id==='fleur')).storage;
+    const focused=['bottom','middle','top','utility','basin','linen'];
+    return {all:fleurOpenViews.map(v=>[isFleurView(v),fleurOpenings(v,p),fleurToggleView(fleurToggleView(v))===v]),
+      focus:focused.map(v=>fleurOpenings(v,p)),full:fleurOpenings('allSink',p,true),closed:fleurOpenings('room',p)};
+  })()`);
+  const open={dress:85,flap:88,rack:20,drawers:[22,15,8],basin:80,utility:10,bins:[19,19]};
+  assert.equal(all.length,5);
+  for(const result of all)assert.deepEqual(result,[true,open,true]);
+  assert.deepEqual(full,{...open,utility:18,drawers:[22,22,22]});
+  assert.deepEqual(closed,{dress:0,flap:0,rack:0,drawers:[0,0,0],basin:0,utility:0,bins:[0,0]});
+  for(let i=0;i<3;i++)assert.deepEqual(focus[i],{...closed,drawers:[0,1,2].map(j=>i===j?22:0)});
+  assert.deepEqual(focus[3],{...closed,utility:18});
+  assert.deepEqual(focus[4],{...closed,basin:80});
+  assert.deepEqual(focus[5],{...closed,flap:88});
+});
+test('Fleur drawer pulls clear the door sweep, vanity doors and opposite wall',()=>{
+  const {L,f}=evaluate("({L:laundry,f:laundryFit(laundryDesigns.find(d=>d.id==='fleur'))})");
+  const p=f.storage,drawerFace=32.47,pull=1.21;
+  const opening=L.side-L.partition-(drawerFace+p.drawerTravel+pull);
+  assert.ok(opening>16.75 && opening<17);
+  assert.ok(f.left>L.door && f.baseEnd<f.units[0]-L.unitWidth/2);
+  assert.ok(p.utilityTravel<p.hamperTravel);
+  // A closed knob projects 1.34″ from its door. The hinge stops short
+  // of a right angle so neither knob projects into the adjacent bay.
+  const leaf=Math.min(L.far-L.drainZ-.55,p.sinkBase-(L.far-L.drainZ));
+  for(let deg=0;deg<=p.doorAngle;deg++){
+    const theta=deg*Math.PI/180;
+    assert.ok((leaf-1.73-.64)*Math.cos(theta)-1.34*Math.sin(theta)>0);
+    assert.ok(22.7+leaf*Math.sin(theta)+1.34<L.side-L.unitDepth-L.end);
+  }
+  assert.ok(f.towerHeight-1.31+1.34<L.ceiling);
+  assert.ok(p.depth+f.towerHeight-1.31-f.bay.shelf<L.side-L.hinge-L.door);
+});
 test('walk obstacles follow the new pair, counter and sink, then return to the original',()=>{
   const states=evaluate(`['','tidepool','confetti','bloom','celeste','fleur',''].map(id=>{
     state.laundryDesign=id;

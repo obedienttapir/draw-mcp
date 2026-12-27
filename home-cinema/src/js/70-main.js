@@ -3,7 +3,8 @@
 // ===================================================================
 initMaterials();
 const restored = loadSaved();
-const laundryLink=laundryDesigns.find(o=>location.hash==='#'+o.id);
+const openFleur=location.hash==='#fleur-open';
+const laundryLink=laundryDesigns.find(o=>o.id===(openFleur?'fleur':location.hash.slice(1)));
 if(laundryLink)state.laundryDesign=laundryLink.id;
 initControls();
 
@@ -37,7 +38,7 @@ function resize() {
   if(!photo.on){
     if(roomKey===1)setCinemaLens(camera.aspect);
     if(mode==='orbit' && ((!roomKey&&shot==='wet')||roomKey===5||roomKey===6))
-      camera.fov=roomKey===5&&shot!=='above'?laundryPose(shot,camera.aspect).fov:utilityFov(camera.aspect,!roomKey);
+      camera.fov=roomKey===5&&!laundryOverhead(shot)?laundryPose(shot,camera.aspect).fov:utilityFov(camera.aspect,!roomKey);
     if(mode==='walk')camera.fov=camera.aspect<.85?88:66;
   }
   camera.updateProjectionMatrix(); applyViewInset(viewInset);
@@ -59,7 +60,7 @@ if(location.hash==='#alcove'||location.hash==='#sizes'){
 }else if(location.hash==='#wet')jumpRoom(0,'wet');
 else {
   const views={'#niche':'facing','#corner':'corner','#connections':'connections'};
-  jumpRoom(5,views[location.hash]||'room');
+  jumpRoom(5,openFleur?'allPair':views[location.hash]||'room');
   if(location.hash==='#laundry-sizes')showDimensions('laundry');
   if(location.hash==='#designs')compareLaundry();
 }

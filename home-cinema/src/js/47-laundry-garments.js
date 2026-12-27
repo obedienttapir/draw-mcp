@@ -33,9 +33,9 @@ function laundryDressBay(g,m,f){
     box(m.light,x+(x<mid?.4:-.4),39,19,.1,66,.44,.05);
   }
   span(g,m.wood,a+.74,b-.74,4,shelf,.55,1.29,.05);
-  span(g,m.shadow,a+.75,b-.75,shelf,high,.6,21.9,.06);
+  if(!f.storage)span(g,m.shadow,a+.75,b-.75,shelf,high,.6,21.9,.06);
   span(g,m.wood,a+.75,b-.75,shelf,shelf+.75,.6,22.7,.05);
-  laundryFront(g,m,a,b,shelf,high,f.storage?f.storage.depth:22.71,'low',f.storage?m.casework:m.pale);
+  if(!f.storage)laundryFront(g,m,a,b,shelf,high,22.71,'low',m.pale);
   const wall=f.storage?'H':'D';
   span(g,m.slab,a+.76,b-.76,4,tray,1.29,22.64,.08).name=wall+' · removable drip tray';
   for(const z of [1.51,22.45])box(m.slab,mid,tray+.23,z,b-a-1.56,.5,.4,.1);

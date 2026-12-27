@@ -11,22 +11,20 @@ function laundrySink(g,m,f){
   // A recessed toe kick and a pair of service doors below a deep bowl.
   span(g,shadow,.95,b-.42,0,4.3,.4,19.1,.06);
   const split=f.storage?.sinkBase??(steel?34:30);
-  span(g,shadow,.55,f.storage?split:a,4,22.85,.55,21.86,.1);
+  if(!f.storage){
+    span(g,shadow,.55,a,4,22.85,.55,21.86,.1);
+    laundryFront(g,m,.55,s,4,22.7,22.7,'right');
+    laundryFront(g,m,s,split,4,22.7,22.7,'left');
+  }
   for(const x of [.55,split-.6,a-.73])span(g,m.casework,x,x+.65,4,34.72,.5,21.83,.06);
-  laundryFront(g,m,.55,s,4,22.7,22.7,'right');
-  laundryFront(g,m,s,split,4,22.7,22.7,'left');
   if(!steel){
     for(const [p,q] of [[.55,l],[r,split]])span(g,m.casework,p,q,22.7,34.87,.5,22.49,.09);
   }else{
     span(g,shadow,.55,split,22.69,34.8,20.6,21.9,.06);
     laundryFront(g,m,.55,split,22.7,34.8,22.7);
   }
-  if(f.storage){
-    // The two sliding boxes need a clear cavity. Only the shallow utility
-    // drawer above them is fixed in this view.
-    span(g,shadow,split,a,28.6,34.8,.5,21.85,.06);
-    laundryFront(g,m,split,a,28.6,34.8,22.7,'middle');
-  }else if(a-split>5){
+  if(f.storage)span(g,m.casework,split,split+.68,28.65,34.78,.5,21.83,.06);
+  else if(a-split>5){
     span(g,shadow,split,a,22.7,34.88,.5,21.79,.06);
     for(const [u,v] of [[4,16],[16,27],[27,34.8]])laundryFront(g,m,split,a,u,v,22.7);
   }else span(g,m.casework,split,a,4,34.8,.5,22.59,.08);
@@ -88,8 +86,8 @@ function laundrySink(g,m,f){
     laundryBottle(g,m,r+4,36,4.8,8,m.pale,true);
     plant(r+7.9,36,10.4,.55);
   }
-  // The water and waste stay behind the removable sink doors.
-  laundryPipe(g,m.stainless,[[s,low+1,12],[s,17,12],[s,11,12],[s,10.4,9],[s,14,6],[s,14,0]],.79);
+  // Connect the trap directly below the bowl strainer.
+  if(!f.storage)laundryPipe(g,m.stainless,[[s,low+1,12],[s,17,12],[s,11,12],[s,10.4,9],[s,14,6],[s,14,0]],.79);
   const arc=steel?m.stainless:brushed;
   if(bridge){
     for(const k of [-1,1]){
@@ -112,10 +110,11 @@ function laundrySink(g,m,f){
   cyl(arc,s,45,12,steel?.85:.68,steel?3.12:1.42);
   cyl(shadow,s,steel?43.43:44.26,12,.52,.16);
 
+  const base=f.storage&&fleurVanity(g,m,f,s,(front+back)/2-1.31);
   batchParts(sink);batchParts(g);
   const upper=laundryGroup(g,'D · niche and upright cupboard');
   laundryTower(upper,m,f);
-  if(f.storage)return {upper,bins:fleurHampers(g,m,f)};
+  if(base)return {upper,...base};
   const cut=span(g,m.casework,a,b,4,36,.52,22.7,.08);
   cut.name='D · cupboard in cutaway';
   if(f.bay){
