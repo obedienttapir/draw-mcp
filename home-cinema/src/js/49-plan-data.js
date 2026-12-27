@@ -109,6 +109,12 @@ function planData(key,inches=false){
       ...(fit.bay?[['Dress drop',u(fit.bay.height-fit.bay.tray)]]:[]),
       ...(fit.storage?[['Tall unit',u(fit.storage.closet)],['Pull-out',u(fit.storage.rack)],['Sink base',u(fit.storage.sinkBase)],
         ['Hamper face',u(fit.storage.binWidth)],['Hamper travel',u(fit.storage.hamperTravel)]]:[]));
+    if(fit){
+      const m=fit.mirror;
+      add('Wall E · arch mirror',['Mirror size',pair(m.width,m.height)],
+        ['Bottom / top',u(m.bottom)+' / '+u(m.bottom+m.height)],['Clear each side',u(L.inset-m.x-m.width/2)],
+        ['Projection',u(m.depth)],['LED backlight',m.kelvin+' K']);
+    }
   }else if(key===6){
     add('Bathroom',['Width',u(e-l)],['Depth',u(n-s)],['Door',pair(32,80)],['Shower',pair(recessX-l,257-glassZ)],
       ['Step',pair(e-recessX,257-bathStep)],['Vanity',pair(51.8,22)]);

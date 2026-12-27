@@ -303,6 +303,7 @@ def run(page, covers):
         assert page.evaluate("object('Electrolux · dryer').matrixWorld.elements[14]")==212.25
         assert page.evaluate("object('D · deep basin').matrixWorld.elements[14]")==237.25
         assert page.evaluate("object('D · deep basin').parent.position.x")==-64
+        assert page.evaluate("object('E · mirror glass').matrixWorld.elements.slice(12,15)")==[-20.75,10,251]
         assert page.evaluate("slab().material.map.repeat.x")==1/48
         assert page.evaluate("slab().material.map.image.width")==960
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -493,7 +494,17 @@ def run(page, covers):
     sheet=page.locator('#laundrySheet').inner_text()
     assert all(t in sheet for t in ('69″ × 33.5″','H · tray to pole','2 × 12⅞″','23″ / 10″'))
     assert 'D · bay width' not in sheet
+    assert '30″ × 66″' in sheet and '10″ / 76″' in sheet
     button('Close dimensions')
+    view.select_option('mirror')
+    page.evaluate('render()')
+    assert page.evaluate("object('E · arched mirror').visible && object('E · 2700 K halo').visible")
+    button('LED off')
+    page.evaluate('render()')
+    assert page.evaluate("!object('E · 2700 K halo').visible && !object('E · 2700 K diffuser').visible")
+    button('LED on')
+    page.evaluate('render()')
+    assert page.evaluate("object('E · 2700 K halo').visible && object('E · 2700 K diffuser').visible")
     view.select_option('hampers')
     pick.select_option('celeste')
     assert view.input_value()=='room'
@@ -505,7 +516,8 @@ def run(page, covers):
     pick.select_option('original')
     assert view.input_value()=='room'
     page.evaluate('render()')
-    assert page.evaluate("!object('D · deep basin') && !object('I · folding ironing board')")
+    assert page.evaluate("!object('D · deep basin') && !object('I · folding ironing board') && !object('E · arched mirror')")
+    assert view.locator('option[value="mirror"]').count()==0
     assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==166
     assert page.evaluate("slab().material.roughness")==.98
     assert page.evaluate("!object('Fleur · 2700 K downlights').visible && object('Laundry · recessed lights').visible")

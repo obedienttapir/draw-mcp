@@ -18,7 +18,7 @@ New layouts open on **Fleur · Blue Mist**, with the washer on the left and drye
 
 #### Fleur in Harbour Blue
 
-Start at `#harbour` for the finished room, `#harbour-baskets` for the clean baskets or `#harbour-open` for all the cabinetry open. The [five-page design book](presentation/laundry/Fleur-Harbour-Blue.pdf) shows the cabinet elevations, clearances, services and lights. Download the [offline gallery](presentation/laundry/Fleur-Harbour-Blue-Gallery.html) and open it in a browser to compare the cabinet positions.
+Start at `#harbour` for the finished room, `#harbour-baskets` for the clean baskets or `#harbour-open` for all the cabinetry open. The [five-page design book](presentation/laundry/Fleur-Harbour-Blue.pdf) shows the cabinet elevations, clearances, services and lights. Download the [offline gallery](presentation/laundry/Fleur-Harbour-Blue-Gallery.html) and open it in a browser to compare the cabinet positions and switch the mirror light on or off.
 
 The same 23″ cabinet, folding front and top linen flap enclose two removable clean baskets. Shelf tops at 17½″ and 36″ leave 17¾″ of clear height each. The model allows 16″ wide × 19″ deep × 12″ high per basket, including the rim and recessed handholds. Check the actual basket past the fully folded door, pull and hinges before ordering. Keep heavy loads low. The pair of dirty-laundry drawers stays by the sink.
 
@@ -28,7 +28,7 @@ Harbour Blue pairs a slate blue Shaker finish with matte black hardware and oak 
 
 #### Fleur in Honey Oak
 
-The [five-page design book](presentation/laundry/Fleur-Honey-Oak.pdf) pairs the closed and open cabinets with garment drops, a dimensioned plan, lighting positions and service locations. Recheck D and I on site before ordering. Download the [offline gallery](presentation/laundry/Fleur-Honey-Oak-Gallery.html) and open the HTML file in a browser to explore 42 views. Choose **Closed**, **Open** or **Full travel** on a cabinet view to compare the same angle.
+The [five-page design book](presentation/laundry/Fleur-Honey-Oak.pdf) pairs the closed and open cabinets with garment drops, a dimensioned plan, lighting positions and service locations. Recheck D and I on site before ordering. Download the [offline gallery](presentation/laundry/Fleur-Honey-Oak-Gallery.html) and open the HTML file in a browser to explore 44 views. Choose **Closed**, **Open** or **Full travel** on a cabinet view to compare the same angle.
 
 In the planner, select **Fleur**, set **Fleur finish** to **Honey Oak** and choose **Match all finishes**. This pairs the oak and bronze with linen quartz, travertine-look surrounds, ivory ribs and cream porcelain with cocoa dots.
 
@@ -91,6 +91,12 @@ In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent sup
 
 Facing D, the 26″ fluted sink sits on the left under the original recess. Shoji White trim outlines the opening. The shelf back and surrounding walls follow the selected finish. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
 
+#### Backlit mirror on wall E
+
+[Compare the mirror in Wild Fig, Harbour Blue and Honey Oak](presentation/laundry/Laundry-Mirrors.jpg). Choose **Laundry view → Arch mirror** in any of the five designs. Use **LED off** or **LED on** to compare the 2700 K halo, then switch designs or Fleur finishes to compare the rim with the cabinet hardware. The real-time view reflects the opposite end of the room. The original room stays bare. Append `-mirror` to a design or finish link, for example `#tidepool-mirror`, `#fig-mirror` or `#harbour-mirror`.
+
+The 30″ × 66″ arch sits 10″ above the finished floor and projects 1½″. Centre it on the 39″ between the return and the sink counter, leaving 4½″ on each side. **Sizes** lists the mounting heights. Verify backing, concealed power, driver access and the fixture’s suitability beside the sink before ordering.
+
 #### Fleur with all cabinets open
 
 See the [cabinet interiors and aisle dimensions](presentation/laundry/Fleur-Open-Cabinets.pdf). To start with the cabinetry open, append `#fleur-open` to the planner address. From Fleur, choose **Open all**. The **Laundry view** menu offers five views with every compartment open.
@@ -135,7 +141,7 @@ These are concept dimensions based on the planner’s appliance and niche estima
 | H · appliance wall | 103″ | 103″ |
 | I · latch side | 36½″ | 37″ |
 
-The horizontal runs differ by ¾″ and the vertical runs by ½″ on the sketch. The model absorbs those differences at D and I. The niche is on the right-hand wall D as you enter the laundry. Wall E is plain. The niche is 11¼″ deep. Facing D, the drain centre is 15¼″ from the corner with E and 14″ above the floor. The model assumes a tiled projection behind the niche because its depth exceeds the estimated 7″ partition. The shower pan and sliding glass retain their previous dimensions. On H the 12″ water box starts 43″ from the door end and the dryer outlet is 27″ from the far end. The vent centre is about 9″ up. The niche opening, appliance sizes and positions, unmarked service locations, light placement, casing and other details are photo estimates. Verify them on site before ordering or building.
+The horizontal runs differ by ¾″ and the vertical runs by ½″ on the sketch. The model absorbs those differences at D and I. The niche is on the right-hand wall D as you enter the laundry. Wall E is plain in the original room and carries the mirror in each fitted design. The niche is 11¼″ deep. Facing D, the drain centre is 15¼″ from the corner with E and 14″ above the floor. The model assumes a tiled projection behind the niche because its depth exceeds the estimated 7″ partition. The shower pan and sliding glass retain their previous dimensions. On H the 12″ water box starts 43″ from the door end and the dryer outlet is 27″ from the far end. The vent centre is about 9″ up. The niche opening, appliance sizes and positions, unmarked service locations, light placement, casing and other details are photo estimates. Verify them on site before ordering or building.
 
 Append `#laundry`, `#corner`, `#niche`, `#connections`, `#laundry-sizes`, `#wet`, `#alcove` or `#sizes` to the page address to start on the corresponding view. The room menu also opens the bedroom layouts, furniture editor and both cinema sectionals.
 
@@ -438,7 +444,7 @@ src/js/46-decor-styles.js wall décor variants, prices and default finishes
 src/js/46-laundry-*.js   wall datums, hookups and front-loading pair
 src/js/47-extra.js    other rooms, furniture and layouts
 src/js/47-laundry.js  solid walls, niche, door, finishes and exposed plumbing
-src/js/47-laundry-*.js  finishes, worktop, board, hanging rails, clothing, basin and storage
+src/js/47-laundry-*.js  finishes, worktop, board, hanging rails, clothing, basin, storage and mirror
 src/js/47-wet.js      shared partition, bathroom and glass shower
 src/js/48-house.js    house shell, door controls and sectionals
 src/js/50-view.js     renderer, cameras, presets, walk mode, plan dimensions, viewing maths

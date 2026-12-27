@@ -30,6 +30,9 @@ function laundryDrawing(){
       }
     }else furniture+=caption(X(L.far-(towerEnd+towerStart)/2),Y(L.end+10),fit.bay?'Dress':'Tall')+
       caption(X(L.near+22),Y(L.side-9),'Counter');
+    const m=fit.mirror;
+    furniture+=rect(X(L.far-m.depth),Y(m.x+m.width/2),k*m.depth,k*m.width,'fill="#438082" stroke="#37676a"')+
+      '<g fill="#28585b" font-size="10" font-family="system-ui" text-anchor="middle">'+label(X(L.far-4),Y(m.x),'Mirror',-90)+'</g>';
     boardOverlay=rect(X(board.z),Y(board.x+board.width/2),k*board.length,k*board.width,'rx="6" fill="#455e68" fill-opacity=".68" stroke="#fff" stroke-dasharray="4 3"')+
       caption(X(board.z+board.length/2),Y(board.x)+3,'Ironing');
   }
@@ -67,7 +70,7 @@ function laundrySheet(row,sub){
   const drain=L.far-L.drainZ, design=laundryDesign();
   if(design){
     const fit=laundryFit(design),p=fit.storage;
-    const boardAt=p?'H':'I';
+    const m=fit.mirror,boardAt=p?'H':'I';
     sheet.append(h('h3',{},design.name+' · proposed fit'));
     sheet.append(plan,
       h('p',{class:'figNote'},(p?'The board folds against the fixed side of the supply cabinet.':'The dashed board folds up against I.')+' The blue dot marks the drain below the niche.'),
@@ -89,6 +92,11 @@ function laundrySheet(row,sub){
         h('p',{},'Lift each basket by its handholds and carry it upstairs. Check the rim and loaded height against the folded door and shelf before ordering. A 36″ shirt clears the folding counter by 4″.'),
       ]:[]),
       row(boardAt+' · folding board',fit.board.length+'″ × '+fit.board.width+'″'),
+      row('E · arched LED mirror',scaleText(m.width)+' × '+scaleText(m.height)),
+      row('Bottom / top above floor',scaleText(m.bottom)+' / '+scaleText(m.bottom+m.height)),
+      row('Clear each side',scaleText(L.inset-m.x-m.width/2)),
+      row('Projection / backlight',scaleText(m.depth)+' · '+m.kelvin+' K'),
+      h('p',{},'Confirm wall backing, concealed power, driver access and the fixture rating near the sink before installation.'),
       ...(p?[
         row('H · cupboard / pull-out widths',scaleText(p.closet)+' / '+scaleText(p.rack)),
         row('H · supply rack travel',scaleText(p.travel)),

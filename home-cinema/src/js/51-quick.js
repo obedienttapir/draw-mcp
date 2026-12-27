@@ -261,7 +261,10 @@ function quickDraw(cam,still){
  qLit.set(L.pots,L.leds,L.lamp?1:0,mode==='plan'?1:0);
  qDetail.set(L.tv?1:0,L.fire?1:0,state.fireplace.center,L.bias?1:0);
  qTick++;
- try{world.traverseVisible(qSwap);if(still)finishView(cam);else renderer.render(scene,cam);}
+ try{
+   world.traverseVisible(qSwap);
+   withLaundryMirror(cam,still,()=>still?finishView(cam):renderer.render(scene,cam));
+ }
  finally{
    for(let i=0;i<qList.length;i+=2)qList[i].material=qList[i+1];
    qList.length=0;

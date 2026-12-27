@@ -51,6 +51,9 @@ test('plan values follow the room, TV, cabinet design and unit switch without ed
   assert.equal(values(cinema)['45° cuts¹'],'10¼″ / 23¼″');
   assert.equal(values(cinema)['TV side gaps'],'15¾″ / 13¾″');
   assert.equal(values(first).Worktop,undefined);
+  assert.equal(values(first)['Mirror size'],undefined);
+  assert.equal(values(fleur)['Mirror size'],'30″ × 66″');
+  assert.equal(values(fleur)['Clear each side'],'4½″');
   assert.equal(values(fleur).Worktop,'69″ × 33½″');
   assert.equal(values(fleur)['Hamper face'],'12⅞″');
   assert.equal(values(fleur)['Dress drop'],'68″');
@@ -196,6 +199,13 @@ test('all five laundry designs use the same shell, service points and appliance 
     assert.equal(fit.towerHeight,L.ceiling-.5);
     assert.ok(fit.towerStart>L.niche.left+L.niche.width && fit.towerEnd<L.edges.D);
     assert.ok(fit.sinkDepth<L.edges.C);
+    const m=fit.mirror,lo=m.x-m.width/2,hi=m.x+m.width/2;
+    assert.deepEqual([m.width,m.height,m.depth,m.bottom,m.kelvin],[30,66,1.5,10,2700]);
+    assert.equal(lo-L.end-fit.sinkDepth,4.5);
+    assert.equal(L.inset-hi,4.5);
+    assert.equal(L.ceiling-m.height-m.bottom,8.75);
+    assert.ok(obstacles.some(([l,s,r,n])=>l===lo&&r===hi&&s===-L.far&&n===m.depth-L.far));
+    assert.match(sheet,/>Mirror</);
     assert.equal(L.side-L.unitDepth-L.partition,37);
     assert.equal(L.side-L.unitDepth-(L.end+fit.sinkDepth),37.75);
     assert.ok(obstacles.every(([a,b,c,d])=>[[a,b],[a,d],[c,b],[c,d]].every(

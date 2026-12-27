@@ -108,11 +108,13 @@ function laundryFit(design){
   const towerEnd=L.edges.D-.5, towerStart=towerEnd-design.tower;
   // The tall pair in Fleur occupies the first 33″ before the worktop.
   // Its ironing hinge moves from I to the fixed end panel on H.
+  const sinkDepth=23.75,clear=L.edges.E-sinkDepth;
+  const mirror={width:30,height:66,bottom:10,depth:1.5,kelvin:2700,x:L.inset-clear/2};
   const j=design.joinery,left=.5+(j?j.closet+j.rack:0);
   const carry=j&&fleurCupboardMode()==='baskets'?fleurCarry:null;
   const storage=j&&{...j,shelf:design.bay.shelf,start:.5,split:.5+j.closet,end:left,binWidth:(towerEnd-j.sinkBase)/2};
   return {units,top,depth:33.5,left,right:width-.5,baseEnd:units[0]-L.unitWidth/2-1,storage,
-    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,bay:carry?null:design.bay,carry,
+    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth,mirror,bay:carry?null:design.bay,carry,
     board:{x:L.side-(j?16:22),y:top+1.25,z:L.near+(j?left:0)+2.25,width:14,length:39},
     pole:design.rails.reduce((n,[a,b])=>n+b-a,0)};
 }
@@ -137,7 +139,8 @@ function laundryObstacles(design=laundryDesign()){
   const L=laundry, fit=design && laundryFit(design);
   const rects=(fit||L).units.map(x=>[L.side-L.unitDepth,-L.near-x-L.unitWidth/2,L.side,-L.near-x+L.unitWidth/2]);
   if(fit){
-    const p=fit.storage;
+    const p=fit.storage,m=fit.mirror;
+    rects.push([m.x-m.width/2,-L.far,m.x+m.width/2,m.depth-L.far]);
     rects.push([L.side-fit.depth,-L.turn,L.side,-L.near-(p?p.end:0)],[L.end,-L.far,L.end+fit.sinkDepth,-L.step]);
     if(p)rects.push([L.side-p.depth,-L.near-p.end,L.side,-L.near]);
   }

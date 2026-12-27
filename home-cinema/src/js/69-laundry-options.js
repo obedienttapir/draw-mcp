@@ -16,7 +16,7 @@ function chooseLaundry(id){
   state.laundryDesign=id;
   fitLaundry();
   commit();
-  const view=previous==='connections'||isFleurView(previous)?'room':!id&&previous==='ironing'?'entry':previous;
+  const view=previous==='connections'||isFleurView(previous)?'room':!id&&(previous==='ironing'||previous==='mirror')?'entry':previous;
   const changedWall=!!before?.joinery!==!!laundryDesign()?.joinery;
   if(mode!=='orbit'||view!==previous||!before||!id||changedWall&&(view==='ironing'||view==='room'&&camera.aspect<.85))jumpRoom(5,view);
   else invalidate(3);

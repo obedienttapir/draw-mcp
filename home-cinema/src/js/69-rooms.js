@@ -76,7 +76,7 @@ function updateHouseNav(){
  if(k===6)btn('Both rooms',()=>jumpRoom(0,'wet'));
  if(k===5){
    const design=laundryDesign();
-   if(!design&&shot==='ironing')shot='entry';
+   if(!design&&(shot==='ironing'||shot==='mirror'))shot='entry';
    if(!design?.joinery&&isFleurView(shot))shot='room';
    actions.append(h('button',{class:'laundryOptions',onclick:compareLaundry},design?'Compare':'5 designs'));
    if(design)actions.append(roomMenu('Laundry design',[
@@ -84,9 +84,12 @@ function updateHouseNav(){
    ],id=>chooseLaundry(id==='original'?'':id),design.id));
    actions.append(roomMenu('Laundry view',[
      ['room',design?'Counter & pair':'Washer & dryer'],['corner',design?'Floor & sink':'D/E corner'],
-     ['facing',design?'Sink alcove':'Niche · wall D'],...(design?.joinery?fleurViews:[]),['connections','Hookups on H'],
+     ['facing',design?'Sink alcove':'Niche · wall D'],...(design?[['mirror','Arch mirror']]:[]),...(design?.joinery?fleurViews:[]),['connections','Hookups on H'],
      ['entry','Doorway'],...(design?[['ironing','Ironing board']]:[]),['above','Overhead'],['wet','Both rooms']
    ],v=>jumpRoom(v==='wet'?0:5,v),shot));
+   if(design&&shot==='mirror')btn(state.mirrorLed===false?'LED on':'LED off',()=>{
+     pushHistory();state.mirrorLed=state.mirrorLed===false;commit();invalidate(3);
+   });
    if(design?.joinery){
      actions.append(roomMenu('Fleur finish',fleurFinishes.map(o=>[o.id,o.name]),id=>setFleurFinish(id),fleurFinish().id));
      btn('Finishes · 2700 K',fleurStudio);
@@ -151,6 +154,7 @@ function laundryPose(view,aspect){
  const furnished={
    room:small?(design?.joinery?[-38.6,45,185,0,42,183.6,94,104]:[-38,48,202,0,41,192,90,81]):[-38.6,44,183,0,41,178,103,114],
    corner:[-4,67,179,-38,20,230,82,61],
+   mirror:small?[-8,53,182,-21.5,40,250,78,40]:[-6,49,181,-23,37,250,70,61],
    facing:[-3.6,47,224,-53,42,224,102,82],
    counterTile:[-24,58,178,32,58,193,55,81],
    sinkTile:[-10,56,221,-62,55,224,61,69],
@@ -161,7 +165,7 @@ function laundryPose(view,aspect){
    allPair:small?[-48,42,158,0,40,170,99,95]:[-110,41,175,0,41,175,55,64],
    allSink:[14,40,224.375,-44,33,224.375,94,90],
    allEntry:[-25.5,56,126.5,-10,33,196,82,88],
-   allEnd:[-10,48,251,-14,26,175,84,96],
+   allEnd:[-10,48,249,-14,26,175,84,96],
    linen:[-31,73,151,9,79.2,137,43,52],
    drawers:[-37,59,185,-7,20,163,89,69],
    top:[-33,62,177,-10,33,164,68,53],

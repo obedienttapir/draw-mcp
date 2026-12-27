@@ -98,7 +98,7 @@ function drawView(cam, which) {
   if (p.ao) { p.ao.camera = cam; p.ao.enabled = !!cam.isPerspectiveCamera; }   // the AO shader is built for a perspective camera: off in Plan
   p.bloom.enabled = glow;
   flameUniforms.uDirect.value = glow ? 0 : 1;
-  p.c.render(0.016);
+  withLaundryMirror(cam,which==='still',()=>p.c.render(0.016));
 }
 /** One full-quality frame at an explicit size into the canvas (photos, thumbnails, print). Call resize() after. */
 function drawStillAt(cam, W, H) {

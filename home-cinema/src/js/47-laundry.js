@@ -179,9 +179,10 @@ function fitLaundry(){
   buildLaundryHookups(laundryHookups,pair,machines,!!design);
   for(const [i,x] of machines.units.entries())buildFrontLoader(pair,x,i===1,machines);
   const accessories=laundryGroup(pair,'Laundry · towels, detergent and basket');
-  let board,upper,tower,storage;
+  let board,upper,tower,storage,mirror;
   if(design){
     const m=laundryMaterials(design);
+    mirror=laundryMirror(fx.furnishings,m,fit);
     upper=laundryCounter(laundryGroup(pair,'H · worktop and storage'),m,fit);
     tower=laundrySink(laundryGroup(fx.furnishings,'D · sink and tall storage',L.end,0,L.far,Math.PI/2),
       fit.storage?{...m,casework:m.sink}:m,fit);
@@ -189,10 +190,15 @@ function fitLaundry(){
     board=laundryBoard(fx.furnishings,m,fit);
   }else laundryAccessories(accessories,L);
   fx.fixtures.visible=!design;
-  Object.assign(fx,{pair,accessories,laundryHookups,board,upper,tower,design,storage});
+  Object.assign(fx,{pair,accessories,laundryHookups,board,upper,tower,design,storage,mirror});
 }
 function syncLaundry(cut,cam){
   const {base,sill,pair,accessories,board,upper,tower,design,laundryHookups}=FX.laundry;
+  const mirror=FX.laundry.mirror;
+  if(mirror){
+    mirror.g.visible=!cut;
+    mirror.halo.visible=mirror.strip.visible=state.mirrorLed!==false;
+  }
   // Both elevations look through the opposite wall. Keep the section at
   // the aisle as the camera zooms. Other views use the usual near plane.
   const section=roomKey===5&&mode==='orbit'&&design?.joinery&&!cut;

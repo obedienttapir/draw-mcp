@@ -115,7 +115,8 @@ function drawDimensions({S,data,k,X,Y,small,tiny,inches}){
     V(L.end,-L.step,-L.far,-near,t.D,'primary');
     H(L.end,L.partition,-L.step,-near,t.C);
     if(fit){
-      const x=L.side-fit.depth/2;
+      const x=L.side-fit.depth/2,m=fit.mirror;
+      H(m.x-m.width/2,m.x+m.width/2,-L.far+8,0,'Mirror '+u(m.width),'inside');
       V(x,-L.near-fit.left,-L.near-fit.right,0,u(fit.right-fit.left)+' worktop','inside');
       const p=fit.storage,sink=L.end+fit.sinkDepth/2;
       if(p){

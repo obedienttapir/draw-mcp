@@ -3,11 +3,15 @@
 // ===================================================================
 initMaterials();
 const restored = loadSaved();
-const harbour=['#harbour','#harbour-open','#harbour-baskets'].includes(location.hash);
+const mirrorFinish=fleurFinishes.find(f=>location.hash==='#'+f.id+'-mirror');
+const mirrorDesign=laundryDesigns.find(d=>location.hash==='#'+d.id+'-mirror');
+const harbour=['#harbour','#harbour-open','#harbour-baskets'].includes(location.hash)||mirrorFinish?.id==='harbour';
 const openFleur=['#fleur-open','#harbour-open'].includes(location.hash);
-if(harbour)Object.assign(state,{fleurFinish:'harbour',fleurCupboard:'baskets',
+if(harbour||mirrorFinish)Object.assign(state,{fleurFinish:mirrorFinish?.id||'harbour',
   fleurWaterjet:false,fleurCounterAccent:'auto',fleurSinkAccent:'auto'});
-const laundryLink=laundryDesigns.find(o=>o.id===(openFleur||harbour?'fleur':location.hash.slice(1)));
+if(harbour)state.fleurCupboard='baskets';
+if(mirrorDesign||mirrorFinish)state.mirrorLed=true;
+const laundryLink=mirrorDesign||laundryDesigns.find(o=>o.id===(openFleur||harbour||mirrorFinish?'fleur':location.hash.slice(1)));
 if(laundryLink)state.laundryDesign=laundryLink.id;
 else if(!restored&&!location.hash)state.laundryDesign='fleur';
 else if(location.hash==='#laundry')state.laundryDesign='';
@@ -66,7 +70,7 @@ if(location.hash==='#alcove'||location.hash==='#sizes'){
 }else if(location.hash==='#wet')jumpRoom(0,'wet');
 else {
   const views={'#harbour-baskets':'cupboard','#niche':'facing','#corner':'corner','#connections':'connections'};
-  jumpRoom(5,openFleur?'allPair':views[location.hash]||'room');
+  jumpRoom(5,mirrorDesign||mirrorFinish?'mirror':openFleur?'allPair':views[location.hash]||'room');
   if(location.hash==='#laundry-sizes')showDimensions('laundry');
   if(location.hash==='#designs')compareLaundry();
 }
