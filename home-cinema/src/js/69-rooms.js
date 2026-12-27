@@ -1,5 +1,6 @@
 let navReady=false;
 const fleurViews=[
+ ['counterTile','Counter detail'],['sinkTile','Sink detail'],
  ['allPair','All · machines'],['allSink','All · sink'],['allEntry','All · doorway'],
  ['allEnd','All · reverse'],['allTop','All · overhead'],
  ['cupboard','Open cupboard'],['linen','Linen flap'],['supplies','Open supply rack'],
@@ -14,7 +15,7 @@ function fleurToggleView(v){
  if(v==='above')return 'allTop';
  if(v==='entry')return 'allEntry';
  if(v==='corner')return 'allEnd';
- return ['facing','basin','utility','hampers','lights','darks'].includes(v)?'allSink':'allPair';
+ return ['facing','sinkTile','basin','utility','hampers','lights','darks'].includes(v)?'allSink':'allPair';
 }
 const bedroomNames=['Corner study','Centered queen','Shared use','Corner desk'];
 const insideBox=(bounds,x,y)=>x>=bounds[0]&&y>=bounds[1]&&x<=bounds[2]&&y<=bounds[3];
@@ -150,6 +151,8 @@ function laundryPose(view,aspect){
    room:small?(design?.joinery?[-38.6,45,185,0,42,183.6,94,104]:[-38,48,202,0,41,192,90,81]):[-38.6,44,183,0,41,178,103,114],
    corner:[-4,67,179,-38,20,230,82,61],
    facing:[-3.6,47,224,-53,42,224,102,82],
+   counterTile:[-24,58,178,32,58,193,55,81],
+   sinkTile:[-10,56,221,-62,55,224,61,69],
    ironing:design?.joinery?[-35,58,207,9,53,181,80,91]:[-30,58,175,12,52,145,71,63],
    hampers:bins,lights:bins,darks:bins,
    supplies:[-37.5,47,193,-1,43,149,96,78],

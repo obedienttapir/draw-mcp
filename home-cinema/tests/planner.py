@@ -207,6 +207,13 @@ def run(page, covers):
     assert drawers()==[22,22,22,18,20,19,19]
     finish=page.get_by_label('Fleur finish', exact=True)
     textures=set()
+    surfaces={
+        'mist': ('H · Delft border','D · feature panel'),
+        'laurel': ('H · backsplash field','D · glazed dado'),
+        'oak': ('H · slab backsplash','D · travertine'),
+        'ink': ('H · slab backsplash','D · marine fan arch'),
+        'fig': ('H · backsplash field','D · feature panel'),
+    }
     for style in ('laurel','oak','ink','fig','mist'):
         finish.select_option(style)
         assert drawers()==[22,22,22,18,20,19,19] and view.input_value()=='allSink'
@@ -216,12 +223,39 @@ def run(page, covers):
         assert page.evaluate("object('Fleur · Shoji White SW 7042').visible && !object('Laundry · recessed lights').visible")
         assert page.evaluate("leaf().children.filter(o=>o.material.color.getHexString()==='e6dfcc').length")>=3
         textures.add(page.evaluate("slab().material.map.uuid"))
+        for part in surfaces[style]+('H · folding return','D · tiled return'):
+            assert page.evaluate('name=>!!object(name)',part), (style,part)
+        assert page.evaluate("m.scene.getObjectsByProperty('name','D · tiled return').length")==2
+        assert page.evaluate("object('H · lift-off service cover').position.z")==3
+        assert not page.evaluate("object('H · 36″ shirt').visible")
     assert len(textures)==5
     assert page.evaluate("object('Fleur · 2700 K downlights').children.filter(o=>o.isSpotLight).length")==5
     floor=page.evaluate("slab().material.map.uuid")
     button('Finishes · 2700 K')
     assert page.locator('#fleurStudio').evaluate('e=>e.getBoundingClientRect().left>=0&&e.getBoundingClientRect().right<=innerWidth')
     assert page.locator('.fleurReadout strong').all_inner_texts()==['429 lx','398 lx','216 lx']
+    counter=page.get_by_label('Counter backsplash',exact=True)
+    sink=page.get_by_label('Sink surround',exact=True)
+    assert counter.input_value()==sink.input_value()=='auto'
+    counter.select_option('plain')
+    assert not page.evaluate("!!object('H · folding backsplash')")
+    assert page.evaluate("!!object('D · sink backsplash')")
+    counter.select_option('oak')
+    sink.select_option('ink')
+    assert page.evaluate("!!object('H · slab backsplash') && !!object('D · marine fan arch')")
+    assert drawers()==[22,22,22,18,20,19,19]
+    sink.select_option('floral')
+    assert not page.evaluate("!!object('D · sink backsplash')")
+    button('Inkwell + Delft')
+    assert finish.input_value()=='ink' and sink.input_value()==counter.input_value()=='mist'
+    assert page.evaluate("!!object('H · Delft border') && !!object('D · feature panel')")
+    assert page.get_by_label('Keep the blue waterjet floor').is_checked()
+    button('Match all finishes')
+    assert counter.input_value()==sink.input_value()=='auto'
+    assert not page.get_by_label('Keep the blue waterjet floor').is_checked()
+    page.get_by_label('Show shirts on the rail').check()
+    assert drawers()==[22,22,22,18,20,19,19]
+    assert page.evaluate("object('H · 36″ shirt').visible")
     page.get_by_label('Keep the blue waterjet floor').check()
     button('Laurel')
     assert drawers()==[22,22,22,18,20,19,19] and finish.input_value()=='laurel'
@@ -242,6 +276,11 @@ def run(page, covers):
     button('Close all')
     assert view.input_value()=='facing' and drawers()==closed
     assert page.evaluate("m.camera().near")==1
+    for wall,key in [('counter','counterTile'),('sink','sinkTile')]:
+        button('Finishes · 2700 K')
+        button('View '+wall)
+        assert view.input_value()==key and drawers()==closed
+        page.locator('#fleurStudio').wait_for(state='detached')
     for i,key in enumerate(('bottom','middle','top','utility')):
         view.select_option(key)
         expected=closed.copy()

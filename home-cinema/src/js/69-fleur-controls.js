@@ -1,9 +1,11 @@
-// Leave the paper and porcelain independent of the cabinet selection. This
-// also keeps the original photographed floral surround available on demand.
+// Each wall follows the selected palette until a finish is pinned to it.
+// The close-up buttons return the whole screen to the model on phones.
 function fleurStudio(){
   const panel=h('dialog',{id:'fleurStudio','aria-labelledby':'fleurTitle'});
   const waterjet=h('input',{type:'checkbox',checked:!!state.fleurWaterjet});
-  const floral=h('input',{type:'checkbox',checked:!!state.fleurFloral});
+  const shirts=h('input',{type:'checkbox',checked:!!state.fleurShirts,onchange:()=>{
+    pushHistory();state.fleurShirts=shirts.checked;commit();invalidate(3);
+  }});
   const description=h('p',{class:'fleurDescription'});
   const choices=fleurFinishes.map(o=>{
     const tile=fleurTile(o.id);
@@ -12,12 +14,35 @@ function fleurStudio(){
       h('i',{style:'background:'+o.paint}),h('i',{style:'background:'+o.slab}),
       h('i',{style:'background:'+o.metal}),h('span',{},o.name));
   });
-  function change(id){
-    setFleurFinish(id,waterjet.checked,floral.checked);
-    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(fleurFinishes[i].id===id)));
-    description.textContent=fleurFinish().details+' · '+fleurFloor().floor;
+  function menu(area,key,title){
+    return roomMenu(title,[
+      ['auto','Match cabinets'],...fleurFinishes.map(o=>[o.id,fleurAccents[o.id][area]]),
+      ...(area==='sink'?[['floral','Original peony wallpaper']]:[]),['plain','Shoji White paint']
+    ],id=>change(fleurFinish().id,{[key]:id}),'auto');
   }
-  for(const el of [waterjet,floral])el.onchange=()=>change(fleurFinish().id);
+  const counter=menu('counter','fleurCounterAccent','Counter backsplash');
+  const sink=menu('sink','fleurSinkAccent','Sink surround');
+  function refresh(){
+    const finish=fleurFinish();
+    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(fleurFinishes[i]===finish)));
+    waterjet.checked=!!state.fleurWaterjet;
+    counter.options[0].textContent='Auto · '+fleurAccents[finish.id].counter;
+    sink.options[0].textContent='Auto · '+fleurAccents[finish.id].sink;
+    counter.value=state.fleurCounterAccent||'auto';
+    sink.value=state.fleurSinkAccent||(state.fleurFloral?'floral':'auto');
+    description.textContent=finish.details+' · '+fleurFloor().floor;
+  }
+  function change(id,changes={}){
+    setFleurFinish(id,changes);
+    refresh();
+  }
+  function detail(view,label){
+    return h('button',{onclick:()=>{
+      jumpRoom(5,view);
+      panel.close();
+    }},label);
+  }
+  waterjet.onchange=()=>change(fleurFinish().id,{fleurWaterjet:waterjet.checked});
   const report=h('div',{class:'fleurReadout','aria-live':'polite'});
   const plan=h('canvas',{width:630,height:400,role:'img','aria-label':'Five pot lights over the entry, folding surface and sink'});
   function showLevels(){
@@ -33,7 +58,15 @@ function fleurStudio(){
   panel.append(h('header',{},h('h2',{id:'fleurTitle'},'Fleur'),h('button',{'aria-label':'Close finishes',onclick:()=>panel.close()},'Done')),
     h('div',{class:'fleurChoices'},...choices),description,
     h('label',{},waterjet,' Keep the blue waterjet floor'),
-    h('label',{},floral,' Original floral wallcovering in the alcove'),
+    h('label',{},shirts,' Show shirts on the rail'),
+    h('h3',{},'Backsplashes'),
+    h('p',{},'Auto follows the cabinet palette. Choose a finish to keep it on that wall.'),
+    h('div',{class:'fleurWalls'},
+      h('span',{},'Counter'),counter,detail('counterTile','View counter'),
+      h('span',{},'Sink'),sink,detail('sinkTile','View sink')),
+    h('div',{class:'fleurPairings'},
+      h('button',{onclick:()=>change('ink',{fleurCounterAccent:'mist',fleurSinkAccent:'mist',fleurWaterjet:true})},'Inkwell + Delft'),
+      h('button',{onclick:()=>change(fleurFinish().id,{fleurCounterAccent:'auto',fleurSinkAccent:'auto',fleurWaterjet:false})},'Match all finishes')),
     h('p',{},'Shoji White SW 7042 · matte walls, flat ceiling and satin trim.'),
     h('h3',{},'Pot lights · 2700 K'),
     h('p',{},'Five 3″ downlights · 850 lm each · 90° beam · CRI 95+'),
@@ -43,7 +76,7 @@ function fleurStudio(){
       h('p',{},'H1 / H2 · 27″ off H, 52″ and 87″ from the door wall.'),
       h('p',{},'D1 / D2 · 22″ off D, 14″ and 43″ from the end wall E.'),
       h('p',{},'A · 47″ off H, 18″ from the door wall. Check joists and services before cutting.')));
-  change(fleurFinish().id);showLevels();
+  refresh();showLevels();
   panel.addEventListener('keydown',e=>e.stopPropagation());
   panel.onclose=()=>panel.remove();
   document.body.append(panel);panel.showModal();

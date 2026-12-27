@@ -9,7 +9,9 @@ function laundryCounter(g,m,f){
   work(left,right,5.5,depth).name='H · folding counter';
   work(left,a,.12,5.5);work(b,right,.12,5.5);
   span(g,m.slab,a,b,top,top+2.3,5.1,5.5,.06);
-  span(g,m.slab,a,b,top+1.85,top+2.45,.13,5.45,.08).name='H · lift-off service cover';
+  // Leave a vertical path behind the cover so it lifts clear of the tile.
+  const rear=f.storage&&fleurAccent('counter')!=='plain'?.55:.13;
+  span(g,m.slab,a,b,top+1.85,top+2.45,rear,5.45,.08).name='H · lift-off service cover';
   for(const x of [a,b])box(m.slab,x,top+.92,2.6,.32,1.85,5,.04);
   span(g,m.slab,left,a,top,top+2.45,.12,.72,.06);
   span(g,m.slab,b,right,top,top+2.45,.12,.72,.06);
@@ -55,6 +57,7 @@ function laundryUpper(g,m,f){
     for(let j=0;j<n;j++)laundryFront(g,m,a+(b-a)*j/n,a+(b-a)*(j+1)/n,bottom,ceiling,12.5,'low',finish);
   }
   if(f.storage){
+    fleurFoldSplash(g,m,f);
     span(g,fleurPaint('trim'),left,right,82.3,ceiling,.12,3.4,.07);
     span(g,m.light,left+.5,right-.5,82.2,82.3,2.1,3,.035);
     laundryShirtRail(g,m);

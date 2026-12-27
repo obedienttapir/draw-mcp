@@ -57,7 +57,8 @@ function fleurPaper(){
 function fleurSinkSurround(g,m,f){
   const N=laundry.niche,u=N.left,v=u+N.width,w=laundry.edges.D,h=laundry.ceiling;
   const {cyl,box,disc,ball}=houseTools(g);
-  const print=state.fleurFloral?fleurPaper():fleurPaint('wall'),trim=fleurPaint('trim');
+  const original=['plain','floral'].includes(fleurAccent('sink'));
+  const print=fleurAccent('sink')==='floral'?fleurPaper():fleurPaint('wall'),trim=fleurPaint('trim');
   function paper(parent,l,r,lo,hi,z){
     const geo=new THREE.PlaneGeometry(r-l,hi-lo),uv=geo.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setXY(i,l+uv.getX(i)*(r-l),lo+uv.getY(i)*(hi-lo));
@@ -71,17 +72,20 @@ function fleurSinkSurround(g,m,f){
     box(trim,x,61,.49,.34,43.94,.15,.07);
   }
   for(const y of [39.56,82.48])box(trim,15.5,y,.31,25.4,.99,.64,.08);
+  const sides=[];
   for(const left of [true,false]){
     const side=laundryGroup(g,'D · alcove return',left?.04:w-.04,0,left?24.5:0,left?Math.PI/2:-Math.PI/2);
+    sides.push(side);
     paper(side,0,24.5,36,h,0);
-    box(m.slab,12,37.77,.39,23.72,3.57,.77,.05);
+    if(original)box(m.slab,12,37.77,.39,23.72,3.57,.77,.05);
   }
+  fleurSinkSplash(g,m,f,sides);
   for(const x of [0,w]){
     const socket=cyl(m.brushed,x?x-.2:.2,f.storage.sinkPole,16,1.16,.41);
     socket.rotation.z=Math.PI/2;
   }
   strut(g,m.brushed,[.2,f.storage.sinkPole,16],[w-.2,f.storage.sinkPole,16],.56,.56,28).name='D · drying rail';
-  box(m.slab,w/2,37.78,.43,w,3.56,.81,.09);
+  if(original)box(m.slab,w/2,37.78,.43,w,3.56,.81,.09);
   // Period sink fittings, side sprayer, towel and ring.
   cyl(m.brushed,23.45,36.25,2.93,1.09,.5);
   cyl(m.brushed,23.45,38.3,2.93,.43,4.1);

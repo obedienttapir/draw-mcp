@@ -123,6 +123,7 @@ function syncFleur(fx,cut){
   for(const o of fx.upper.children){
     const home=o.userData.parking;
     if(!home)continue;
+    if(o.name==='H · 36″ shirt')o.visible=!!state.fleurShirts;
     o.position.x=state.ironingOpen?home.park:home.x;
     o.rotation.y=state.ironingOpen?-Math.PI/2:home.rot;
   }

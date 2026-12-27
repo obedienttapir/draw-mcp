@@ -843,3 +843,15 @@ details.pro[open] > summary { color: var(--fg); border-bottom: 1px solid var(--l
 .fleurReadout { display: flex; text-align: center; background: #3c3229; border-radius: 9px; margin: 10px 0; }
 .fleurReadout div { flex: 1; padding: 9px 0; font-size: 12px; }
 .fleurReadout strong { display: block; font-size: 17px; color: #ffda99; font-variant-numeric: tabular-nums; }
+.fleurWalls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 7px; align-items: center; }
+.fleurWalls select { width: 100%; min-width: 0; padding: 9px 3px; font-size: 12px; border-radius: 6px; border: 1px solid #705b46; color: #ffe5bc; background: #302a24; }
+.fleurWalls button, .fleurPairings button { padding: 9px 7px; font-size: 12px; }
+.fleurPairings { display: flex; gap: 7px; margin-top: 12px; }
+.fleurPairings button { flex: 1; }
+@media (max-width:430px) {
+  .fleurWalls { grid-template-columns: minmax(0,1fr) auto; }
+  .fleurWalls span { display: none; }
+  #fleurStudio { padding-inline: 13px; }
+  #fleurStudio > label { padding: 3px 0; }
+  #fleurStudio .fleurChoices { gap: 3px; }
+}

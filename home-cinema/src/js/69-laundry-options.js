@@ -1,8 +1,8 @@
-function setFleurFinish(id,waterjet=!!state.fleurWaterjet,floral=!!state.fleurFloral){
-  if(id===fleurFinish().id&&waterjet===!!state.fleurWaterjet&&floral===!!state.fleurFloral)return;
+function setFleurFinish(id,changes={}){
+  if(id===fleurFinish().id&&Object.keys(changes).every(key=>changes[key]===state[key]))return;
   const full=FX.laundry.storage.full;
   pushHistory();
-  Object.assign(state,{fleurFinish:id,fleurWaterjet:waterjet,fleurFloral:floral});
+  Object.assign(state,{fleurFinish:id,...changes});
   fitLaundry();
   FX.laundry.storage.full=full;
   commit();invalidate(3);

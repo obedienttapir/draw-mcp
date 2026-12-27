@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 // Exercise the same module fragments used by the offline page, without a WebGL context.
 const source = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
-const code=['00-core','46-laundry-plan','46-laundry-styles','47-extra','47-wet','69-rooms','69-sizes','69-laundry-sheet']
+const code=['00-core','46-laundry-plan','46-laundry-styles','46-laundry-surfaces','47-extra','47-wet','69-rooms','69-sizes','69-laundry-sheet']
   .map(source).join('\n').replace(/^import .*$/gm,'');
 function evaluate(expression) {
   const json=runInNewContext(code+'\nJSON.stringify(('+expression+'))',{
@@ -293,4 +293,36 @@ test('Fleur directs a separate pair of 2700 K lights to each worktop and dims th
     assert.equal(off[key].mean,0);
     assert.ok(Math.abs(half[key].mean*2-report[key].mean)<=1);
   }
+});
+
+test('Fleur cladding covers the folding surface and surrounds the open niche on all sides',()=>{
+  const {layout,fit,L}=evaluate(`(()=>{
+    const fit=laundryFit(laundryDesigns[4]);return {layout:fleurPanels(fit),fit,L:laundry};
+  })()`);
+  const area=([x0,x1,y0,y1])=>(x1-x0)*(y1-y0);
+  const {fold,foldSide,surround,inset,sinkSide}=layout;
+  assert.equal(fold[0],fit.left);
+  assert.ok(fold[1]>=fit.right&&fold[1]<L.edges.H);
+  assert.ok(fold[2]>fit.top+2.45);
+  assert.equal(foldSide[1],fit.depth);
+  assert.equal(foldSide[2],fit.top);
+  assert.equal(sinkSide[1],fit.sinkDepth);
+  assert.equal(sinkSide[2],36);
+  assert.deepEqual(inset,[4,27,40,82]);
+  assert.equal(surround.reduce((a,r)=>a+area(r),0)+area(inset),L.edges.D*(L.ceiling-36));
+  for(const [l,r,b,t] of surround)
+    assert.ok(r<=inset[0]||l>=inset[1]||t<=inset[2]||b>=inset[3]);
+});
+test('Fleur wall selections independently follow or override the cabinet finish',()=>{
+  const rows=evaluate(`(()=>{
+    state.fleurFinish='oak';
+    const pair=()=>[fleurAccent('counter'),fleurAccent('sink')],out=[pair()];
+    state.fleurFloral=true;out.push(pair());
+    state.fleurSinkAccent='ink';state.fleurCounterAccent='plain';out.push(pair());
+    state.fleurSinkAccent='auto';state.fleurCounterAccent='mist';
+    state.fleurFinish='fig';out.push(pair());
+    state.fleurCounterAccent='unknown';out.push(pair());
+    return out;
+  })()`);
+  assert.deepEqual(rows,[['oak','oak'],['oak','floral'],['plain','ink'],['mist','fig'],['fig','fig']]);
 });

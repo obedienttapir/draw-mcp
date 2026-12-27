@@ -6,9 +6,26 @@ Download [index.html](index.html) and open it in a recent WebGL 2 browser. If a 
 
 New layouts open on **Fleur · Blue Mist**, with the washer on the left and dryer on the right as seen from the aisle. A saved layout keeps its selection. Open `#laundry` for the original room. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. In the original room, **Tile preview** switches between tile and bare concrete.
 
+#### Fleur backsplashes
+
+The [side-by-side comparison](presentation/laundry/Fleur-Backsplash-Pairs.png) shows six pairings. The [backsplash booklet](presentation/laundry/Fleur-Backsplashes.pdf) shows the sink walls on page 1 and the folding walls on page 2. Select a picture for both full elevations. Page 9 locates the tile edges against the existing cabinets, service cover and niche. The panels and glazes are original design studies. Sample real materials under the room lighting before ordering.
+
+In **Finishes · 2700 K**, each wall starts on **Auto** and follows the cabinet palette. Use **Counter backsplash** or **Sink surround** to retain a particular treatment when switching cabinets. **View counter** and **View sink** open close-ups. **Match all finishes** puts both selectors back on Auto and restores the coordinated floor. You can also select plain Shoji White on either wall or the earlier floral wallpaper in the sink alcove. Turn on **Show shirts on the rail** to see the wall with laundry hanging.
+
+| Pairing | Folding counter on H | Sink wall on D |
+| --- | --- | --- |
+| Blue Mist | Vertical blue tile with a 6″ Delft-style border | Peony and bird porcelain mural, glazed recess |
+| Laurel | 2½ × 10″ celadon herringbone | Lemon branches above a 14¼″ herringbone base |
+| Honey Oak | Travertine-look slab, bronze strip and ivory flutes | Matching slab on three sides, bronze flutes in the niche |
+| Inkwell | Marine fan tile over a marble-look slab | Fan tile behind the shelves and in a nickel-edged arch |
+| Wild Fig | Blush pickets with copper edges | Magnolia mural, rose pickets on the sides and in the recess |
+| Inkwell + Delft | Blue Mist finishes, navy joinery and nickel | Blue Mist mural with the original blue waterjet floor |
+
+The 69″ worktop retains its quartz lip and 20″ lift-off utility cover. The tile stops below the concealed light. The end return follows the 33½″ worktop depth. At the sink, the tile comes down to the deck on all three sides and runs 23¾″ along each return. The arch in Inkwell is a surface inlay beside the existing 23 × 42″ opening. Check the build-up, changes of plane, shelf joints, fixture locations and valve access on site.
+
 #### Fleur finishes and lighting
 
-The [finish booklet](presentation/laundry/Fleur-Finishes.pdf) shows both walls in each palette, a second comparison with the same waterjet tile and a reflected ceiling plan. All five keep the same joinery, door, niche, appliances and room dimensions. Walls are matte, the ceiling is flat and trim is satin in the planner’s Sherwin-Williams Shoji White SW 7042.
+The [earlier finish booklet](presentation/laundry/Fleur-Finishes.pdf) shows both walls in each palette, a second comparison with the same waterjet tile and a reflected ceiling plan. All five keep the same joinery, door, niche, appliances and room dimensions. Walls are matte, the ceiling is flat and trim is satin in the planner’s Sherwin-Williams Shoji White SW 7042.
 
 Use **Fleur finish** to compare palettes without moving the camera, including when all cabinets are open. **Finishes · 2700 K** lets you keep the blue waterjet floor across palettes, restore the original floral wallcovering or adjust the lights. These settings save with the layout.
 
@@ -44,7 +61,7 @@ Open **Compare** (**5 designs** from the original room) to compare [the original
 
 In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent supply rack slides out 20″ as a single unit. The 69 × 33½″ counter starts at the fixed panel beside the supply rack. The ironing board mounts on that panel. Move the shirts to the dryer end before lowering it, as shown in **Open board**. The cupboard provides the same 68″ drop as Céleste’s dress bay. Leave its doors open while drying.
 
-Facing D, the 26″ fluted sink sits on the left under the original recess. Shoji White surrounds the shelves, with the earlier blue floral print available as an option. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
+Facing D, the 26″ fluted sink sits on the left under the original recess. Shoji White trim outlines the opening. The shelf back and surrounding walls follow the selected finish. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
 
 #### Fleur with all cabinets open
 
