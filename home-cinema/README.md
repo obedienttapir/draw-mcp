@@ -16,6 +16,12 @@ Spans use the model’s bounds, including recesses where present. The dimensions
 
 New layouts open on **Fleur · Blue Mist**, with the washer on the left and dryer on the right as seen from the aisle. A saved layout keeps its selection. Open `#laundry` for the original room. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. In the original room, **Tile preview** switches between tile and bare concrete.
 
+#### Fleur in Honey Oak
+
+The [five-page design book](presentation/laundry/Fleur-Honey-Oak.pdf) pairs the closed and open cabinets with garment drops, a dimensioned plan, lighting positions and service locations. Recheck D and I on site before ordering. Download the [offline gallery](presentation/laundry/Fleur-Honey-Oak-Gallery.html) and open the HTML file in a browser to explore 42 views. Choose **Closed**, **Open** or **Full travel** on a cabinet view to compare the same angle.
+
+In the planner, select **Fleur**, set **Fleur finish** to **Honey Oak** and choose **Match all finishes**. This pairs the oak and bronze with linen quartz, travertine-look surrounds, ivory ribs and cream porcelain with cocoa dots.
+
 #### Fleur backsplashes
 
 The [side-by-side comparison](presentation/laundry/Fleur-Backsplash-Pairs.png) shows six pairings. The [backsplash booklet](presentation/laundry/Fleur-Backsplashes.pdf) shows the sink walls on page 1 and the folding walls on page 2. Select a picture for both full elevations. Page 9 locates the tile edges against the existing cabinets, service cover and niche. The panels and glazes are original design studies. Sample real materials under the room lighting before ordering.
