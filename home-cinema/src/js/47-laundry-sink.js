@@ -69,7 +69,7 @@ function laundrySink(g,m,f){
   meshAt(geo,finish,0,0,0,sink);
   const t=houseTools(sink);
   t.box(finish,0,low+.41,0,width-2*wall-1.74,1.04,depth-2*wall-1.74,.48);
-  if(id==='tidepool'){
+  if(id==='tidepool'||id==='celeste'){
     for(let j=-13;j<=13;j++)t.box(finish,j*.825,(H+low)/2,depth/2-.04,.8,H-low-.67,.48,.22);
   }
   t.cyl(m.stainless,0,low+.994,-1.31,1.97,.14);
@@ -83,7 +83,7 @@ function laundrySink(g,m,f){
   // The water and waste stay behind the removable sink doors.
   laundryPipe(g,m.stainless,[[s,low+1,12],[s,17,12],[s,11,12],[s,10.4,9],[s,14,6],[s,14,0]],.79);
   const arc=steel?m.stainless:brushed;
-  if(id==='tidepool'){
+  if(id==='tidepool'||id==='celeste'){
     for(const k of [-1,1]){
       const x=s+k*4;
       cyl(arc,x,36.27,2.7,1.29,.54);
@@ -99,7 +99,7 @@ function laundrySink(g,m,f){
     strut(g,arc,[s,39.2,2.7],[s+1.76,39.2,2.7],.65);
     strut(g,arc,[s+1.76,39.2,2.7],[s+1.76,42.7,3.38],.18);
   }
-  laundryPipe(g,arc,[[s,id==='tidepool'?39.33:40,2.7],[s,46.9,2.7],[s,50.84,4.25],
+  laundryPipe(g,arc,[[s,id==='tidepool'||id==='celeste'?39.33:40,2.7],[s,46.9,2.7],[s,50.84,4.25],
     [s,52.18,7.4],[s,50.9,10.65],[s,47.19,12],[s,45.05,12]],steel?.57:.46,44);
   cyl(arc,s,45,12,steel?.85:.68,steel?3.12:1.42);
   cyl(shadow,s,steel?43.43:44.26,12,.52,.16);
@@ -109,6 +109,11 @@ function laundrySink(g,m,f){
   laundryTower(upper,m,f);
   const cut=span(g,m.casework,a,b,4,36,.52,22.7,.08);
   cut.name='D · cupboard in cutaway';
+  if(f.bay){
+    // In plan, expose the drip tray at the foot of the open bay.
+    cut.scale.y=.5/32;cut.position.y=f.bay.tray-.25;
+    cut.material=m.slab;
+  }
   cut.visible=false;
   return {upper,cut};
 }
@@ -119,7 +124,7 @@ function laundryTower(g,m,f){
   const id=m.design.id,steel=id==='confetti';
   // Respect all four edges of the recess. Shelves are inside the niche.
   const u=N.left,v=u+N.width;
-  laundrySplash(g,laundryPorcelain(m.design),u,v,N.sill,N.sill+N.height,-N.depth+.08);
+  laundrySplash(g,laundryPorcelain(m.design),u,v,N.sill,N.sill+N.height,-N.depth+.08,f.bay);
   span(g,slab,u,v,N.sill,N.sill+.59,-N.depth,.56,.06);
   for(const y of [57,70]){
     span(g,wood,u,v,y,y+.84,-N.depth,-.35,.09);
@@ -135,6 +140,11 @@ function laundryTower(g,m,f){
     cyl(i===1?m.pale:white,x,70.84+h/2,-5,2.52,h);
     cyl(wood,x,71.16+h,-5,2.59,.66);
     cyl(brushed,x,71.67+h,-5,.43,.43);
+  }
+  if(f.bay){
+    laundryDressBay(g,m,f);
+    batchParts(g);
+    return;
   }
   // A single upright, with the useful width chosen for each scheme.
   span(g,shadow,a,b,4,high,.52,steel?11:21.88,.06);

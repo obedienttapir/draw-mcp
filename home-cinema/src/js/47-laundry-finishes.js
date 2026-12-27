@@ -1,6 +1,7 @@
 // The texture is a 48″ square field. Motifs are printed on large-format
 // porcelain, with real joints only at the edges of the 24″ or 24 × 48″ pieces.
 function laundryPattern(design,quiet=false){
+  if(design.id==='celeste')return waterjetPattern(quiet);
   const c=mkCanvas(960,960),g=c.getContext('2d'),rand=rng(335),id=design.id;
   const disc=(x,y,r,col)=>{
     g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
@@ -64,9 +65,10 @@ function laundryPorcelain(design,quiet=false){
     map:canvasTex(laundryPattern(design,quiet),true,[1/48,1/48]),roughness:.56
   }));
 }
-function laundrySplash(g,m,x0,x1,y0,y1,z){
+function laundrySplash(g,m,x0,x1,y0,y1,z,centered=false){
   const geo=new THREE.PlaneGeometry(x1-x0,y1-y0),uv=geo.attributes.uv;
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(x1-x0),uv.getY(i)*(y1-y0));
+  const u=centered?24-(x1-x0)/2:0,v=centered?24-(y1-y0)/2:0;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,u+uv.getX(i)*(x1-x0),v+uv.getY(i)*(y1-y0));
   meshAt(geo,m,(x0+x1)/2,(y0+y1)/2,z,g);
 }
 function laundryMaterials(design){
@@ -74,7 +76,7 @@ function laundryMaterials(design){
     ()=>new THREE.MeshStandardMaterial({color,roughness,metalness}));
   const wood=woodMat(design.wood),casework=paint(design.paint);
   const slab=cached('laundry stone '+design.id,()=>{
-    const cv=noiseCanvas(512,{base:design.id==='confetti'?'#f7d9bb':'#fff9ea',amp:16,seed:818});
+    const cv=noiseCanvas(512,{base:design.id==='confetti'?'#f7d9bb':design.id==='celeste'?'#f4f4f2':'#fff9ea',amp:16,seed:818});
     const g=cv.getContext('2d'),r=rng(64);
     for(let i=0;i<1400;i++){
       g.fillStyle=i%2?'#d89c5725':'#6d58341c';g.fillRect(512*r(),512*r(),1+r()*1.3,1.5);
@@ -91,12 +93,17 @@ function laundryMaterials(design){
 function laundryFront(g,m,x0,x1,y0,y1,z,pull='horizontal',finish=m.casework){
   const {box,disc}=houseTools(g),w=x1-x0-.17,h=y1-y0-.17,x=(x0+x1)/2,y=(y0+y1)/2;
   const type=m.design.id;
-  box(finish,x,y,z-.45,w,h,type==='tidepool'?.46:.7,.10);
-  if(type==='tidepool'){
-    const b=1.55;
+  const framed=type==='tidepool'||type==='celeste';
+  box(finish,x,y,z-.45,w,h,framed?.46:.7,.10);
+  if(framed){
+    const b=type==='celeste'?.97:1.55;
     for(const s of [-1,1]){
       box(finish,x+s*(w-b)/2,y,z-.16,b,h,.41,.09);
       box(finish,x,y+s*(h-b)/2,z-.16,w-2*b,b,.41,.09);
+      if(type==='celeste'){
+        box(finish,x+s*(w/2-b-.15),y,z-.16,.33,h-2*b,.22,.10);
+        box(finish,x,y+s*(h/2-b-.15),z-.16,w-2*b,.33,.22,.10);
+      }
     }
   }else if(type==='bloom'&&h>12){
     const n=Math.floor(w/1.18);
@@ -106,7 +113,11 @@ function laundryFront(g,m,x0,x1,y0,y1,z,pull='horizontal',finish=m.casework){
   }
   const side=pull==='left'||pull==='right',below=pull==='low';
   const u=side?(pull==='left'?x0+1.73:x1-1.73):x,v=side?Math.min(y,y0+32):below?y0+1.7:y1-2.0;
-  if(type==='confetti'){
+  if(type==='celeste'&&(below||side)){
+    disc(m.brushed,u,v,z+.06,.83,.13);
+    disc(m.brushed,u,v,z+.45,.24,.82);
+    houseTools(g).ball(m.brushed,u,v,z+.91,.64,.64,.43);
+  }else if(type==='confetti'){
     disc(m.brushed,u,v,z+.25,.43,.8);
     disc(finish===m.casework?m.pale:m.casework,u,v,z+.72,1.05,.39);
   }else{

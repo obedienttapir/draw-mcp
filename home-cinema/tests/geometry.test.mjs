@@ -101,15 +101,15 @@ test('the ZIP contains only the current, byte-identical index.html',()=>{
   assert.ok(readFileSync(new URL('../index.html',import.meta.url)).equals(archive['index.html']));
 });
 
-test('the three laundry designs use the same shell, service points and appliance envelopes',()=>{
+test('all four laundry designs use the same shell, service points and appliance envelopes',()=>{
   const L=evaluate('laundry');
   const options=evaluate(`laundryDesigns.map(d=>{
     state.laundryDesign=d.id;
     const fit=laundryFit(laundryDesign());
     return {fit,room:laundry,rails:d.rails,sheet:laundryDrawing(),obstacles:laundryObstacles()};
   })`);
-  assert.equal(options.length,3);
-  assert.deepEqual(options.map(o=>o.fit.pole),[73,90,114]);
+  assert.equal(options.length,4);
+  assert.deepEqual(options.map(o=>o.fit.pole),[73,90,114,73]);
   for(const {fit,room,rails,sheet,obstacles} of options){
     assert.deepEqual(room,L);
     assert.equal(fit.right-fit.left,102);
@@ -140,23 +140,52 @@ test('the three laundry designs use the same shell, service points and appliance
     const rim=.15, cap=.75, toWall=L.side-B.x-B.width/2-rim;
     const sweep=Math.hypot(B.length+rim,B.y-fit.top);
     for(const [start,end,height,depth] of rails){
-      // These two axes bound the entire arc, including the intermediate angles.
-      assert.ok(depth+cap<toWall || L.near+start-cap>B.z+sweep);
+      // A high pole can sit beyond the radius even when the plan overlaps.
+      const distance=Math.hypot(L.near+start-B.z,height-B.y);
+      assert.ok(depth+cap<toWall || distance>sweep+cap);
       for(let angle=0;angle<=90;angle++){
         const theta=angle*Math.PI/180;
         const endZ=B.z+(B.length+rim)*Math.sin(theta)+(B.y-fit.top)*Math.cos(theta);
-        assert.ok(depth+cap<toWall || endZ<L.near+start-cap);
+        const endY=B.y+(B.length+rim)*Math.cos(theta)+(B.y-fit.top)*Math.sin(theta);
+        assert.ok(depth+cap<toWall || endZ<L.near+start-cap || endY<height-cap);
       }
       assert.ok(height-fit.top>27 && end<=L.edges.H);
     }
   }
 });
+test('pole-to-hem fit includes hangers and reserves two inches of air',()=>{
+  assert.deepEqual(evaluate('laundryDesigns.map(laundryDrops)'),[[29.75],[29.75],[29.75,27.75],[40,68]]);
+  const fits=evaluate('laundryDesigns.map(d=>[19,36,38,38.25,60,66,68,70].map(n=>laundryGarmentFit(d,n)))');
+  for(const [shorts,shirt] of fits.slice(0,3)){
+    assert.ok(shorts.place);
+    assert.deepEqual(shirt,{place:'',margin:-6.25});
+  }
+  const [,shirt,limit,longShirt,dress,longDress,touch,tooLong]=fits[3];
+  assert.deepEqual(shirt,{place:'Counter rail',margin:4});
+  assert.deepEqual(limit,{place:'Counter rail',margin:2});
+  assert.equal(longShirt.place,'Dress bay');
+  assert.deepEqual(dress,{place:'Dress bay',margin:8});
+  assert.deepEqual(longDress,{place:'Dress bay',margin:2});
+  assert.deepEqual(touch,{place:'',margin:0});
+  assert.deepEqual(tooLong,{place:'',margin:-2});
+});
+test('Céleste leaves hook space, hanger depth and an open tray below the dress',()=>{
+  const {L,d,f}=evaluate('({L:laundry,d:laundryDesigns[3],f:laundryFit(laundryDesigns[3])})');
+  const [start,,y,z]=d.rails[0];
+  assert.ok(L.ceiling-y>=4 && z-11>5.5 && z+11<f.depth);
+  const [left,right]=d.upperDoors;
+  assert.ok(left-.5>f.board.z-L.near+f.board.y-f.top && right+.5<start-.75);
+  assert.ok(f.bay.shelf-f.bay.height>=4 && f.bay.front<f.sinkDepth && f.bay.back>1.29);
+  assert.equal(f.bay.front-f.bay.back,18);
+  assert.equal(f.towerEnd-f.towerStart-1.5,22.5);
+  assert.ok(f.towerStart>L.far-L.drainZ+13);
+});
 test('walk obstacles follow the new pair, counter and sink, then return to the original',()=>{
-  const states=evaluate(`['','tidepool','confetti','bloom',''].map(id=>{
+  const states=evaluate(`['','tidepool','confetti','bloom','celeste',''].map(id=>{
     state.laundryDesign=id;
     return [[6,134],[-55,239],[8,214],[-18,142],[-20,207],[-18,248]].map(([x,z])=>wetWalk(x,z));
   })`);
   assert.deepEqual(states[0],[true,true,true,true,true,true]);
-  for(const current of states.slice(1,4))assert.deepEqual(current,[false,false,false,true,true,true]);
-  assert.deepEqual(states[4],states[0]);
+  for(const current of states.slice(1,-1))assert.deepEqual(current,[false,false,false,true,true,true]);
+  assert.deepEqual(states.at(-1),states[0]);
 });

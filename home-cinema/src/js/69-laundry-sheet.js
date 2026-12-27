@@ -19,7 +19,7 @@ function laundryDrawing(){
       rect(X(L.far-towerStart),Y(L.end+sinkDepth),k*(towerStart-.5),k*sinkDepth,'fill="#fff6e9"')+
       rect(X(L.drainZ)-23,Y(L.end+21),46,33,'rx="5" fill="#687f81"')+
       caption(X(L.drainZ),Y(L.end+11),'Sink')+
-      caption(X(L.far-(towerEnd+towerStart)/2),Y(L.end+10),'Tall')+
+      caption(X(L.far-(towerEnd+towerStart)/2),Y(L.end+10),fit.bay?'Dress':'Tall')+
       caption(X(L.near+22),Y(L.side-9),'Counter')+
       rect(X(board.z),Y(board.x+board.width/2),k*board.length,k*board.width,'rx="6" fill="none" stroke="#fff" stroke-dasharray="4 3"')+
       caption(X(board.z+board.length/2),Y(board.x)+3,'Ironing');
@@ -66,8 +66,14 @@ function laundrySheet(row,sub){
       row('H · washer / dryer centres',fit.units.map(scaleText).join(' / ')),
       row('H · nominal hanging length',design.rails.map(([a,b])=>scaleText(b-a)).join(' + ')),
       row('Counter to pole',design.rails.map(r=>scaleText(r[2]-fit.top)).join(' / ')),
+      ...(fit.bay?[
+        row('H · shirt rail above floor',scaleText(design.rails[0][2])),
+        row('D · rail length / height',scaleText(fit.bay.front-fit.bay.back)+' / '+scaleText(fit.bay.height)),
+        row('D · tray to pole',scaleText(fit.bay.height-fit.bay.tray)),
+        h('p',{},'A 36″ shirt has 4″ of air below it. A 60″ dress has 8″. Measure from the pole centre with the garment on its hanger. Check your reach at the 80¼″ rail and provide blocking for wet loads. Leave the door end clear for ironing.'),
+      ]:[]),
       row('I · folding board',fit.board.length+'″ × '+fit.board.width+'″'),
-      row('D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight)),
+      row(fit.bay?'D · bay width / height':'D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight)),
       h('p',{},'Machine centres are measured from the door end. Check the actual pair, side gaps, exhaust offset, counter support and shutoff access on site. Try the board at about 42″ high before fixing the hinge.'),
       h('h3',{},'Room and services'));
   }

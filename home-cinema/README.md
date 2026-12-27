@@ -8,13 +8,20 @@ The planner opens with the washer on the left and the dryer on the right as seen
 
 #### Finished room options
 
-Open **3 designs** to compare the [three proposals](presentation/laundry/Laundry-Designs.pdf) or start the planner at `#designs`. Select a design and switch between **Counter & pair**, **Sink alcove**, **Ironing board** and **Overhead**. Use **Open board** or **Stow board** to try both positions. The design selector lets you compare the same view and return to **Original room**. The selected design and board position save with the layout. The original floor preview is kept separately.
+Open **4 designs** to compare the [four proposals](presentation/laundry/Laundry-Designs.pdf) or start the planner at `#designs`. Select a design and switch between **Counter & pair**, **Sink alcove**, **Ironing board** and **Overhead**. Use **Open board** or **Stow board** to try both positions. The design selector lets you compare the same view and return to **Original room**. The selected design and board position save with the layout. The original floor preview is kept separately.
 
 | Design | Floor tile | Tall unit on D | Hanging space on H | Storage at the door |
 | --- | --- | --- | --- | --- |
 | Tidepool · `#tidepool` | 24 × 24″ teal and gold rings | 23″ double-door cupboard | One 73″ rail | Two pull-out hampers |
 | Confetti · `#confetti` | 24 × 48″ terrazzo print | 17″ cabinet with open shelves | One 90″ rail | Three drawers and a hamper |
 | Bloom · `#bloom` | 24 × 24″ violet daisies | 14″ slim cupboard | Two 57″ rails | Six drawers |
+| Céleste · `#celeste` | Blue and white waterjet scrolls | 24″ open dress bay | One 73″ high rail | Two hampers and two drawers |
+
+In **Compare**, choose a sample garment or move **Pole to hem** to the measured length on its hanger. Measure from the centre of the pole to the lowest hem. A green result allows a 2″ gap for air. This is a design allowance. The tool checks vertical clearance only. Also check the width of the hanger and skirt, the weight of wet laundry and the reach needed to lift a hook.
+
+The first three proposals have 29¾″ of drop, with 27¾″ on Bloom’s front pole. Céleste removes the upper cabinets directly above the machines. Its pole sits 17″ off H and 80¼″ above the floor. A 36″ shirt leaves 4″ above the worktop. If that pole is out of reach, a 78¼″ installation still leaves 2″ for a 36″ shirt. Slide garments right before lowering the board.
+
+Céleste trades the broom cupboard for an open bay beside the sink. The 18″ pole runs front to back at 72½″ above the floor. A removable tray at 4½″ gives 68″ of drop, with 22½″ of clear width between side panels. The floor and niche pattern is a procedural interpretation of the supplied Roberto Waterjet photo. The illustrative 16″ repeat does not specify a sheet size. Check the physical sample, layout, floor suitability and wet slip resistance before ordering.
 
 The existing 103″ wall H takes a 102 × 33½″ worktop at 40¼″ high. Facing H, the washer and dryer sit at the right end, with centres 59¼″ and 87¼″ from the door wall. The model leaves 1″ above and between the 27″ machines and at each outer side. The glass doors project 2″ beyond the worktop. The aisle at the washer measures 37″. The 39 × 14″ ironing board folds up on I beside the switch, with a working height of about 42″. Move any hangers at the door end to the right before opening the board.
 
@@ -337,7 +344,7 @@ src/js/46-decor-styles.js wall décor variants, prices and default finishes
 src/js/46-laundry-*.js   wall datums, hookups and front-loading pair
 src/js/47-extra.js    other rooms, furniture and layouts
 src/js/47-laundry.js  solid walls, niche, door, finishes and exposed plumbing
-src/js/47-laundry-*.js  large-format finishes, worktop, board, hanging rails, basin and storage
+src/js/47-laundry-*.js  finishes, worktop, board, hanging rails, clothing, basin and storage
 src/js/47-wet.js      shared partition, bathroom and glass shower
 src/js/48-house.js    house shell, door controls and sectionals
 src/js/50-view.js     renderer, cameras, presets, walk mode, plan dimensions, viewing maths

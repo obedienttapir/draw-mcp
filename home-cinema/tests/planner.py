@@ -94,11 +94,21 @@ def run(page, covers):
     # The proposals must be reversible, not replacements for the existing room.
     original=page.evaluate("m.dimensions().laundry")
     other=page.evaluate("JSON.stringify([m.state().items,m.state().room,m.state().finish])")
-    button('3 designs')
-    assert page.locator('#laundryOptions article').count() == 3
+    button('4 designs')
+    assert page.locator('#laundryOptions article').count() == 4
+    results=page.locator('#laundryOptions .laundryResult')
+    assert results.all_text_contents()==['6.25″ too long']*3+['Counter rail · 4″ clear']
+    button('Dress 60″')
+    assert results.last.inner_text()=='Dress bay · 8″ clear'
+    button('Shorts 19″')
+    assert page.locator('.laundryResult.fits').count()==4
+    page.locator('#garmentLength').fill('67.5')
+    assert results.last.inner_text()=='0.5″ gap · tight'
+    assert page.locator('.laundryResult.fits').count()==0
+    button('Shirt 36″')
     button('View Tidepool')
     pick=page.get_by_label('Laundry design',exact=True)
-    for key in ('tidepool','confetti','bloom'):
+    for key in ('tidepool','confetti','bloom','celeste'):
         if pick.input_value()!=key:
             pick.select_option(key)
         page.evaluate('render()')
@@ -111,8 +121,17 @@ def run(page, covers):
         assert page.evaluate("slab().material.map.repeat.x")==1/48
         assert page.evaluate("slab().material.map.image.width")==960
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert page.evaluate("object('H · shirt rail').matrixWorld.elements[13]")==80.25
+    assert page.evaluate("object('D · dress rail').matrixWorld.elements[13]")==72.5
+    assert page.evaluate("object('D · removable drip tray').matrixWorld.elements[13]")==4.25
+    assert page.evaluate("object('D · 60″ dress').matrixWorld.elements[14]")==208.75
     button('Undo')
-    assert pick.input_value()=='confetti'
+    assert pick.input_value()=='bloom'
+    button('Compare')
+    button('Dress 60″')
+    button('View Céleste →')
+    assert pick.input_value()=='celeste'
+    assert view.input_value()=='facing'
     view.select_option('ironing')
     button('Open board')
     page.evaluate('render()')
@@ -136,6 +155,8 @@ def run(page, covers):
     assert page.evaluate("m.camera().getWorldDirection(m.camera().position.clone()).x") < -.95
     button('Sizes')
     assert '102″ × 33.5″' in page.locator('#laundrySheet').inner_text()
+    assert 'D · tray to pole' in page.locator('#laundrySheet').inner_text()
+    assert 'Dress' in page.locator('#laundrySheet svg').text_content()
     assert 'Ironing' in page.locator('#laundrySheet svg').text_content()
     button('Close dimensions')
     pick.select_option('original')

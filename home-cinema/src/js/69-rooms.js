@@ -58,7 +58,7 @@ function updateHouseNav(){
  if(k===5){
    const design=laundryDesign();
    if(!design&&shot==='ironing')shot='entry';
-   actions.append(h('button',{class:'laundryOptions',onclick:compareLaundry},design?'Compare':'3 designs'));
+   actions.append(h('button',{class:'laundryOptions',onclick:compareLaundry},design?'Compare':'4 designs'));
    if(design)actions.append(roomMenu('Laundry design',[
      ...laundryDesigns.map(o=>[o.id,o.name]),['original','Original room']
    ],id=>chooseLaundry(id==='original'?'':id),design.id));

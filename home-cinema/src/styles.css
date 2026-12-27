@@ -765,7 +765,7 @@ details.pro[open] > summary { color: var(--fg); border-bottom: 1px solid var(--l
 
 /* Room 5 · material and storage comparison */
 #roomActions .laundryOptions { color: #261c12; background: #f2c483; font-weight: 650; }
-#laundryOptions { width: min(884px, 91vw); padding: 0; color: var(--fg); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 17px; max-height: 89dvh; }
+#laundryOptions { width: min(1110px, 94vw); padding: 0; color: var(--fg); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 17px; max-height: 92dvh; }
 #laundryOptions::backdrop { background: #14110cc9; }
 #laundryOptions header, #laundryOptions footer { display: flex; align-items: center; gap: 18px; padding: 16px 21px; }
 #laundryOptions header { position: sticky; top: 0; background: var(--panel-solid); justify-content: space-between; }
@@ -773,8 +773,19 @@ details.pro[open] > summary { color: var(--fg); border-bottom: 1px solid var(--l
 #laundryOptions button { padding: 10px 14px; border-radius: 8px; background: var(--brass-dim); color: #ffda99; border: 1px solid var(--line-strong); white-space: nowrap; font-weight: 600; }
 #laundryOptions button:hover,#laundryOptions button[aria-pressed=true] { color: #261c12; background: #f2c483; }
 #laundryOptions header button { font-size: 21px; line-height: 1; }
-#laundryOptions > p { margin: 0 21px 18px; max-width: 720px; }
-#laundryOptions section { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 0 20px; }
+#laundryOptions header { z-index: 1; }
+#laundryOptions article { font-size: 13px; line-height: 1.38; }
+.laundryMeasure { margin: 0 20px 14px; font-size: 13px; }
+.laundryPresets, .laundryMeasureInfo, .laundrySummary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.laundryPresets label { margin-right: auto; font-weight: 600; font-size: 16px; }
+.laundryMeasure output { color: #ffda99; font-variant-numeric: tabular-nums; }
+#laundryOptions .laundryMeasure button { padding: 6px 10px; }
+#laundryOptions #garmentLength { height: 32px; cursor: pointer; }
+.laundryMeasureInfo { justify-content: space-between; color: #ebdecb; }
+.laundrySummary { color: #a5dfcd; min-height: 32px; }
+.laundryResult { color: #f6b79f; margin-top: 6px; padding-block: 6px; border-block: 1px solid #5b4939; font-weight: 600; }
+.laundryResult.fits { color: #a5dfcd; }
+#laundryOptions section { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0 20px; }
 #laundryOptions article { display: flex; flex-direction: column; background: #302820; border-radius: 10px; overflow: hidden; }
 #laundryOptions article > div:last-child { display: flex; flex-direction: column; flex: 1; padding: 15px; }
 #laundryOptions small { text-transform: uppercase; letter-spacing: .075em; color: #f2c483; font-size: 10px; }
@@ -785,16 +796,27 @@ details.pro[open] > summary { color: var(--fg); border-bottom: 1px solid var(--l
 #laundryOptions footer { font-size: 12px; color: #d6c9bb; }
 .laundrySwatches { height: 141px; display: grid; grid-template-columns: minmax(0,2fr) 1fr; grid-template-rows: 45% 23% 20% 12%; }
 .laundrySwatches canvas { grid-row: 1/-1; object-fit: cover; height: 100%; width: 100%; }
+@media(min-width:731px) and (max-width:990px){
+ #laundryOptions section { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media(max-width:730px){
+ #laundryOptions h2 { font-size: 22px; }
+ .laundryPresets label { flex: 1 0 100%; }
+ #laundryOptions .laundryMeasure button { padding: 6px 8px; }
  #laundryOptions section { grid-template-columns: 1fr; }
  #laundryOptions footer { flex-wrap: wrap; gap: 9px; }
  #laundryOptions article { display: grid; grid-template-columns: 25% 1fr; }
  .laundrySwatches { height: 100%; display: flex; flex-direction: column; }
- .laundrySwatches canvas { height: 48%; }
+ .laundrySwatches canvas { height: 125px; }
  .laundrySwatches i { flex: 1; }
 }
 @media(min-width:731px) and (max-height:800px){
  #laundryOptions { max-height: 94dvh; }
- .laundrySwatches { height: 114px; }
- #laundryOptions header,#laundryOptions footer { padding-block: 12px; }
+ .laundrySwatches { height: 94px; }
+ #laundryOptions header,#laundryOptions footer { padding-block: 9px; }
+ #laundryOptions article > div:last-child { padding: 11px; }
+ #laundryOptions article p { margin-top: 6px; }
+ #laundryOptions article { font-size: 12.5px; }
+ #laundryOptions article p:last-of-type { margin-bottom: 11px; }
+ #laundryOptions button { padding-block: 8px; }
 }

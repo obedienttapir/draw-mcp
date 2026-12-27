@@ -54,7 +54,13 @@ const laundryDesigns=[
    tile:'24″ square porcelain with oversized daisies',rate:'Most hanging space',
    sink:'26″ smooth butter-yellow apron basin with a high arc tap',tower:14,
    storage:'Deep drawers and a slim upright cupboard leave a wider landing beside the basin. Lift the front pole out to reach the back one.',
-   rails:[[43,100,70,9.5],[43,100,68,27]]}
+   rails:[[43,100,70,9.5],[43,100,68,27]]},
+  {id:'celeste',name:'Céleste',paint:'#47617f',contrast:'#b7cada',metal:'#c5a374',wood:'#ab805e',
+   tile:'Roberto Waterjet reference with blue medallions and charcoal scrolls',rate:'Shirts and long dresses',
+   sink:'26″ white apron sink with a champagne brass bridge tap',tower:24,
+   storage:'Two hampers and two drawers. The broom cupboard becomes an open dress bay with a removable drip tray.',
+   rails:[[27,100,80.25,17]],upperDoors:[4.5,25],
+   bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5}}
 ];
 function laundryDesign(){
   return laundryDesigns.find(o=>o.id===state.laundryDesign);
@@ -64,9 +70,24 @@ function laundryFit(design){
   const units=[dryer-L.unitWidth-1,dryer], top=L.unitHeight+2.25;
   const towerEnd=L.edges.D-.5, towerStart=towerEnd-design.tower;
   return {units,top,depth:33.5,left:.5,right:width-.5,baseEnd:units[0]-L.unitWidth/2-1,
-    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,
+    towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,bay:design.bay,
     board:{x:L.side-22,y:top+1.25,z:L.near+2.25,width:14,length:39},
     pole:design.rails.reduce((n,[a,b])=>n+b-a,0)};
+}
+// Measure from the centre of the pole to the lowest point on a loaded
+// hanger. The two-inch allowance is a drying preference, not a code limit.
+const laundryHemGap=2;
+function laundryDrops(design){
+  const f=laundryFit(design), rows=design.rails.map(([, ,y])=>y-f.top);
+  if(f.bay)rows.push(f.bay.height-f.bay.tray);
+  return rows;
+}
+function laundryGarmentFit(design,length){
+  const drops=laundryDrops(design);
+  const index=drops.findIndex(drop=>drop-length>=laundryHemGap);
+  const margin=(index===-1?Math.max(...drops):drops[index])-length;
+  const place=index<0?'':index===design.rails.length?'Dress bay':design.rails.length>1?(index===0?'Back rail':'Front rail'):'Counter rail';
+  return {place,margin};
 }
 // Plan rectangles use negative world Z. Both walk mode and the editor use
 // the same occupied areas, including the glass projecting past the worktop.

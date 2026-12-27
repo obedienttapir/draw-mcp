@@ -24,7 +24,11 @@ function laundryCounter(g,m,f){
   const mid=(left+baseEnd)/2;
   for(let i=0;i<2;i++){
     const x0=i?mid:left,x1=i?baseEnd:mid;
-    if(id==='tidepool'||id==='confetti'&&i){
+    if(id==='celeste'){
+      laundryFront(g,m,x0,x1,4,31.25,32.47);
+      laundryFront(g,m,x0,x1,31.25,38.94,32.47);
+      for(let j=-4;j<=4;j++)box(m.shadow,(x0+x1)/2+j*1.6,9,32.25,.28,3.6,.09,.085);
+    }else if(id==='tidepool'||id==='confetti'&&i){
       laundryFront(g,m,x0,x1,4,38.94,32.47);
       for(let j=-3;j<=3;j++)box(m.shadow,(x0+x1)/2+j*1.9,10,id==='tidepool'?32.24:32.37,.35,4,.1,.05);
     }else{
@@ -43,14 +47,27 @@ function laundryCounter(g,m,f){
 function laundryUpper(g,m,f){
   const {box,mat}=houseTools(g),id=m.design.id;
   const {left,right,top}=f;
-  laundrySplash(g,laundryPorcelain(m.design,true),left,right,top+2.45,74,.08);
+  laundrySplash(g,laundryPorcelain(m.design,true),left,right,top+2.45,id==='celeste'?f.towerHeight:74,.08);
   const high=74,ceiling=f.towerHeight;
   function upper(a,b,bottom,n,finish){
     span(g,m.shadow,a,b,bottom,ceiling,.2,11.65,.04);
     span(g,finish,a,b,bottom,bottom+.62,.12,12.34,.07);
     for(let j=0;j<n;j++)laundryFront(g,m,a+(b-a)*j/n,a+(b-a)*(j+1)/n,bottom,ceiling,12.5,'low',finish);
   }
-  if(id==='confetti'){
+  if(id==='celeste'){
+    // Set the hinged doors in from the stowed board and the end of the rail.
+    const [a,b]=m.design.upperDoors;
+    upper(a,b,56.5,2,m.pale);
+    span(g,m.pale,left,a,56.5,ceiling,.2,12.35,.06);
+    span(g,m.pale,b,b+.75,56.5,ceiling,.2,12.35,.06);
+    span(g,m.light,left+1,b,56.38,56.5,10,11,.04);
+    // Keep the hook path clear overhead and light the counter from the wall.
+    span(g,m.wood,26,right,82.3,ceiling,.12,3.4,.07);
+    span(g,m.light,26.5,right-.5,82.2,82.3,2.1,3,.035);
+    laundryShirtRail(g,m);
+    batchParts(g);
+    return;
+  }else if(id==='confetti'){
     // Open walnut shelf with a full-width rail in front.
     span(g,m.wood,left,right,high,high+.87,.16,12,.11);
     span(g,m.wood,left,right,ceiling-.85,ceiling,.16,12,.11);
