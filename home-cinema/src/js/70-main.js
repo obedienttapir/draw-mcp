@@ -6,6 +6,8 @@ const restored = loadSaved();
 const openFleur=location.hash==='#fleur-open';
 const laundryLink=laundryDesigns.find(o=>o.id===(openFleur?'fleur':location.hash.slice(1)));
 if(laundryLink)state.laundryDesign=laundryLink.id;
+else if(!restored&&!location.hash)state.laundryDesign='fleur';
+else if(location.hash==='#laundry')state.laundryDesign='';
 initControls();
 
 initPipeline();                                       // composers: quick frames while moving, full frames when still (52-render)

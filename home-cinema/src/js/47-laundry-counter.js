@@ -47,7 +47,7 @@ function laundryCounter(g,m,f){
 function laundryUpper(g,m,f){
   const {box,mat}=houseTools(g),id=m.design.id;
   const {left,right,top}=f;
-  laundrySplash(g,laundryPorcelain(m.design,true),left,right,top+2.45,f.bay?f.towerHeight:74,.08);
+  laundrySplash(g,f.storage?fleurPaint('wall'):laundryPorcelain(m.design,true),left,right,top+2.45,f.bay?f.towerHeight:74,.08);
   const high=74,ceiling=f.towerHeight;
   function upper(a,b,bottom,n,finish){
     span(g,m.shadow,a,b,bottom,ceiling,.2,11.65,.04);
@@ -55,7 +55,7 @@ function laundryUpper(g,m,f){
     for(let j=0;j<n;j++)laundryFront(g,m,a+(b-a)*j/n,a+(b-a)*(j+1)/n,bottom,ceiling,12.5,'low',finish);
   }
   if(f.storage){
-    span(g,m.pale,left,right,82.3,ceiling,.12,3.4,.07);
+    span(g,fleurPaint('trim'),left,right,82.3,ceiling,.12,3.4,.07);
     span(g,m.light,left+.5,right-.5,82.2,82.3,2.1,3,.035);
     laundryShirtRail(g,m);
     batchParts(g);

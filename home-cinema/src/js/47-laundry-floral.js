@@ -57,7 +57,7 @@ function fleurPaper(){
 function fleurSinkSurround(g,m,f){
   const N=laundry.niche,u=N.left,v=u+N.width,w=laundry.edges.D,h=laundry.ceiling;
   const {cyl,box,disc,ball}=houseTools(g);
-  const print=fleurPaper();
+  const print=state.fleurFloral?fleurPaper():fleurPaint('wall'),trim=fleurPaint('trim');
   function paper(parent,l,r,lo,hi,z){
     const geo=new THREE.PlaneGeometry(r-l,hi-lo),uv=geo.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setXY(i,l+uv.getX(i)*(r-l),lo+uv.getY(i)*(hi-lo));
@@ -67,20 +67,20 @@ function fleurSinkSurround(g,m,f){
   paper(g,u,v,36,N.sill,.055);paper(g,u,v,N.sill+N.height,h,.055);
   paper(g,u,v,N.sill,N.sill+N.height,.06-N.depth);
   for(const x of [u-.54,v+.54]){
-    box(m.casework,x,61,.24,1.12,43.92,.48,.085);
-    box(m.enamel,x,61,.49,.34,43.94,.15,.07);
+    box(trim,x,61,.24,1.12,43.92,.48,.085);
+    box(trim,x,61,.49,.34,43.94,.15,.07);
   }
-  for(const y of [39.56,82.48])box(m.casework,15.5,y,.31,25.4,.99,.64,.08);
+  for(const y of [39.56,82.48])box(trim,15.5,y,.31,25.4,.99,.64,.08);
   for(const left of [true,false]){
-    const side=laundryGroup(g,'D · floral return',left?.04:w-.04,0,left?24.5:0,left?Math.PI/2:-Math.PI/2);
+    const side=laundryGroup(g,'D · alcove return',left?.04:w-.04,0,left?24.5:0,left?Math.PI/2:-Math.PI/2);
     paper(side,0,24.5,36,h,0);
     box(m.slab,12,37.77,.39,23.72,3.57,.77,.05);
   }
   for(const x of [0,w]){
-    const socket=cyl(m.stainless,x?x-.2:.2,f.storage.sinkPole,16,1.16,.41);
+    const socket=cyl(m.brushed,x?x-.2:.2,f.storage.sinkPole,16,1.16,.41);
     socket.rotation.z=Math.PI/2;
   }
-  strut(g,m.stainless,[.2,f.storage.sinkPole,16],[w-.2,f.storage.sinkPole,16],.56,.56,28).name='D · drying rail';
+  strut(g,m.brushed,[.2,f.storage.sinkPole,16],[w-.2,f.storage.sinkPole,16],.56,.56,28).name='D · drying rail';
   box(m.slab,w/2,37.78,.43,w,3.56,.81,.09);
   // Period sink fittings, side sprayer, towel and ring.
   cyl(m.brushed,23.45,36.25,2.93,1.09,.5);

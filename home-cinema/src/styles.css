@@ -820,3 +820,26 @@ details.pro[open] > summary { color: var(--fg); border-bottom: 1px solid var(--l
  #laundryOptions article p:last-of-type { margin-bottom: 11px; }
  #laundryOptions button { padding-block: 8px; }
 }
+
+/* Fleur finish and lighting controls */
+#fleurStudio { box-sizing: border-box; width: min(416px, 94vw); max-height: 91dvh; margin: auto 2vw auto auto; padding: 0 19px 18px; color: var(--fg); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 17px; font-size: 13px; }
+#fleurStudio::backdrop { background: #17110c12; }
+#fleurStudio header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: var(--panel-solid); padding: 16px 0 11px; z-index: 1; }
+#fleurStudio h2, #fleurStudio h3 { font: 500 30px Georgia, serif; margin: 0; }
+#fleurStudio h3 { font-size: 22px; border-top: 1px solid var(--line-strong); margin-top: 16px; padding-top: 14px; }
+#fleurStudio p { color: #d8cbbd; line-height: 1.45; margin: 8px 0 11px; }
+#fleurStudio .fleurDescription { color: #ffe0ad; min-height: 38px; }
+#fleurStudio > label, #fleurStudio summary { display: block; padding-block: 6px; cursor: pointer; }
+#fleurStudio summary { display: list-item; color: #f2c483; }
+#fleurStudio input { accent-color: #efbb76; cursor: pointer; }
+#fleurStudio details canvas { width: 100%; margin-top: 9px; border-radius: 8px; }
+#fleurStudio button { border: 1px solid var(--line-strong); border-radius: 7px; background: #352e26; color: #ffda99; }
+#fleurStudio header button { padding: 8px 15px; }
+.fleurChoices { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+.fleurChoices button { display: grid; grid-template: 52px 14px 30px / 5fr 2fr 1fr; overflow: hidden; padding: 0; align-content: start; }
+.fleurChoices canvas, .fleurChoices span { grid-column: 1/-1; width: 100%; height: 100%; }
+.fleurChoices span { font-size: 10.5px; line-height: 1.1; align-content: center; }
+#fleurStudio button:hover, #fleurStudio button[aria-pressed=true] { background: #f2c483; border-color: #f2c483; color: #211908; }
+.fleurReadout { display: flex; text-align: center; background: #3c3229; border-radius: 9px; margin: 10px 0; }
+.fleurReadout div { flex: 1; padding: 9px 0; font-size: 12px; }
+.fleurReadout strong { display: block; font-size: 17px; color: #ffda99; font-variant-numeric: tabular-nums; }

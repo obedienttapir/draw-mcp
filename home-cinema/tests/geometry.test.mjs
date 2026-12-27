@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 // Exercise the same module fragments used by the offline page, without a WebGL context.
 const source = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
-const code=['00-core','46-laundry-plan','47-extra','47-wet','69-rooms','69-sizes','69-laundry-sheet']
+const code=['00-core','46-laundry-plan','46-laundry-styles','47-extra','47-wet','69-rooms','69-sizes','69-laundry-sheet']
   .map(source).join('\n').replace(/^import .*$/gm,'');
 function evaluate(expression) {
   const json=runInNewContext(code+'\nJSON.stringify(('+expression+'))',{
@@ -252,4 +252,45 @@ test('walk obstacles follow the new pair, counter and sink, then return to the o
   assert.deepEqual(states.at(-2),[true,false,false,true,true,true]);
   assert.equal(evaluate('(state.laundryDesign="fleur",inAppliance(11,134))'),true);
   assert.deepEqual(states.at(-1),states[0]);
+});
+
+test('Fleur finishes only change materials and preserve both wall layouts',()=>{
+  const rows=evaluate(`fleurFinishes.map(o=>{
+    state.laundryDesign='fleur';state.fleurFinish=o.id;
+    const floor=fleurFloor().id;
+    state.fleurWaterjet=true;const locked=fleurFloor().id;state.fleurWaterjet=false;
+    return {id:o.id,floor,locked,fit:laundryFit(laundryDesign()),obstacles:laundryObstacles()};
+  })`);
+  assert.deepEqual(rows.map(o=>o.id),['mist','laurel','oak','ink','fig']);
+  for(const row of rows){
+    assert.equal(row.floor,row.id);assert.equal(row.locked,'mist');
+    assert.deepEqual(row.fit,rows[0].fit);assert.deepEqual(row.obstacles,rows[0].obstacles);
+  }
+});
+
+test('Fleur directs a separate pair of 2700 K lights to each worktop and dims the entry',()=>{
+  const {levels,lamp,spots,report,half,off}=evaluate(`({
+    levels:fleurLevels(),lamp:fleurLamp,spots:fleurSpots,report:fleurLightReport(),
+    half:fleurLightReport({task:.5,entry:.3}),off:fleurLightReport({task:0,entry:0})
+  })`);
+  assert.deepEqual(lamp,{kelvin:2700,lumens:850,beam:90,aperture:3,cri:95});
+  assert.deepEqual(levels,{task:1,entry:.6});
+  assert.deepEqual(spots.map(p=>[p.key,p.x,p.z]),[['A',-14,143],['H1',6,177],['H2',6,212],['D1',-42,238.5],['D2',-42,209.5]]);
+  for(const {x,z} of spots)assert.ok(evaluate('onLaundryFloor('+x+','+z+')'));
+  for(const key of ['fold','sink']){
+    assert.ok(report[key].min>=250);
+    assert.ok(report[key].mean>=350&&report[key].mean<=450);
+  }
+  // Compare the selected spacing with one centred sink light of the
+  // same output. The second fixture raises light at the ends of the deck.
+  const single=evaluate(`fleurLightReport(fleurLevels(),[
+    ...fleurSpots.filter(p=>!p.key.startsWith('D')),
+    {key:'D',x:laundry.end+22,z:(laundry.far+laundry.step)/2}
+  ])`);
+  assert.equal(single.sink.mean,243);
+  assert.ok(report.sink.min>single.sink.min*1.8);
+  for(const key of ['fold','sink','aisle']){
+    assert.equal(off[key].mean,0);
+    assert.ok(Math.abs(half[key].mean*2-report[key].mean)<=1);
+  }
 });

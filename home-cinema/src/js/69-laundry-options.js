@@ -1,3 +1,12 @@
+function setFleurFinish(id,waterjet=!!state.fleurWaterjet,floral=!!state.fleurFloral){
+  if(id===fleurFinish().id&&waterjet===!!state.fleurWaterjet&&floral===!!state.fleurFloral)return;
+  const full=FX.laundry.storage.full;
+  pushHistory();
+  Object.assign(state,{fleurFinish:id,fleurWaterjet:waterjet,fleurFloral:floral});
+  fitLaundry();
+  FX.laundry.storage.full=full;
+  commit();invalidate(3);
+}
 // A finish is part of the layout code. Swapping it rebuilds only the fitted
 // elements of Room 5, leaving the room shell and other rooms untouched.
 function chooseLaundry(id){
@@ -21,7 +30,8 @@ function compareLaundry(){
     const plan=laundryFit(o);
     const art=laundryPattern(o);
     art.setAttribute('aria-hidden','true');
-    const palette=h('div',{class:'laundrySwatches'},art,...[o.paint,o.contrast,o.wood,o.metal].map(color=>h('i',{style:'background:'+color})));
+    const swatch=o.joinery?fleurFinish():o;
+    const palette=h('div',{class:'laundrySwatches'},art,...[swatch.paint,swatch.sink&&o.joinery?swatch.sink:o.contrast,o.wood,swatch.metal].map(color=>h('i',{style:'background:'+color})));
     const use=h('button',{'aria-pressed':o===current?'true':'false',onclick:()=>selectDesign(o.id)},
       o===current?'Viewing '+o.name:'View '+o.name);
     const result=h('div',{class:'laundryResult'});

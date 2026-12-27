@@ -1,7 +1,8 @@
 // The texture is a 48″ square field. Motifs are printed on large-format
 // porcelain, with real joints only at the edges of the 24″ or 24 × 48″ pieces.
 function laundryPattern(design,quiet=false){
-  if(design.id==='celeste'||design.id==='fleur')return waterjetPattern(quiet);
+  if(design.joinery)return fleurTile(fleurFloor().id);
+  if(design.id==='celeste')return waterjetPattern(quiet);
   const c=mkCanvas(960,960),g=c.getContext('2d'),rand=rng(335),id=design.id;
   const disc=(x,y,r,col)=>{
     g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
@@ -61,7 +62,7 @@ function laundryPattern(design,quiet=false){
   return c;
 }
 function laundryPorcelain(design,quiet=false){
-  return cached('porcelain '+design.id+quiet,()=>new THREE.MeshStandardMaterial({
+  return cached('porcelain '+design.id+quiet+(design.joinery?fleurFloor().id:''),()=>new THREE.MeshStandardMaterial({
     map:canvasTex(laundryPattern(design,quiet),true,[1/48,1/48]),roughness:.56
   }));
 }
@@ -74,17 +75,20 @@ function laundrySplash(g,m,x0,x1,y0,y1,z,centered=false){
 function laundryMaterials(design){
   const paint=(color,roughness=.44,metalness=0)=>cached('joinery'+color+roughness+metalness,
     ()=>new THREE.MeshStandardMaterial({color,roughness,metalness}));
-  const wood=woodMat(design.wood),casework=paint(design.paint);
-  const slab=cached('laundry stone '+design.id,()=>{
-    const cv=noiseCanvas(512,{base:design.id==='confetti'?'#f7d9bb':design.id==='celeste'||design.id==='fleur'?'#f4f4f2':'#fff9ea',amp:16,seed:818});
+  const finish=design.joinery&&fleurFinish();
+  const cabinet=color=>finish?.id==='oak'?fleurOak():paint(color);
+  const wood=woodMat(design.wood),casework=cabinet(finish?.paint||design.paint);
+  const slab=cached('laundry stone '+(finish?.id||design.id),()=>{
+    const cv=noiseCanvas(512,{base:finish?.slab||(design.id==='confetti'?'#f7d9bb':design.id==='celeste'?'#f4f4f2':'#fff9ea'),amp:16,seed:818});
     const g=cv.getContext('2d'),r=rng(64);
     for(let i=0;i<1400;i++){
       g.fillStyle=i%2?'#d89c5725':'#6d58341c';g.fillRect(512*r(),512*r(),1+r()*1.3,1.5);
     }
     return new THREE.MeshStandardMaterial({map:canvasTex(cv),roughness:.31});
   });
-  return {design,wood,casework,slab,pale:paint(design.contrast),brushed:paint(design.metal,.24,.77),
-    shadow:paint(css(shade(design.paint,-.68))),enamel:paint(design.id==='bloom'?'#ffda77':'#fffcf4',.19),
+  return {design,wood,casework,slab,pale:paint(design.contrast),sink:finish&&cabinet(finish.sink),
+    brushed:paint(finish?.metal||design.metal,.24,.77),
+    shadow:paint(css(shade(finish?.paint||design.paint,-.68))),enamel:paint(design.id==='bloom'?'#ffda77':'#fffcf4',.19),
     stainless:paint('#b9c0c3',.27,.76),light:cached('laundry strip',()=>new THREE.MeshBasicMaterial({color:'#fff4d8'}))};
 }
 

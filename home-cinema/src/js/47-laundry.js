@@ -97,6 +97,8 @@ function laundryDoor(interior,slab,H){
   c.box(black,w-4,23,0,2.3,.62,4.6,.2);
   batchParts(jamb);batchParts(leaf);
   houseLeaves[5]=open=>{leaf.rotation.y=symbol.rotation.y=open?-Math.PI/2:0;};
+  return [...jamb.children,...leaf.children].filter(o=>o.material&&o.material!==black)
+    .map(o=>[o,o.material]);
 }
 function buildLaundry(house,interior,wall,slab,H){
   const L=laundry, N=L.niche;
@@ -105,7 +107,7 @@ function buildLaundry(house,interior,wall,slab,H){
   const shell=laundryGroup(house,'Laundry · services');
   const {box,disc,cyl,mat,black,white}=houseTools(shell);
   box(black,(L.hinge+L.latch)/2,.12,121.3,L.door,.22,.59);
-  wetSurface(interior,L.outline,M.ceiling,L.ceiling,'Laundry · 84¾ inch ceiling',true);
+  const ceiling=wetSurface(interior,L.outline,M.ceiling,L.ceiling,'Laundry · 84¾ inch ceiling',true);
   // E is continuous across the back of the laundry. The recess faces +X
   // from wall D, its left edge measured from the D/E corner.
   wall(-47,-bathStep,L.partition,-L.near);
@@ -141,7 +143,7 @@ function buildLaundry(house,interior,wall,slab,H){
     d.disc(black,a*3,4,tip+.02,.235,.07);
   }
   batchParts(fixtures);
-  laundryDoor(interior,slab,H);
+  const trim=laundryDoor(interior,slab,H);
   const lightTrim=laundryGroup(interior,'Laundry · recessed lights');
   const p=houseTools(lightTrim);
   for(const z of [156,222]){
@@ -157,11 +159,18 @@ function buildLaundry(house,interior,wall,slab,H){
   laundryPlate(outletWall,-36,47,'duplex');
   batchParts(switchWall);batchParts(outletWall);batchParts(lightTrim);
   const furnishings=laundryGroup(house,'Laundry · furnishing options');
-  FX.laundry={base,sill,fixtures,furnishings};
+  FX.laundry={base,sill,fixtures,furnishings,light,lightTrim,trim,ceiling,
+    paint:fleurRoomPaint(interior),pots:fleurLighting(interior)};
   fitLaundry();
 }
 function fitLaundry(){
   const fx=FX.laundry,L=laundry,design=laundryDesign(),fit=design&&laundryFit(design);
+  const fleur=!!fit?.storage;
+  fx.light.visible=fx.lightTrim.visible=!fleur;
+  fx.paint.visible=fx.pots.visible=fleur;
+  fx.ceiling.material=fleur?fleurPaint('ceiling'):M.ceiling;
+  for(const [mesh,original] of fx.trim)mesh.material=fleur?fleurPaint('trim'):original;
+  setFleurLevels();
   disposeGroup(fx.furnishings);
   const Hwall=laundryGroup(fx.furnishings,'H · appliance wall',L.side,0,L.near,-Math.PI/2);
   const pair=laundryGroup(Hwall,'Electrolux washer and dryer');
@@ -175,7 +184,7 @@ function fitLaundry(){
     const m=laundryMaterials(design);
     upper=laundryCounter(laundryGroup(pair,'H · worktop and storage'),m,fit);
     tower=laundrySink(laundryGroup(fx.furnishings,'D · sink and tall storage',L.end,0,L.far,Math.PI/2),
-      fit.storage?{...m,casework:m.pale,pale:m.casework}:m,fit);
+      fit.storage?{...m,casework:m.sink}:m,fit);
     if(fit.storage)storage=fleurCupboards(pair,m,fit);
     board=laundryBoard(fx.furnishings,m,fit);
   }else laundryAccessories(accessories,L);

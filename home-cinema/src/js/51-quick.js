@@ -38,7 +38,7 @@ const QF=`
  varying vec2 UV;
  uniform sampler2D img,grain;
  uniform vec4 base,surface,lit,detail,bay,shell,screen,lamp;
- uniform vec3 emission;
+ uniform vec3 emission,fleurPower;
  uniform vec2 grainRepeat;
  uniform float strength,resolve;
  ${qTone}
@@ -139,12 +139,27 @@ const QF=`
            && -y<=${laundry.niche.zMax.toFixed(2)}+.01 && h>=${laundry.niche.sill.toFixed(2)}-.01
            && h<=${(laundry.niche.sill+laundry.niche.height).toFixed(2)}+.01;
          if(x>part || inNiche){
-           // Two downlights on the lower ceiling, with soft wall bounce.
-           vec3 p=vec3(-16.-x,84.5-h,156.+y),q=p+vec3(0.,0.,66.);
-           l=normalize(dot(p,p)<dot(q,q)?p:q);
-           float energy=(.2+.8*max(0.,dot(n,normalize(p))))/(1400.+dot(p,p))
-                       +(.2+.8*max(0.,dot(n,normalize(q))))/(1400.+dot(q,q));
-           light=vec3(.91,.87,.9)*(.16+.26*sky)+vec3(1.,.89,.84)*energy*2550.;
+           if(fleurPower.x>.5){
+             // Use the same fixture centres and circuits as the High view.
+             // Warm camera adaptation and a low diffuse bounce at the ceiling.
+             float energy=0.,best=-1.;
+             vec3 delta;
+             float value;
+             ${fleurSpots.map(({key,x,z})=>`
+             delta=vec3(${x.toFixed(2)}-x,${(laundry.ceiling-.31).toFixed(2)}-h,${z.toFixed(2)}+y);
+             value=fleurPower.${key==='A'?'z':'y'}/(1350.+dot(delta,delta));
+             if(value>best){l=normalize(delta);best=value;}
+             energy+=value*(.12+.88*max(dot(n,normalize(delta)),0.)*smoothstep(.1,.93,normalize(delta).y));`).join('')}
+             float bounce=(.78*fleurPower.y+.22*fleurPower.z);
+             light=vec3(.96,.91,.88)*(.075+(.23+.21*sky)*bounce)+vec3(1.,.81,.61)*energy*1720.;
+           }else{
+             // Two downlights on the lower ceiling, with soft wall bounce.
+             vec3 p=vec3(-16.-x,84.5-h,156.+y),q=p+vec3(0.,0.,66.);
+             l=normalize(dot(p,p)<dot(q,q)?p:q);
+             float energy=(.2+.8*max(0.,dot(n,normalize(p))))/(1400.+dot(p,p))
+                         +(.2+.8*max(0.,dot(n,normalize(q))))/(1400.+dot(q,q));
+             light=vec3(.91,.87,.9)*(.16+.26*sky)+vec3(1.,.89,.84)*energy*2550.;
+           }
            d=min(min(abs(x-33.),abs(x-part)),min(abs(y+252.5),abs(y+125.)));
            if(inNiche)light*=1.-.34*smoothstep(0.,wallD-backD,wallD-x);
            light*=1.-.16*(1.-smoothstep(0.,9.,abs(h-84.75)))*(1.-abs(n.y));
@@ -194,6 +209,7 @@ const qBay=new THREE.Vector4(),qShell=new THREE.Vector4(),qScreen=new THREE.Vect
 let qResolve=false;
 const whitePixel=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 whitePixel.needsUpdate=true;
+const qFleur=new THREE.Vector3();
 const qLit=new THREE.Vector4(),qDetail=new THREE.Vector4(),qBase=new WeakMap(),qList=[];
 let qTick=0;
 function quickMaterial(m){
@@ -203,7 +219,7 @@ function quickMaterial(m){
   q=new THREE.ShaderMaterial({
     vertexShader:QV,fragmentShader:QF,toneMapped:false,
     uniforms:{base:{value:new THREE.Vector4()},surface:{value:new THREE.Vector4()},
-      bay:{value:qBay},shell:{value:qShell},screen:{value:qScreen},lamp:{value:qLamp},
+      fleurPower:{value:qFleur},bay:{value:qBay},shell:{value:qShell},screen:{value:qScreen},lamp:{value:qLamp},
       grain:{value:null},grainRepeat:{value:new THREE.Vector2()},resolve:{value:0},img:{value:null},repeatMap:{value:new THREE.Vector2()},lit:{value:qLit},detail:{value:qDetail},
       strength:{value:1},emission:{value:new THREE.Color(0)}}
   });
@@ -240,6 +256,8 @@ function quickDraw(cam,still){
  qLamp.set(lamp?.x??-500,lamp?.y??-500,G.westY,G.bay[2][0]-r.bayLeft);
  qResolve=still;
  flameUniforms.uDirect.value=still&&L.bloom?0:1;
+ const levels=fleurLevels();
+ qFleur.set(laundryDesign()?.joinery?1:0,levels.task,levels.entry);
  qLit.set(L.pots,L.leds,L.lamp?1:0,mode==='plan'?1:0);
  qDetail.set(L.tv?1:0,L.fire?1:0,state.fireplace.center,L.bias?1:0);
  qTick++;

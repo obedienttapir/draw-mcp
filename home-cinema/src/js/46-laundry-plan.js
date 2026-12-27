@@ -62,7 +62,7 @@ const laundryDesigns=[
    rails:[[27,100,80.25,17]],upperDoors:[4.5,25],
    bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5}},
   {id:'fleur',name:'Fleur',paint:'#99b6c8',contrast:'#eef2ef',metal:'#c5a16b',wood:'#c59b70',
-   tile:'Blue waterjet floor with a pale floral surround at the sink',rate:'Tall storage and sorting',
+   tile:'Five finish palettes with Shoji White walls, ceiling and trim',rate:'Tall storage and sorting',
    sink:'Fluted apron basin, bridge tap and two hamper drawers below a shared utility drawer',
    storage:'A 23″-wide cupboard and a 10″ supply pull-out reach the ceiling beside the 69″ worktop. Open them in Laundry view.',
    rails:[[47,100,80.25,17]],tower:0,

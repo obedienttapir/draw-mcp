@@ -4,11 +4,35 @@ Download [index.html](index.html) and open it in a recent WebGL 2 browser. If a 
 
 ### Room 5 · Laundry
 
-The planner opens with the washer on the left and the dryer on the right as seen from the aisle. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. **Tile preview** switches the floor finish without replacing the bare concrete in the initial layout.
+New layouts open on **Fleur · Blue Mist**, with the washer on the left and dryer on the right as seen from the aisle. A saved layout keeps its selection. Open `#laundry` for the original room. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. In the original room, **Tile preview** switches between tile and bare concrete.
+
+#### Fleur finishes and lighting
+
+The [finish booklet](presentation/laundry/Fleur-Finishes.pdf) shows both walls in each palette, a second comparison with the same waterjet tile and a reflected ceiling plan. All five keep the same joinery, door, niche, appliances and room dimensions. Walls are matte, the ceiling is flat and trim is satin in the planner’s Sherwin-Williams Shoji White SW 7042.
+
+Use **Fleur finish** to compare palettes without moving the camera, including when all cabinets are open. **Finishes · 2700 K** lets you keep the blue waterjet floor across palettes, restore the original floral wallcovering or adjust the lights. These settings save with the layout.
+
+| Palette | Cabinet finish | Metal | Quartz | Large-format porcelain |
+| --- | --- | --- | --- | --- |
+| Blue Mist | Powder blue and soft white | Champagne brass | Pearl | 24″ blue waterjet print |
+| Laurel | Laurel green | Aged brass | Warm ivory | 24″ sage and ivory checks |
+| Honey Oak | Oak veneer | Dark bronze | Linen | 24″ octagons with cocoa dots |
+| Inkwell | Ink blue | Satin nickel | Snow | 24″ indigo compass stars |
+| Wild Fig | Mulberry | Brushed copper | Blush | 24 × 48″ rose and plum terrazzo |
+
+Use five diffused 3″ recessed lights at a fixed 2700 K, 850 delivered lumens each, 90° beam and CRI 95 or higher. The two task pairs sit forward of the drying rails, between the user and the hanging clothes. Aim all lights straight down. Check joists, utilities, mounting depth, local requirements, fixture ratings and dimmer compatibility on site.
+
+| Centre | Offset from side wall | Offset along wall | Starting dimmer |
+| --- | --- | --- | --- |
+| A · entry | 47″ from H | 18″ from I | Entry 60% |
+| H1, H2 · folding | 27″ from H | 52″ and 87″ from I | Task 100% |
+| D1, D2 · sink | 22″ from D | 14″ and 43″ from E | Task 100% |
+
+The readout averages direct light over an 11 × 21 grid on each work surface and the aisle floor, assuming cosine-squared intensity and linear dimming. The starting estimates are 429 lx at the folding counter, 398 lx across the sink deck and 216 lx on the aisle floor. One light centred over D instead of the pair gave about 243 lx on that deck. The figures exclude bounced light, obstructions, garments and accent lights. Verify with the selected fixture’s photometric file. Rendered colors are illustrative. Check physical finish samples under the chosen lamp.
 
 #### Finished room options
 
-Open **5 designs** to compare [Fleur](presentation/laundry/Fleur.pdf) and the [first four proposals](presentation/laundry/Laundry-Designs.pdf) or start the planner at `#designs`. Select a design and switch between **Counter & pair**, **Sink alcove**, **Ironing board** and **Overhead**. Use **Open board** or **Stow board** to try both positions. The design selector lets you compare the same view and return to **Original room**. The selected design and board position save with the layout. The original floor preview is kept separately.
+Open **Compare** (**5 designs** from the original room) to compare [the original Fleur concept](presentation/laundry/Fleur.pdf) and the [first four proposals](presentation/laundry/Laundry-Designs.pdf) or start the planner at `#designs`. Select a design and switch between **Counter & pair**, **Sink alcove**, **Ironing board** and **Overhead**. Use **Open board** or **Stow board** to try both positions. The design selector lets you compare the same view and return to **Original room**. The selected design and board position save with the layout. The original floor preview is kept separately.
 
 | Design | Floor tile | Beside the sink on D | Hanging space on H | Storage at the door |
 | --- | --- | --- | --- | --- |
@@ -16,11 +40,11 @@ Open **5 designs** to compare [Fleur](presentation/laundry/Fleur.pdf) and the [f
 | Confetti · `#confetti` | 24 × 48″ terrazzo print | 17″ cabinet with open shelves | One 90″ rail | Three drawers and a hamper |
 | Bloom · `#bloom` | 24 × 24″ violet daisies | 14″ slim cupboard | Two 57″ rails | Six drawers |
 | Céleste · `#celeste` | Blue and white waterjet scrolls | 24″ open dress bay | One 73″ high rail | Two hampers and two drawers |
-| Fleur · `#fleur` | Blue and white waterjet scrolls | Twin hamper drawers | 53″ high rail and an 18″ dress rail | 23″ cupboard, 10″ supply pull-out and three drawers |
+| Fleur · `#fleur` | Five palettes including the blue waterjet print | Twin hamper drawers | 53″ high rail and an 18″ dress rail | 23″ cupboard, 10″ supply pull-out and three drawers |
 
 In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent supply rack slides out 20″ as a single unit. The 69 × 33½″ counter starts at the fixed panel beside the supply rack. The ironing board mounts on that panel. Move the shirts to the dryer end before lowering it, as shown in **Open board**. The cupboard provides the same 68″ drop as Céleste’s dress bay. Leave its doors open while drying.
 
-Facing D, the 26″ fluted sink sits on the left under the original recess. Pale blue flowers surround the shelves. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
+Facing D, the 26″ fluted sink sits on the left under the original recess. Shoji White surrounds the shelves, with the earlier blue floral print available as an option. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
 
 #### Fleur with all cabinets open
 

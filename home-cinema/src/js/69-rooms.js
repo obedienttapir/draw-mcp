@@ -86,6 +86,8 @@ function updateHouseNav(){
      ['entry','Doorway'],...(design?[['ironing','Ironing board']]:[]),['above','Overhead'],['wet','Both rooms']
    ],v=>jumpRoom(v==='wet'?0:5,v),shot));
    if(design?.joinery){
+     actions.append(roomMenu('Fleur finish',fleurFinishes.map(o=>[o.id,o.name]),id=>setFleurFinish(id),fleurFinish().id));
+     btn('Finishes · 2700 K',fleurStudio);
      const all=fleurOpenViews.includes(shot);
      btn(all?'Close all':'Open all',()=>jumpRoom(5,fleurToggleView(shot)));
      const cabinets=FX.laundry.storage;

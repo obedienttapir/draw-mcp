@@ -34,6 +34,12 @@ def run(page, covers):
         window.object=name=>m.scene.getObjectByName(name);
         window.leaf=()=>object('Laundry · inward swing, 30 inch door');
         window.slab=()=>object('Laundry · unfinished concrete');render()""")
+    # New layouts open on Fleur. Explicitly return to the empty shell for
+    # the original appliance coordinates and tile preview checks below.
+    assert page.get_by_label('Laundry design',exact=True).input_value()=='fleur'
+    assert page.get_by_label('Fleur finish',exact=True).input_value()=='mist'
+    page.get_by_label('Laundry design',exact=True).select_option('original')
+    page.evaluate('render()')
     measure = page.evaluate("m.dimensions()")
     assert measure['geometry']['bay'][1] == [73, 162.75]
     assert measure['geometry']['bay'][4] == [202, 161.75]
@@ -47,7 +53,7 @@ def run(page, covers):
     assert page.evaluate('leaf().rotation.y') == -math.pi / 2
     assert page.evaluate('slab().material.roughness') == .98
     def button(label):
-        page.get_by_role('button', name=label, exact=True).tap(timeout=12000)
+        page.get_by_role('button', name=label, exact=True).tap()
     button('Close door')
     page.evaluate('render()')
     assert page.evaluate('leaf().rotation.y') == 0
@@ -199,6 +205,38 @@ def run(page, covers):
     assert drawers()==[22,22,22,18,20,19,19]
     view.select_option('allSink')
     assert drawers()==[22,22,22,18,20,19,19]
+    finish=page.get_by_label('Fleur finish', exact=True)
+    textures=set()
+    for style in ('laurel','oak','ink','fig','mist'):
+        finish.select_option(style)
+        assert drawers()==[22,22,22,18,20,19,19] and view.input_value()=='allSink'
+        assert page.evaluate('m.dimensions().laundry')==original
+        assert page.evaluate('[m.state().items,m.state().room,m.state().finish]')==other
+        assert page.evaluate("object('Laundry · 84¾ inch ceiling').material.color.getHexString()")=='e6dfcc'
+        assert page.evaluate("object('Fleur · Shoji White SW 7042').visible && !object('Laundry · recessed lights').visible")
+        assert page.evaluate("leaf().children.filter(o=>o.material.color.getHexString()==='e6dfcc').length")>=3
+        textures.add(page.evaluate("slab().material.map.uuid"))
+    assert len(textures)==5
+    assert page.evaluate("object('Fleur · 2700 K downlights').children.filter(o=>o.isSpotLight).length")==5
+    floor=page.evaluate("slab().material.map.uuid")
+    button('Finishes · 2700 K')
+    assert page.locator('#fleurStudio').evaluate('e=>e.getBoundingClientRect().left>=0&&e.getBoundingClientRect().right<=innerWidth')
+    assert page.locator('.fleurReadout strong').all_inner_texts()==['429 lx','398 lx','216 lx']
+    page.get_by_label('Keep the blue waterjet floor').check()
+    button('Laurel')
+    assert drawers()==[22,22,22,18,20,19,19] and finish.input_value()=='laurel'
+    assert page.evaluate("slab().material.map.uuid")==floor
+    page.locator('#fleurTask').fill('50')
+    assert page.evaluate("object('Fleur · H1').intensity")==1200
+    assert page.evaluate("object('Fleur · A').intensity")==1440
+    page.locator('#fleurEntry').fill('30')
+    assert page.locator('.fleurReadout strong').all_inner_texts()==['214 lx','199 lx','108 lx']
+    assert page.evaluate("object('Fleur · A').intensity")==720
+    page.locator('#fleurTask').fill('100')
+    page.locator('#fleurEntry').fill('60')
+    page.get_by_label('Keep the blue waterjet floor').uncheck()
+    button('Blue Mist')
+    button('Close finishes')
     button('Stagger')
     assert drawers()==[22,15,8,10,20,19,19]
     button('Close all')
@@ -247,6 +285,7 @@ def run(page, covers):
     assert page.evaluate("!object('D · deep basin') && !object('I · folding ironing board')")
     assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==166
     assert page.evaluate("slab().material.roughness")==.98
+    assert page.evaluate("!object('Fleur · 2700 K downlights').visible && object('Laundry · recessed lights').visible")
     assert not errors, errors
     print('Offline room meshes, door, flooring, views, dimension sheets, walk mode and laundry options passed.')
 
