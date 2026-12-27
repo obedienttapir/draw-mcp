@@ -146,7 +146,7 @@ function initCodeDialog() {
     select(null); rebuildAll(); refreshPanels(); save(); closeCode(); toast('Layout applied');
   });
   $('#codeReset').addEventListener('click', () => {
-    applyState(clone(DEFAULT_STATE), true); select(null); rebuildAll(); refreshPanels(); save(); closeCode(); toast('Starting layout restored · Ctrl+Z to undo');
+    applyState(clone(DEFAULT_STATE), true); setupHouse(true); select(null); rebuildAll(); refreshPanels(); save(); closeCode(); toast('Starting layout restored · Ctrl+Z to undo');
   });
 }
 
@@ -174,7 +174,7 @@ function initPanels() {
   $('#focusBtn').addEventListener('click', () => setFocus(true));
   $('#restoreBtn').addEventListener('click', () => setFocus(false));
   const apply = () => {
-    const open = !isNarrow();
+    const open = !isNarrow() && !(mode==='orbit' && roomKey===1 && shot==='sectional');
     for (const [p, b] of [['#leftPanel', '#toggleLeft'], ['#rightPanel', '#toggleRight']]) {
       $(p).classList.toggle('collapsed', !open); $(b).setAttribute('aria-expanded', String(open));
     }

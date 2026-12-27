@@ -106,6 +106,13 @@ function presetPose(name) {
   switch (name) {
     case 'alcove': return {pos:P(G.tvX,Math.max(10,G.mainY-113),51),target:P(G.tvX,r.depth,51)};
     case 'sofa': {const stat=viewingStats();return {pos:seat?P(seat.x,seat.y,40):P(G.tvX,25,40),target:stat?P(stat.tv.x,stat.tv.y,stat.tv.z):P(G.tvX+t.offset,r.depth,t.center)};}
+    case 'sectional': {
+      const it=itemById('sectional');
+      if(!it) return presetPose('tvwall');
+      const angle=(it.rot||0)*DEG,c=Math.cos(angle),s=Math.sin(angle);
+      const local=(x,y,h)=>P(it.x+x*c-y*s,it.y+x*s+y*c,h);
+      return {pos:local(-44,106,72),target:local(9,-5,14)};
+    }
     case 'tvwall': return { pos: P(G.tvX, r.depth - 20, 69), target: P(G.tvX + 8, 46, 24) };
     case 'lounge': return { pos: P(128, 18, 60), target: P(0, state.fireplace.center + 8, 50) };
     case 'stairs': return { pos: P(r.boxX + 18, -24, 64), target: P(G.tvX, G.mainY + 20, 38) };
@@ -117,20 +124,22 @@ function setCinemaLens(aspect) {
  const G=geom(),r=state.room;
  // Fit the full opening, the 26-inch jog and enough context to identify both returns.
  const span=shot==='alcove'?(r.bayRight-r.bayLeft+56)/Math.max(1,G.mainY-Math.max(10,G.mainY-113)):
-   shot==='sofa'?1.49:shot==='tvwall'?1.6:shot==='lounge'?1.42:shot==='stairs'?1.49:0;
+   shot==='sofa'?1.49:shot==='sectional'?1.55:shot==='tvwall'?1.6:shot==='lounge'?1.42:shot==='stairs'?1.49:0;
  camera.fov=span?clamp(2*Math.atan(span/(2*aspect))/DEG,shot==='alcove'?54:50,127):50;
  camera.updateProjectionMatrix();
 }
 function goPreset(name, instant = false) {
- roomKey=1;shot=name;camera.fov=50;camera.updateProjectionMatrix();updateHouseNav();updateLabels();
+  roomKey=1;
   if (mode !== 'orbit') setMode('orbit');
+  if(name==='sectional')openPanel(null);
+  shot=name;updateHouseNav();updateLabels();
   const { pos, target } = presetPose(name);
   const aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
   setCinemaLens(aspect);
   if (name === 'overview' && aspect < 1.25) pos.sub(target).multiplyScalar(Math.min(2.9, Math.pow(1.25 / aspect, 0.72))).add(target);
   $$('#presets button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    camera.position.copy(pos); controls.target.copy(target); controls.update(); invalidate(2); return;
+    tween = null; camera.position.copy(pos); controls.target.copy(target); controls.update(); invalidate(2); return;
   }
   tween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target };
   invalidate(2);

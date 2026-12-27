@@ -18,7 +18,8 @@ function mainSeatLine() {
   if(it.type==='zigane'||it.type==='enval'){
     // Local x centres of the actual front-facing cushions. Local z starts at the rear rail.
     const enval=it.type==='enval',[w,d]=houseSize(it.type,p);
-    xs=(enval?[49,75,104.2]:[53,83]).map(x=>x-w/2);
+    const {body,split,arm}=BRICK,step=(split-body)/4;
+    xs=(enval?[body+step,split-step,(split+w-arm)/2]:[53,83]).map(x=>x-w/2);
     lx0=xs[0];lx1=xs[xs.length-1];lz=22-d/2;
   }else if (it.type === 'prettySectional') {
     const u = prettySize(p), sx = p.side === 'right' ? -1 : 1;

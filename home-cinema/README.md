@@ -12,6 +12,22 @@ Drag empty space to pan, pinch or scroll to zoom, and use **Fit** to recenter. T
 
 Spans use the model’s bounds, including recesses where present. The dimensions in rooms 2–4, 6 and 7 are estimates. In Laundry the closed wall runs D and I measure 56¼″ and 37″. The list also records the sketch values of 55½″ and 36½″.
 
+### Room 1 · The Brick sleeper
+
+Choose **Cinema → The Brick → View couch**. New layouts use the almond sectional. Existing layouts keep their seating choice. The menu also offers Meubles RD. **Fabric & layout** switches between almond and fog. Use **Open sleeper** or **Close sleeper** to compare the two positions from the same angle.
+
+Open the planner with `#brick` for the sofa or `#brick-bed` for the bed. These links preview the couch in the current room. Use **Undo** to return to a different saved sofa. The planner retains the original `enval` identifier for layout codes.
+
+![The Brick sectional in the cinema, closed and with the sleeper extended](models/the-brick-sectional-preview.jpg)
+
+Facing the couch from the TV, the **96″ return is on the left** and the **65″ chaise is on the right**. The store drawing specifies a 127″ width, 37″ body depth and 34″ overall height. The two centre cushions extend 28″ to meet the chaise. The outside footprint stays the same. The arm curves, upholstery, seat widths and pull loops are estimates from the showroom photos.
+
+Compare the 4K views of the [sofa](presentation/renders/The-Brick-Sofa.jpg), [open sleeper](presentation/renders/The-Brick-Sleeper.jpg) and [chaise detail](presentation/renders/The-Brick-Detail.jpg).
+
+The starter layout leaves 7″ behind the couch and 6½″ at the exterior wall. **Plan** lists the couch dimensions. **From sofa** looks towards the TV, and **View couch** looks back at the seating.
+
+Download either 3D model in metres, with Y up and the front facing +Z. The [closed sofa](models/the-brick-enval-sofa.glb) and [open sleeper](models/the-brick-enval-bed.glb) both use the almond fabric.
+
 ### Room 5 · Laundry
 
 New layouts open on **Fleur · Blue Mist**, with the washer on the left and dryer on the right as seen from the aisle. A saved layout keeps its selection. Open `#laundry` for the original room. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. In the original room, **Tile preview** switches between tile and bare concrete.

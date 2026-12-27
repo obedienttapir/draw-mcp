@@ -94,6 +94,62 @@ def check_plans(page):
     print('Dimension chains and all 9 plan views, room navigation, fit, units and focus passed.')
 
 
+def check_sectional(page):
+    room = page.locator('#roomJump')
+    room.select_option('1')
+    menu = page.get_by_label('Sectional',exact=True)
+    assert menu.input_value() == 'enval' and menu.locator('option:checked').text_content() == 'The Brick'
+    before = page.evaluate('m.state()')
+    page.get_by_role('button',name='View couch',exact=True).tap()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert page.evaluate("""()=>{
+      const {x,y}=m.pieceScreen('sectional');
+      return m.mode()==='orbit' && x>0 && x<innerWidth && y>0 && y<innerHeight;
+    }""")
+
+    # Keep both arms visible when rotating a tablet or widening the window.
+    for width,height in [(1280,780),(412,875)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        page.wait_for_function("()=>Math.abs(m.camera().aspect-innerWidth/innerHeight)<.002")
+        assert not page.locator('.topbar [aria-expanded=true]').count()
+
+    def check_pose(opened):
+        page.evaluate('render()')
+        sofa, = [it for it in page.evaluate("m.dimensions().furniture") if it[0]=='sectional']
+        assert sofa[1:5] == ['enval',127,96,True]
+        assert all(abs(a-b)<.01 for a,b in zip(sofa[5]+sofa[6],[94.5,0,-103,221.5,34,-7]))
+        # The pull-out and chaise share a front edge and seat height. Measure
+        # their transformed cushions, independently of the catalogue sizes.
+        cushions = page.evaluate("""()=>{
+          const pads=m.scene.getObjectsByProperty('name','The Brick · sleeper cushion');
+          return [object('The Brick · one-piece chaise'),...pads].map(o=>{
+            o.geometry.computeBoundingBox();
+            const box=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+            return [box.min.z,box.max.y];
+          });
+        }""")
+        assert len(cushions) == (3 if opened else 1)
+        assert all(abs(z+72)<.15 and abs(y-18.95)<.02 for z,y in cushions)
+        page.get_by_role('button',name='Close sleeper' if opened else 'Open sleeper',exact=True).tap()
+
+    check_pose(False)
+    check_pose(True)
+    page.locator('#undoBtn').tap()
+    assert page.get_by_role('button',name='Close sleeper',exact=True).is_visible()
+    page.locator('#mode-plan').tap()
+    page.evaluate('render()')
+    facts=page.locator('#planFacts').text_content()
+    assert all(s in facts for s in ['The Brick · Sleeper open','Right chaise65″','Body depth37″'])
+    page.locator('#mode-orbit').tap()
+    menu.select_option('zigane')
+    assert not page.get_by_role('button',name='Close sleeper',exact=True).count()
+    assert page.evaluate("m.dimensions().furniture.find(it=>it[0]==='sectional').slice(1,4)") == ['zigane',105,90]
+    menu.select_option('enval')
+    assert page.evaluate('m.state()') == before
+    room.select_option('5')
+    print('The Brick dimensions, level pull-out, undo, measurements and alternate seating passed.')
+
+
 def check_north_wall(page):
     # The v5 planner could re-save the old 84" common-cut layout with a
     # 1" left return, a 15.5" right return and a wall through the bed.
@@ -217,6 +273,7 @@ def run(page, covers):
     assert page.get_by_label('Laundry design',exact=True).input_value()=='fleur'
     assert page.get_by_label('Fleur finish',exact=True).input_value()=='mist'
     check_plans(page)
+    check_sectional(page)
     page.get_by_label('Laundry design',exact=True).select_option('original')
     page.evaluate('render()')
     measure = page.evaluate("m.dimensions()")

@@ -3,6 +3,7 @@
 // ===================================================================
 initMaterials();
 const restored = loadSaved();
+const brickView=['#brick','#brick-bed'].includes(location.hash);
 const mirrorFinish=fleurFinishes.find(f=>location.hash==='#'+f.id+'-mirror');
 const mirrorDesign=laundryDesigns.find(d=>location.hash==='#'+d.id+'-mirror');
 const harbour=['#harbour','#harbour-open','#harbour-baskets'].includes(location.hash)||mirrorFinish?.id==='harbour';
@@ -13,8 +14,17 @@ if(harbour)state.fleurCupboard='baskets';
 if(mirrorDesign||mirrorFinish)state.mirrorLed=true;
 const laundryLink=mirrorDesign||laundryDesigns.find(o=>o.id===(openFleur||harbour||mirrorFinish?'fleur':location.hash.slice(1)));
 if(laundryLink)state.laundryDesign=laundryLink.id;
-else if(!restored&&!location.hash)state.laundryDesign='fleur';
+else if(!restored&&(!location.hash||brickView))state.laundryDesign='fleur';
 else if(location.hash==='#laundry')state.laundryDesign='';
+// Open a couch study directly, including from an older saved room. Leave
+// the stored room intact until an edit is made, with Undo for the switch.
+setupHouse(!restored);
+if(brickView){
+  const it=itemById('sectional'),layout=location.hash==='#brick-bed'?'bed':'sofa';
+  if(restored&&(it?.type!=='enval'||it.p.layout!==layout))pushHistory();
+  const sofa=it?.type==='enval'?it:setCinemaSectional('enval');
+  sofa.p.layout=layout;
+}
 initControls();
 
 initPipeline();                                       // composers: quick frames while moving, full frames when still (52-render)
@@ -64,7 +74,8 @@ if (window.ResizeObserver) new ResizeObserver(()=>{
 initHouseNav();
 initPlan();
 $('#sizesBtn').onclick=showDimensions;
-if(location.hash==='#alcove'||location.hash==='#sizes'){
+if(brickView)goPreset('sectional',true);
+else if(location.hash==='#alcove'||location.hash==='#sizes'){
  goPreset('alcove',true);
  if(location.hash==='#sizes')showDimensions();
 }else if(location.hash==='#wet')jumpRoom(0,'wet');

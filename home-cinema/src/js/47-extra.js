@@ -20,6 +20,9 @@ const opts=(key,label,obj)=>[key,label,Object.keys(obj).map(k=>[k,k[0].toUpperCa
 const finish=opts('wood','Wood',woods),tex=(key,title)=>opts(key,title,roomColors),yesNo=(key,title)=>[key,title,[['yes','Yes'],['no','No']]];
 const defRoom=(label,defaults,params=[],options=[],note='Bedroom furniture')=>({label,defaults,params,options,note});
 const standardDims=[['w','Width',24,76],['d','Depth',14,30],['h','Height',26,48]];
+// The Brick's dimension sheet gives the outside envelope, body depth and
+// chaise length. The split between the loveseat and chaise is estimated.
+const BRICK=Object.freeze({width:127,depth:96,height:34,body:37,chaise:65,split:88,arm:6});
 const roomTypes={
  bedFrame:defRoom('Bed',{size:'queen',wood:'walnut',linen:'pearl',accent:'moss',throw:'moss',height:59,top:24,board:'scallop'},[['height','Headboard',36,64],['top','Mattress height',18,29]],[['size','Mattress',[['twin','Twin'],['xl','Twin XL'],['full','Double'],['queen','Queen'],['king','King'],['cal','Cal. king']]],['board','Headboard',[['scallop','Channel arch'],['padded','Upholstered'],['solid','Wood'],['none','None']]],finish,tex('accent','Upholstery'),tex('linen','Bedding'),tex('throw','Throw')]),
  workDesk:defRoom('Bedroom work desk',{w:54,d:24,h:30,wood:'walnut',built:'yes',monitor:25,display:'monitor',sconces:'on'},[['w','Width',36,72],['d','Depth',18,32],['h','Height',28,35],['monitor','Monitor size',21,32]],[finish,yesNo('built','Fitted desk'),['display','Desktop',[['monitor','Monitor'],['off','Desk only']]],['sconces','Lights',[['on','On'],['off','Off']]]]),
@@ -30,13 +33,13 @@ const roomTypes={
  wovenMat:defRoom('Bedroom rug',{w:108,d:84,tone:'clay',trim:'ivory'},[['w','Width',32,140],['d','Depth',36,140]],[tex('tone','Pattern'),tex('trim','Trim')]),
  taskChair:defRoom('Rolling office chair',{seat:18,tone:'moss',arms:'off'},[['seat','Seat height',16,22]],[tex('tone','Seat fabric'),['arms','Arms',[['on','With arms'],['off','Armless']]]]),
  ashcroft:defRoom('Ashcroft writing desk',{wood:'walnut',display:'monitor',monitor:27},[['monitor','Screen size',20,34]],[finish,['display','Screen',[['monitor','Monitor'],['off','Off']]]],'Costco · 60″ × 28″'),
- enval:defRoom('ENVAL sectional',{color:'almond',layout:'sofa'},[],[['color','Fabric',[['almond','Almond'],['fog','Fog']]],['layout','Layout',[['sofa','Sofa'],['bed','Bed']]]],'Five pieces · 127″ × 96″'),
+ enval:defRoom('The Brick · ENVAL',{color:'almond',layout:'sofa'},[],[['color','Fabric',[['almond','Almond'],['fog','Fog']]],['layout','Layout',[['sofa','Sofa'],['bed','Sleeper']]]],'U-shaped sleeper · 127″ × 96″ × 34″'),
  zigane:defRoom('Meubles RD 915677',{color:'olive',recline:'closed',head:12},[['head','Headrest tilt',0,28]],[['color','Fabric',[['olive','Olive'],['grey','Grey']]],['recline','Right seat',[['closed','Upright'],['full','Reclined']]]],'Power recliner · 105″ × 90″')
 };
 Object.assign(CATALOG,roomTypes);
 function houseSize(k,p){
  if(k==='bedFrame'){const [a,b]=bedSizeMap[p.size]||bedSizeMap.queen;return [a+4,b+(p.board==='scallop'?5:7)];}
- return ({enval:[127,96],zigane:[105,90],ashcroft:[60,28],taskChair:[27,27],bedsideLight:[p.w,p.w]})[k]||[p.w,p.d];
+ return ({enval:[BRICK.width,BRICK.depth],zigane:[105,90],ashcroft:[60,28],taskChair:[27,27],bedsideLight:[p.w,p.w]})[k]||[p.w,p.d];
 }
 const bedroomPalettes=[['Olive & walnut','walnut','moss','moss','clay'],['Ink & oak','oak','indigo','sand','blue'],['Clay & linen','teak','cedar','sand','sand']];
 function bedroomPieces(type=0,palette=0,out=false){
@@ -73,7 +76,14 @@ function bedroomPieces(type=0,palette=0,out=false){
 function storageSections(){
   return [[142,-121,228,0],[157,-216,228,-121]];
 }
-function setupHouse(){
+function setCinemaSectional(type){
+ const part={id:'sectional',type,rot:0,p:{},...(type==='enval'?{x:158,y:55}:{x:153.5,y:52})};
+ const existing=state.items.find(it=>it.id===part.id);
+ if(existing)return Object.assign(existing,part);
+ state.items.push(part);
+ return part;
+}
+function setupHouse(starter=false){
  if(state.basementFurnished)return;
  // Legacy multi-room imports may predate the setup flag. Do not superimpose
  // the starter bedroom and office on the owner's existing furniture.
@@ -83,10 +93,9 @@ function setupHouse(){
  }
  state.basementFurnished=true;state.officeRevision=2;state.room.westRun=20;
  state.items.push(...bedroomPieces(),{id:'office',type:'ashcroft',x:-140,y:-62,rot:270,p:{}},{id:'office-chair',type:'taskChair',x:-103,y:-68,rot:104,p:{tone:'charcoal',arms:'on'}});
- if(!restored){
- state.items=state.items.filter(i=>i.type!=='ottoman');
- const sofa=state.items.find(i=>i.id==='sectional');
- if(sofa)Object.assign(sofa,{type:'zigane',x:153.5,y:52,rot:0,p:{}});
+ if(starter){
+   state.items=state.items.filter(i=>i.id!=='ottoman');
+   setCinemaSectional('enval');
  }
 }
 function houseTools(group){

@@ -87,6 +87,7 @@ function showDimensions(initial){
    const {w,d}=obj,key=it.type,sofa=['enval','zigane'].includes(key);
    const ht=sofa?' × '+scaleText(obj.top):'';
    sizes.append(itemRow(CATALOG[key].label,scaleText(w)+' × '+scaleText(d)+ht+(!fitsRoom(it)?' · check fit':''),!fitsRoom(it)));
+   if(key==='enval')sizes.append(itemRow('Body depth / right chaise',scaleText(BRICK.body)+' / '+scaleText(BRICK.chaise)));
  }
  content.append(diagram,h('p',{class:'figNote'},'Top view · Fireplace on the left, exterior wall on the right. The straight returns stop where the 45° cuts begin.'),
   fit,h('h3',{},'Dimension check'),

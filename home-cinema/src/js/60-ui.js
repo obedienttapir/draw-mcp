@@ -86,6 +86,7 @@ function initTabs() {
 
 function loadOption(which) {
   applyState(clone(which === 'recommended' ? RECOMMENDED_STATE : DEFAULT_STATE), true);
+  setupHouse(true);
   select(null); rebuildAll(); refreshPanels(); save();
   toast(which === 'recommended' ? 'Recommended design loaded · Undo goes back' : 'Original plan loaded · Undo goes back');
 }

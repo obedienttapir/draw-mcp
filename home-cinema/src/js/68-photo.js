@@ -246,7 +246,7 @@ function exportSceneGLB(L) {
 }
 
 // ---------------- viewpoints ----------------
-const PHOTO_PRESETS = [['overview', 'Overview'], ['sofa', 'From sofa'], ['tvwall', 'TV wall'], ['lounge', 'Fireplace'], ['stairs', 'From stairs']];
+const PHOTO_PRESETS = [['overview', 'Overview'], ['sofa', 'From sofa'], ['sectional', 'View couch'], ['tvwall', 'TV wall'], ['lounge', 'Fireplace'], ['stairs', 'From stairs']];
 function saveShot() {
   state.shots = state.shots || [];
   const shot = { name: `Shot ${state.shots.length + 1}`, mode, mm: photo.mm, aspect: photo.aspect, level: photo.level,

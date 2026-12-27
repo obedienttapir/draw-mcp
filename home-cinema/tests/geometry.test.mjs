@@ -448,3 +448,34 @@ test('Fleur wall selections independently follow or override the cabinet finish'
   })()`);
   assert.deepEqual(rows,[['oak','oak'],['oak','floral'],['plain','ink'],['mist','fig'],['fig','fig']]);
 });
+
+test('The Brick is the starter sofa, while saved and imported seating stays in place',()=>{
+  const result=evaluate(`(()=>{
+    setupHouse(true);
+    const starters=state.items.filter(it=>it.id==='sectional'||it.type==='ottoman');
+    const initial=clone(starters);
+    const other=()=>state.items.filter(it=>it.id!=='sectional');
+    const before=clone(other());
+    const alt=setCinemaSectional('zigane');
+    alt.p={color:'grey',recline:'full'};
+    alt.x=151;
+    const saved=clone(state);
+    applyState(saved,false);
+    setupHouse();
+    const restored=state.items.find(it=>it.id==='sectional');
+    const preserved=clone(restored);
+    const brick=setCinemaSectional('enval');
+    const back=state.items.filter(it=>it.id==='sectional');
+    const after=other();
+    const sizes=[houseSize(brick.type,brick.p),BRICK.height,BRICK.body,BRICK.chaise];
+    applyState(clone(DEFAULT_STATE),false);
+    setupHouse();
+    return {initial,preserved,back,before,after,sizes,imported:state.items[0].type};
+  })()`);
+  assert.deepEqual(result.initial,[{id:'sectional',type:'enval',x:158,y:55,rot:0,p:{}}]);
+  assert.deepEqual(result.back,result.initial);
+  assert.deepEqual(result.sizes,[[127,96],34,37,65]);
+  assert.deepEqual(result.preserved,{id:'sectional',type:'zigane',x:151,y:52,rot:0,p:{color:'grey',recline:'full'}});
+  assert.deepEqual(result.after,result.before);
+  assert.equal(result.imported,'sectional');
+});

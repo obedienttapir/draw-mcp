@@ -112,12 +112,18 @@ function updateHouseNav(){
  }
  if(k===1){
   const sofa=itemById('sectional');
-  actions.append(roomMenu('Sectional',[['zigane','Meubles RD'],['enval','ENVAL']],type=>{
-   closeSheet();select(null);pushHistory();const piece={type,id:'sectional',x:type==='enval'?158:153.5,y:type==='enval'?55:52,rot:0,p:{}};
-   if(sofa)Object.assign(sofa,piece);else state.items.push(piece);
-   buildAllItems();commit();houseEdit(piece.id);
+  actions.append(roomMenu('Sectional',[['enval','The Brick'],['zigane','Meubles RD']],type=>{
+   closeSheet();select(null);pushHistory();
+   buildItem(setCinemaSectional(type));commit();goPreset('sectional',true);
   },sofa&&['zigane','enval'].includes(sofa.type)?sofa.type:''));
-  if(sofa)btn('Fabric & layout',()=>houseEdit(sofa.id));
+  if(sofa){
+   btn('View couch',()=>{closeSheet();select(null);goPreset('sectional',true);});
+   if(sofa.type==='enval')btn(sofa.p.layout==='bed'?'Close sleeper':'Open sleeper',()=>{
+    pushHistory();sofa.p.layout=sofa.p.layout==='bed'?'sofa':'bed';
+    buildItem(sofa);drawOutline();commit();invalidate(3);
+   });
+   btn('Fabric & layout',()=>houseEdit(sofa.id));
+  }
   return;
  }
  if(k===2){

@@ -57,6 +57,14 @@ function planContents(key){
   const sections=[];
   if(![1,2,7].includes(key))return sections;
   if(key===1){
+    const sofa=itemById('sectional');
+    if(sofa?.type==='enval'){
+      const b=BRICK;
+      sections.push({title:'The Brick · '+(sofa.p.layout==='bed'?'Sleeper open':'Sofa'),rows:[
+        ['Back width',planInches(b.width)],['Left return',planInches(b.depth)],['Right chaise',planInches(b.chaise)],
+        ['Body depth',planInches(b.body)],['Height',planInches(b.height)]
+      ]});
+    }
     const v=viewingStats();
     if(v)sections.push({title:'From the sofa',rows:[
       [v.onScreen?'To screen':'To TV',planInches(v.dist)],['Field of view',v.hAngle.toFixed(1)+'°'],

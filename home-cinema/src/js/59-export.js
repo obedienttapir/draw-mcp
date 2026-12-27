@@ -37,7 +37,7 @@ function exportItemGLB(it) {
   root.add(built.group); flattenInstances(root); root.updateMatrixWorld(true);
   const v = (VARIANTS[it.type] || {})[s.variant];
   const v0 = (VARIANTS[it.type] || {})[s.variant], many = Object.keys(VARIANTS[it.type] || {}).length > 1;
-  const name = fileSlug([def.label.replace('·', ''), !UPHOLSTERED[it.type] && many && v0 ? v0.label : '',
+  const name = fileSlug([def.label.replace('·', ''), it.type==='enval'?it.p.layout:'', !UPHOLSTERED[it.type] && many && v0 ? v0.label : '',
     UPHOLSTERED[it.type] ? colorName(s.color) : '', UPHOLSTERED[it.type] ? COVERS[s.cover].label : ''].filter(Boolean).join(' ')) + '.glb';
   root.userData = { source: 'Basement Cinema Planner', style: v ? v.label : '', size: pieceSize(it, s).text, units: 'metres' };
   toast('Building the 3D file…');

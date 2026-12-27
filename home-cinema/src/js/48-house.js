@@ -112,33 +112,31 @@ function houseSync(cam){
  for(const k in houseLeaves)houseLeaves[k](state.basementDoors?.[k]??(k!=='shower'));
  for(const it of state.items){const o=itemObjects.get(it.id)?.group;if(o)o.visible=!(roomKey===1&&it.x<0&&mode!=='walk')&&!(state.hideBedroom&&it.x<0&&it.y>0);}
 }
-function houseSofa(p,it){
- const group=new THREE.Group(),g=new THREE.Group(),[w,d]=houseSize(it.type,p),bed=it.type==='enval',full=p.recline==='full';
+function ziganeSofa(p,it){
+ const group=new THREE.Group(),g=new THREE.Group(),[w,d]=houseSize(it.type,p),full=p.recline==='full';
  group.add(g);g.position.set(-w/2,0,-d/2);
- const tint=({almond:'#e4d6c2',fog:'#a6a1a1',olive:'#626f5c',grey:'#7b7f83'})[p.color]||'#717866';
- const {box,mat,cyl,black,ball}=houseTools(g),m=coverMat(bed?'linen':'tweed',tint),chrome=mat('#858482',.8);
+ const tint=({olive:'#626f5c',grey:'#7b7f83'})[p.color]||'#717866';
+ const {box,mat,cyl,black}=houseTools(g),m=coverMat('tweed',tint),chrome=mat('#858482',.8);
  // Crown the upholstery in both directions. The reclining model has a centre
  // seam on each backrest and two stitched depressions across each seat.
  const cloth=kind=>cached('section-'+tint+kind,()=>{
-   const cv=noiseCanvas(256,{base:'#e2e2e2',amp:bed?34:53,seed:36}),ctx=cv.getContext('2d');
+   const cv=noiseCanvas(256,{base:'#e2e2e2',amp:53,seed:36}),ctx=cv.getContext('2d');
    ctx.strokeStyle='rgba(44,34,24,.18)';ctx.lineWidth=.52;
    for(let i=.5;i<256;i+=2){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,256);ctx.stroke();}
-   if(!bed){
-     const seam=(x,y,u,v)=>{
-       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=2.8;ctx.strokeStyle='#332f221b';ctx.stroke();
-       ctx.lineWidth=.8;ctx.strokeStyle='#19171094';ctx.stroke();
-     };
-     if(kind==='seat'){
-       seam(0,128,256,128);
-       for(const x of [256/3,512/3]){
-         seam(x,0,x,256);
-         const hole=ctx.createRadialGradient(x,128,.3,x,128,13);
-         hole.addColorStop(0,'#1b180fea');hole.addColorStop(.16,'#19180f7c');hole.addColorStop(1,'#13140e00');
-         ctx.fillStyle=hole;ctx.fillRect(x-14,113,28,30);
-       }
-     }else seam(128,0,128,256);
-   }
-   return new THREE.MeshStandardMaterial({map:canvasTex(cv),color:new THREE.Color(tint).multiplyScalar(1.35),bumpMap:bed?TEX.linen:TEX.tweed,bumpScale:bed?.31:.45,roughness:.93});
+   const seam=(x,y,u,v)=>{
+     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=2.8;ctx.strokeStyle='#332f221b';ctx.stroke();
+     ctx.lineWidth=.8;ctx.strokeStyle='#19171094';ctx.stroke();
+   };
+   if(kind==='seat'){
+     seam(0,128,256,128);
+     for(const x of [256/3,512/3]){
+       seam(x,0,x,256);
+       const hole=ctx.createRadialGradient(x,128,.3,x,128,13);
+       hole.addColorStop(0,'#1b180fea');hole.addColorStop(.16,'#19180f7c');hole.addColorStop(1,'#13140e00');
+       ctx.fillStyle=hole;ctx.fillRect(x-14,113,28,30);
+     }
+   }else seam(128,0,128,256);
+   return new THREE.MeshStandardMaterial({map:canvasTex(cv),color:new THREE.Color(tint).multiplyScalar(1.35),bumpMap:TEX.tweed,bumpScale:.45,roughness:.93});
  });
  function cushion(parent,seat,x,y,z,w,h,d,rad){
    const u=w/2,v=h/2,t=d/2,r=Math.min(u,v,t,rad);
@@ -150,11 +148,9 @@ function houseSofa(p,it){
      const px=a+(X-a)*scale,py=b+(Y-b)*scale,pz=c+(Z-c)*scale;
      const fall=Math.max(0,1-(X/u)**2)*Math.max(0,1-(seat?Z/t:Y/v)**2);
      let lift=fall*(seat?.75:1.18);
-     if(!bed){
-       const groove=Math.abs(Math.abs(X/u)-(seat?1/3:0)),cross=Math.abs(Z/t);
-       lift-=.18*Math.exp(-groove*groove*620);
-       if(seat)lift-=.18*Math.exp(-cross*cross*650)+.52*Math.exp(-(groove*groove+cross*cross)*52);
-     }
+     const groove=Math.abs(Math.abs(X/u)-(seat?1/3:0)),cross=Math.abs(Z/t);
+     lift-=.18*Math.exp(-groove*groove*620);
+     if(seat)lift-=.18*Math.exp(-cross*cross*650)+.52*Math.exp(-(groove*groove+cross*cross)*52);
      pos.setXYZ(i,px,py+(seat?clamp(py/v,0,1)*lift:0),pz+(seat?0:clamp(pz/t,0,1)*lift));
    }
    geo.computeVertexNormals();
@@ -171,9 +167,9 @@ function houseSofa(p,it){
  }
  const shadows=[];
  function block(x,z,a,b){
-  const y=bed?1.5:4;
+  const y=4;
   box(m,x, (y+12)/2,z,a-.1,12-y,b-.1,1.3);shadows.push([x-w/2,z-d/2,a,b]);
-  for(const i of [-1,1])for(const j of [-1,1])cyl(bed?black:chrome,x+i*(a/2-2),y/2,z+j*(b/2-2),bed?1.6:.8,y,bed?1.55:.4);
+  for(const i of [-1,1])for(const j of [-1,1])cyl(chrome,x+i*(a/2-2),y/2,z+j*(b/2-2),.8,y,.4);
  }
  function pad(x,z,a,b){
   cushion(g,true,x,14.96,z,a-.12,6.32,b-.1,2.18);
@@ -181,44 +177,23 @@ function houseSofa(p,it){
  function rear(x,z,a,side=false,relax=false){
   const pivot=new THREE.Group();g.add(pivot);pivot.position.set(x,0,z);pivot.rotation.y=side?Math.PI/2:0;
   const t=houseTools(pivot);
-  t.box(m,0,bed?22:23,-1,a-.1,bed?22:21,5,1.6);
-  if(bed)cushion(pivot,false,0,25.8,6,a-.25,16.4,7,2.4).rotation.x=-.24;
-  else {
-   cushion(pivot,false,0,22.9,6,a-.12,11,9,2.8).rotation.x=relax?-.43:-.17;
-   cushion(pivot,false,0,33,relax?.8:3.9,a-.13,11.2,8.4,2.6).rotation.x=(p.head-18)*DEG-(relax?.27:0);
-  }
+  t.box(m,0,23,-1,a-.1,21,5,1.6);
+  cushion(pivot,false,0,22.9,6,a-.12,11,9,2.8).rotation.x=relax?-.43:-.17;
+  cushion(pivot,false,0,33,relax?.8:3.9,a-.13,11.2,8.4,2.6).rotation.x=(p.head-18)*DEG-(relax?.27:0);
  }
- function loop(x,z){
-  for(let sign of [-1,1])box(m,x+sign*.62,9.6,z, .45,6,.5,.18).rotation.x=-.24;
-  box(m,x,6.8,z+.68,1.6,.54,.55,.21);
- }
- if(bed){
-  block(18,18,36,36);pad(21.75,21.75,29,29);rear(21.5,3.5,29);rear(3.5,25,22,true);
-  block(18.5,49.5,37,27);block(18.5,79.5,37,33);
-  for(let z of [49.5,76.5]){pad(21.75,z,30.5,27);rear(3.5,z,27,true);}
-  block(62,18.5,52,37);
-  for(const x of [49,75]){pad(x,22,26,30);rear(x,3.5,26);if(p.layout==='bed'){block(x,51,26,28);pad(x,51,26,28);}loop(x,p.layout==='bed'?65.6:37.6);}
-  block(107.5,32.5,39,65);rear(104.5,3.5,33);pad(104.2,36,32.4,58);pad(123.7,51,6.6,28);loop(107,65.7);
-  box(m,18.5,14.45,93,36.9,26,6,2.5);box(m,124,14.45,18.5,6,26,37,2.5);
-  for(const end of [true,false]){
-   const top=box(m,end?18.5:124,29,end?93:18.5,end?37:6,6,end?6:37,2.9);
-   if(end)top.rotation.z=-.11;else top.rotation.x=.11;
-  }
- }else{
-  block(19,19,38,38);pad(22,22,32,32);rear(22,3.5,32);rear(3.5,23,30,true);
-  block(19,53,38,30);pad(22,53,32,30);rear(3.5,53,30,true);block(19,79,38,22);pad(19,79,38,22);
-  for(const x of [53,83]){block(x,19,30,38);pad(x,22,30,32);rear(x,3.5,30,false,x===83&&full);}
-  box(m,101.15,14.5,19,6.3,21,37,1.8);
-  box(m,101,25,19,8,4.5,37.8,2).rotation.x=.045;
-  box(chrome,104.39,19,28,.33,2.7,7,.15);
-  for(let z=26;z<31;z+=2)cyl(black,104.62,19,z,.65,.26).rotation.z=Math.PI/2;
-  if(full){box(black,83,9.5,46,21,3,19,1);box(m,83,14.1,48,29.7,6.4,21,2.5).rotation.x=.12;}
-  else box(m,83,9,38,29.5,10,3,1.3);
- }
+ block(19,19,38,38);pad(22,22,32,32);rear(22,3.5,32);rear(3.5,23,30,true);
+ block(19,53,38,30);pad(22,53,32,30);rear(3.5,53,30,true);block(19,79,38,22);pad(19,79,38,22);
+ for(const x of [53,83]){block(x,19,30,38);pad(x,22,30,32);rear(x,3.5,30,false,x===83&&full);}
+ box(m,101.15,14.5,19,6.3,21,37,1.8);
+ box(m,101,25,19,8,4.5,37.8,2).rotation.x=.045;
+ box(chrome,104.39,19,28,.33,2.7,7,.15);
+ for(let z=26;z<31;z+=2)cyl(black,104.62,19,z,.65,.26).rotation.z=Math.PI/2;
+ if(full){box(black,83,9.5,46,21,3,19,1);box(m,83,14.1,48,29.7,6.4,21,2.5).rotation.x=.12;}
+ else box(m,83,9,38,29.5,10,3,1.3);
  // Check the upholstered surfaces, including the inclined headrest. Feet
  // sit at zero. Preserve the module centres and fit the published envelope.
  group.updateMatrixWorld(true);
- const bounds=new THREE.Box3().setFromObject(g,true),size=bounds.getSize(new THREE.Vector3()),height=bed?34:38.5;
+ const bounds=new THREE.Box3().setFromObject(g,true),size=bounds.getSize(new THREE.Vector3()),height=38.5;
  const center=bounds.getCenter(new THREE.Vector3());
  g.scale.set(w/size.x,height/size.y,d/size.z);
  g.position.x=(-w/2-center.x)*g.scale.x;
@@ -226,4 +201,4 @@ function houseSofa(p,it){
  g.position.y=-bounds.min.y*g.scale.y;
  return {group,w,d,top:height,shadows};
 }
-FACTORIES.enval=FACTORIES.zigane=houseSofa;
+FACTORIES.zigane=ziganeSofa;
