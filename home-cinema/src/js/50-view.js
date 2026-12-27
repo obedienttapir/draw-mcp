@@ -199,6 +199,7 @@ function safeRect() {
   let l = 0, r = W, t = 74, b = H - 70;
   const dock=document.querySelector('.dock').getBoundingClientRect();
   const topBar=document.querySelector('.topbar').getBoundingClientRect();
+  if(drawing.on){t=0;b=H;}
   if(dock.height>0)b=Math.min(b,dock.top-s.top-8);
   if(topBar.height>0)t=Math.max(t,topBar.bottom-s.top+8);
   if (viewOnly()) { t = 56; b = H - 16; }                         // menus hidden: only the Show menus button
@@ -215,6 +216,8 @@ function safeRect() {
   return { W, H, l, r, t, b };
 }
 function fitPlan() {
+  planDisplay(mode==='plan' && !TV.open && planLog===null);
+  if(drawing.on){fitDrawing();return;}
   const r = state.room, S = safeRect();
   // the room out to its outermost dimension lines (inches; see updateLabels), plus pixel margins for their labels,
   // which keep their screen size however small the plan gets
@@ -237,7 +240,8 @@ function fitPlan() {
 function setMode(m) {
   if (m === mode && m !== 'plan') return;
   mode = m; tween = null;
- if(m==='plan'&&roomKey!==1){roomKey=0;shot='room';updateHouseNav();}
+  if(m!=='plan')planDisplay(false);
+  if(m==='plan'&&TV.open&&roomKey!==1){roomKey=1;shot='overview';drawing.changedRoom=true;updateHouseNav();}
   ['orbit', 'plan', 'walk'].forEach((k) => $('#mode-' + k).setAttribute('aria-pressed', String(k === m)));
   if (m !== 'orbit') $$('#presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
   controls.enabled = m === 'orbit';
@@ -245,7 +249,13 @@ function setMode(m) {
   activeCam = m === 'plan' ? ortho : camera;
   if (m === 'plan') fitPlan(); else updatePlanDensity();
   if (m === 'walk') { enterWalk(); stepWalk(0); toast(matchMedia('(pointer: coarse)').matches ? 'Drag to look · hold ▲ to walk' : 'Drag to look · W A S D to walk · Shift to hurry'); }
-  if (m === 'orbit') { camera.up.set(0, 1, 0); if (camera.position.y < 30 || prevWalk) {if(roomKey===1)goPreset('overview');else jumpRoom(roomKey,shot);}else if(roomKey===0)jumpRoom(0,shot); }
+  if (m === 'orbit') {
+    camera.up.set(0, 1, 0);
+    if (camera.position.y < 30 || prevWalk || drawing.changedRoom) {
+      drawing.changedRoom=false;
+      if(roomKey===1)goPreset('overview',true);else jumpRoom(roomKey,shot);
+    }else if(roomKey===0)jumpRoom(0,shot);
+  }
   prevWalk = m === 'walk';
   labelsGroup.visible = true;
   updateLighting();
@@ -325,6 +335,12 @@ function viewingStats() {
 let sightline = null;
 function updateLabels() {
   disposeGroup(labelsGroup); sightline = null; invalidate(2);
+  if(drawing.on){
+    const before=drawing.data;
+    refreshDrawing();
+    if(before&&before!==drawing.data&&ortho.zoom===1&&before.bounds.some((v,i)=>v!==drawing.data.bounds[i]))fitDrawing();
+    if(roomKey!==1){updateMeasureLabels();return;}
+  }
  if(roomKey!==1){if(!roomKey&&mode!=='walk')for(let i=1;i<8;i++){
  if(shot==='wet'&&![3,5,6,7].includes(i))continue;
  const pt=({5:[-10,-157],6:[-95,-176],3:[96,-165],7:[-55,-62]})[i];
@@ -334,7 +350,7 @@ function updateLabels() {
  obj.element.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpRoom(i);}};
  }return;}
   const r = state.room, G = geom();
-  if (mode === 'plan') {
+  if (mode === 'plan' && !drawing.on) {
     const zz = r.ceiling + 2;
     for(const [i,j,sign] of [[0,1,-1],[5,4,1]]){
       const [x,y]=G.bay[i],end=G.bay[j][1],offset=x+sign*20;

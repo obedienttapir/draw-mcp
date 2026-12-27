@@ -2,6 +2,16 @@
 
 Download [index.html](index.html) and open it in a recent WebGL 2 browser. If a phone opens a file preview, download [the ZIP](Basement-Planner.zip) and extract the HTML file first. The page includes three.js, the renderer, its initial views and the model. It works offline. The latest layout stays in browser storage. Use **Layout code** to transfer it between browsers.
 
+### Reading the plans
+
+Choose **Plan** to see dimensions for the current room. Select **All rooms** for the basement or **Bath + laundry** for the shared stepped partition. Tap a room name on either drawing to open its own plan. Use the room menu to switch plans without leaving the top view.
+
+Green lines mark overall spans and key clearances. Brown lines break down the walls, openings and returns. Dark labels identify dimensions inside a room. The adjoining list includes heights, short runs and fittings. On a phone, scroll the list or tap the chevron to expand it. **ft + in** switches longer spans to inches. Short details stay in inches.
+
+Drag empty space to pan, pinch or scroll to zoom, and use **Fit** to recenter. The ruler toggles the annotations. **Measure** still lets you check any two points. **Hide menus** keeps the drawing and its dimensions visible.
+
+Spans use the model’s bounds, including recesses where present. The dimensions in rooms 2–4, 6 and 7 are estimates. In Laundry the closed wall runs D and I measure 56¼″ and 37″. The list also records the sketch values of 55½″ and 36½″.
+
 ### Room 5 · Laundry
 
 New layouts open on **Fleur · Blue Mist**, with the washer on the left and dryer on the right as seen from the aisle. A saved layout keeps its selection. Open `#laundry` for the original room. See the [dimension sheets](Basement-dimensions.pdf) for the TV alcove and laundry plan. Use the view selector to inspect the niche, see the door from inside, hide the pair to check the services on H, or see both wet rooms. In the original room, **Tile preview** switches between tile and bare concrete.
@@ -145,7 +155,7 @@ The straight walls before the two angled corners each measure **31¾″**. The f
 | Hallway behind the stairs | 93″ wide along its far wall, with a door (red) and 86″ along its east wall from the stairs, with the closet door's opening starting 2′-4″ from the far wall (green); open to the stairs under a railing | tape measure |
 | Fireplace + 2 windows | 52″ linear fireplace, two 42″ × 10″ reeded transoms above (openings already cut) | photos |
 
-Your tape measurements are sliders under **Room › Measured**, and Plan view shows each one as a dimension. The values marked as estimated can be changed in the same tab; the room rebuilds as you drag.
+Your tape measurements are sliders under **Room › Measured**. The plan and its measurement list follow the model as you edit. You can also change the estimated values in this tab.
 
 ## Using it
 

@@ -217,5 +217,5 @@ function initHouseNav(){
  navReady=true;
  const pick=$('#roomJump');houseNames.forEach((name,i)=>pick.append(h('option',{value:i},name)));
  pick.add(h('option',{value:'wet'},'Bath + laundry'),1);
- pick.onchange=()=>pick.value==='wet'?jumpRoom(0,'wet'):jumpRoom(+pick.value);
+ pick.onchange=()=>mode==='plan'?openRoomPlan(pick.value):pick.value==='wet'?jumpRoom(0,'wet'):jumpRoom(+pick.value);
 }

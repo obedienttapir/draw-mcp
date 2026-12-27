@@ -1,6 +1,18 @@
 <div id="app">
   <div id="stage"></div>
-  <div id="labels"></div>
+  <div id="labels">
+    <svg id="planInk" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Dimensioned floor plan"></svg>
+  </div>
+  <section id="planNotes" aria-label="Plan dimensions">
+    <header>
+      <div><h2 id="planTitle"></h2><div id="planSubtitle"></div></div>
+      <button id="planUnits" title="Switch spans between feet and inches or inches only" aria-label="Spans in inches only" aria-pressed="false">ft + in</button>
+      <button id="planExpand" title="Expand or collapse measurements" aria-label="Expand measurements" aria-controls="planFacts" aria-expanded="false">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16 7-7 7 7"/></svg>
+      </button>
+    </header>
+    <div id="planFacts" tabindex="0" aria-label="Room measurements"></div>
+  </section>
   <div class="loading" id="loading">
     <picture><source media="(max-aspect-ratio:155/176)" srcset="data:image/webp;base64,__TALL__"><img src="data:image/webp;base64,__WIDE__" fetchpriority="high" alt="Laundry with washer and dryer, chrome doors and bare concrete floor with a glass shower across the back"></picture>
     <div class="start" id="startStatus" role="status"><i aria-hidden="true"></i>Opening 3D view…</div>
@@ -48,6 +60,14 @@
   </aside>
 
   <div class="dock"><select id="roomJump" aria-label="Room"></select><div id="roomActions" class="seg"></div>
+    <div class="seg" id="planTools" role="group" aria-label="Plan tools">
+      <button id="planDims" aria-label="Show dimensions" aria-pressed="true" title="Show or hide dimensions">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 6v5m5-5v8m5-8v5"/></svg><span>Dimensions</span>
+      </button>
+      <button id="planFit" aria-label="Fit plan" title="Recenter and fit plan">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M8 8h8v8H8z" stroke-width="1.15"/></svg><span>Fit</span>
+      </button>
+    </div>
     <div class="seg" role="group" aria-label="Camera presets" id="presets">
       <button data-preset="overview">Overview</button>
       <button data-preset="sofa">From sofa</button>

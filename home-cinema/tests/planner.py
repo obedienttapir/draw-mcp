@@ -9,6 +9,91 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 
 
+def check_plans(page):
+    room = page.locator('#roomJump')
+    title = page.locator('#planTitle')
+    initial = page.evaluate('m.state()')
+    page.locator('#mode-plan').tap()
+
+    def check(name):
+        page.evaluate('render()')
+        assert page.evaluate("m.mode() === 'plan'")
+        assert title.is_visible() and title.text_content() == name
+        assert page.locator('#planDims').get_attribute('aria-pressed') == 'true'
+        assert page.locator('#planInk .dim').count() >= 5
+        assert all(s not in page.locator('#planFacts').text_content() for s in ['NaN','undefined','Infinity'])
+        assert page.evaluate("""()=>{
+          const ink=document.querySelector('#planInk');
+          const notes=document.querySelector('#planNotes').getBoundingClientRect();
+          const boxes=Array.from(ink.querySelectorAll('.plan-value rect,.plan-room rect'),el=>el.getBoundingClientRect());
+          const overlaps=(a,b)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
+          return !/NaN|Infinity|undefined/.test(ink.innerHTML) && boxes.every((a,i)=>
+            a.left>=0 && a.right<=innerWidth && a.top>=0 && a.bottom<=innerHeight &&
+            !overlaps(a,notes) && !boxes.slice(i+1).some(b=>overlaps(a,b)));
+        }"""), name
+
+    check('Laundry')
+    assert room.input_value() == '5'
+    assert '69″ × 33½″' in page.locator('#planFacts').text_content()
+    assert {'A 5½″','B 71¼″','C 24½″','D 56¼″','E 62¾″','F 24½″','G 34¼″','H 103″','I 37″'} <= set(page.locator('#planInk .dim').all_text_contents())
+    page.locator('#planExpand').tap()
+    assert page.locator('#planExpand').get_attribute('aria-expanded') == 'true'
+    page.locator('#planUnits').tap()
+    assert '97″ × 127½″' in page.locator('#planSubtitle').text_content()
+    page.locator('#planExpand').tap()
+    page.locator('#planUnits').tap()
+    page.locator('#planDims').tap()
+    page.evaluate('render()')
+    assert not title.is_visible() and page.locator('#planInk .dim').count() == 0
+    page.locator('#planDims').tap()
+    check('Laundry')
+    base = page.locator('#planInk path').first.get_attribute('d')
+    page.evaluate('m.camera().zoom=1.2;m.camera().updateProjectionMatrix();render()')
+    assert base != page.locator('#planInk path').first.get_attribute('d')
+    page.locator('#planFit').tap()
+    check('Laundry')
+    assert base == page.locator('#planInk path').first.get_attribute('d')
+    room.select_option('0')
+    check('Basement')
+    assert page.locator('#planInk .plan-room').count() == 7
+    assert '31′ 11″' in page.locator('#planInk .dim').all_text_contents()
+    assert '36′ 10″' in page.locator('#planInk .dim').all_text_contents()
+    page.locator('#planInk [data-room="1"]').tap()
+    check('Cinema')
+    assert room.input_value() == '1'
+    assert 'Opening 10′-9″' in page.locator('#planInk .dim').all_text_contents()
+    assert 'From the sofa' in page.locator('#planFacts').text_content()
+    assert 'Furniture' in page.locator('#planFacts').text_content()
+    for key,name in [('2','Bedroom'),('3','Furnace'),('4','Storage'),('7','Hall'),('6','Bathroom'),('wet','Bath + laundry')]:
+        room.select_option(key)
+        check(name)
+    page.locator('#planInk [data-room="5"]').tap()
+    check('Laundry')
+    page.locator('#focusBtn').tap()
+    page.evaluate('render()')
+    assert not title.is_visible() and page.locator('#planInk .dim').count() >= 5
+    page.locator('#restoreBtn').tap()
+    # Rotate the phone and widen the window. Desktop panels can also be
+    # open on a breakpoint change, so exercise both desktop fits.
+    room.select_option('0')
+    for width,height in [(760,360),(1440,960),(412,875)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        page.wait_for_function("document.querySelector('#planInk').clientWidth===innerWidth && Math.abs(m.camera().right-m.camera().left)>1")
+        page.locator('#planFit').tap()
+        check('Basement')
+        assert page.locator('#planInk .plan-room').count() == 7
+        if width>900:
+            page.evaluate("""()=>{for(const b of document.querySelectorAll('.topbar [aria-expanded=true]'))b.click()}""")
+            check('Basement')
+            assert 'below' not in page.locator('#planNotes').get_attribute('class')
+            assert '30″' in page.locator('#planInk .dim').all_text_contents()
+    room.select_option('5')
+    page.locator('#mode-orbit').tap()
+    assert room.input_value() == '5' and not page.locator('#planInk').is_visible()
+    assert not title.is_visible() and page.evaluate('m.state()') == initial
+    print('Dimension chains and all 9 plan views, room navigation, fit, units and focus passed.')
+
+
 def check_north_wall(page):
     # The v5 planner could re-save the old 84" common-cut layout with a
     # 1" left return, a 15.5" right return and a wall through the bed.
@@ -78,13 +163,21 @@ def check_north_wall(page):
     page.locator('#mode-orbit').tap()
     page.evaluate('loadLayout(m.state())')
     assert page.evaluate('m.state()') == repaired
-    # User edits and Undo must move the floor with the wall in both directions.
+    # User edits and Undo must move the floor and its dimensions with the wall.
+    page.locator('#roomJump').select_option('2')
+    page.locator('#mode-plan').tap()
     page.evaluate("""()=>{const slider=document.querySelector('#room-fireWall');
       slider.value=143;slider.dispatchEvent(new Event('input'));
       slider.dispatchEvent(new Event('change'))}""")
     page.wait_for_function('bedroomLimit() === 143')
+    assert '143″' in page.locator('#planFacts').text_content()
     page.locator('#undoBtn').tap()
     assert page.evaluate('bedroomLimit()') == 131
+    assert '131″' in page.locator('#planFacts').text_content()
+    page.locator('#roomJump').select_option('1')
+    log = page.evaluate('m.planShot({cx:114,cy:45,scale:1}).log')
+    assert any(row.get('text') == 'Face 6′-11½″' for row in log)
+    page.evaluate('m.endPlanShot()')
     assert page.evaluate('m.state()') == repaired
     # An older site reset could repair the room but leave the chair outside.
     page.evaluate("""()=>{const s=structuredClone(m.state());s.rev=5;
@@ -123,6 +216,7 @@ def run(page, covers):
     # the original appliance coordinates and tile preview checks below.
     assert page.get_by_label('Laundry design',exact=True).input_value()=='fleur'
     assert page.get_by_label('Fleur finish',exact=True).input_value()=='mist'
+    check_plans(page)
     page.get_by_label('Laundry design',exact=True).select_option('original')
     page.evaluate('render()')
     measure = page.evaluate("m.dimensions()")

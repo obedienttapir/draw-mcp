@@ -41,7 +41,7 @@ function initTune() {
 function openTune(tab) {
   if (photo.on) return;
   TV.open = true; if (tab) TV.tab = tab;
-  TV.prev = { left: !$('#leftPanel').classList.contains('collapsed'), right: !$('#rightPanel').classList.contains('collapsed'), mode };
+  TV.prev = { left: !$('#leftPanel').classList.contains('collapsed'), right: !$('#rightPanel').classList.contains('collapsed'), mode, roomKey, shot };
   $('#leftPanel').classList.add('collapsed'); $('#rightPanel').classList.add('collapsed');
   $('#tune').hidden = false; $('#app').classList.add('tuning'); $('#tuneBtn').setAttribute('aria-pressed', 'true');
   select(null);
@@ -56,6 +56,12 @@ function closeTune() {
   $('#tune').hidden = true; $('#app').classList.remove('tuning'); $('#tuneBtn').setAttribute('aria-pressed', 'false');
   if (TV.prev) { $('#leftPanel').classList.toggle('collapsed', !TV.prev.left); $('#rightPanel').classList.toggle('collapsed', !TV.prev.right); }
   disposeTune();
+  if(mode==='plan'){
+    if(TV.prev?.mode==='plan'){
+      roomKey=TV.prev.roomKey;shot=TV.prev.shot;updateHouseNav();
+    }
+    fitPlan();updateLabels();
+  }
   setTimeout(() => { resize(); if (mode === 'plan') fitPlan(); }, 30);
 }
 function tuneTab(k, quiet) {

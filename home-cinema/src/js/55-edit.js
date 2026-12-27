@@ -17,6 +17,10 @@ function setRay(e) {
   ray.setFromCamera(ndc, activeCam);
 }
 function pick() {
+  if(drawing.on){
+    const p=floorPoint();
+    if(p&&!pointInPoly([p.x,-p.z],drawing.data.outline))return null;
+  }
   const hits = ray.intersectObjects([roomGroup, fixturesGroup, itemsGroup], true);
   for (const h of hits) {
     let o = h.object, vis = true;

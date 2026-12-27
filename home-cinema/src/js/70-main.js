@@ -55,6 +55,7 @@ if (window.ResizeObserver) new ResizeObserver(()=>{
  if(cv.width!==Math.floor(stage.clientWidth*pr)||cv.height!==Math.floor(stage.clientHeight*pr))resize();
 }).observe(stage);
 initHouseNav();
+initPlan();
 $('#sizesBtn').onclick=showDimensions;
 if(location.hash==='#alcove'||location.hash==='#sizes'){
  goPreset('alcove',true);
@@ -171,6 +172,7 @@ function frame(now) {
   }
   drawView(activeCam, which);
   labelRenderer.render(scene, activeCam);
+  paintDrawing();
   placeCtx();
   // moving frames: drop their resolution while they're slow, raise it back when there is headroom. Only back-to-back
   // moving frames count (a longer stall is a one-off, e.g. a shader compile); the full frame is never scaled down.
@@ -209,6 +211,7 @@ window.__cinema = {
     if (envDirty) captureEnv();
     drawView(activeCam, 'still');
     labelRenderer.render(scene, activeCam);
+    paintDrawing();
     placeCtx();
     return type ? renderer.domElement.toDataURL(type, q) : '';
   },

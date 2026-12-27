@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 // Exercise the same module fragments used by the offline page, without a WebGL context.
 const source = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
-const code=['00-core','46-laundry-plan','46-laundry-styles','46-laundry-surfaces','47-extra','47-wet','69-rooms','69-sizes','69-laundry-sheet']
+const code=['00-core','46-laundry-plan','46-laundry-styles','46-laundry-surfaces','47-extra','47-wet','49-plan-data','69-rooms','69-sizes','69-laundry-sheet']
   .map(source).join('\n').replace(/^import .*$/gm,'');
 function evaluate(expression) {
   const json=runInNewContext(code+'\nJSON.stringify(('+expression+'))',{
@@ -14,6 +14,48 @@ function evaluate(expression) {
   });
   return JSON.parse(json);
 }
+
+test('each plan uses the finished footprint, including stepped walls and the shared wet rooms',()=>{
+  const data=evaluate("[0,1,2,3,4,5,6,7,'wet'].map(k=>planData(k))");
+  assert.deepEqual(data.map(p=>p.bounds),[
+    [-155,-257,228,185],[0,-126,228,185],[-155,0,-6,131],[37,-234,153,-130],
+    [142,-216,228,0],[-64,-252.5,33,-125],[-155,-257,-47,-125],[-155,-121,25,0],[-155,-257,33,-125]]);
+  for(const {outline,sections} of data){
+    assert.ok(outline.every(([x,y],i)=>x!==outline.at(i-1)[0]||y!==outline.at(i-1)[1]));
+    assert.ok(outline.reduce((sum,[x,y],i)=>sum+outline.at(i-1)[0]*y-outline.at(i-1)[1]*x,0)<0);
+    for(const {rows} of sections)for(const [,value] of rows)assert.doesNotMatch(value,/NaN|undefined/);
+  }
+  assert.deepEqual(data[0].outline.slice(1,9),evaluate('geom().northWall.reverse()'));
+  assert.deepEqual(data[0].rooms.find(r=>r.id===5).size,'8′ 1″ × 10′ 7½″');
+  assert.deepEqual(data[5].outline,evaluate('[laundry.outline[1],...laundry.outline.slice(2,-1).reverse()].map(([x,z])=>[x,-z])'));
+  assert.deepEqual(data[5].sections[1].rows.map(row=>row[1]),['5½″','71¼″','24½″','56¼″','62¾″','24½″','34¼″','103″','37″']);
+  assert.equal(Object.fromEntries(data[5].sections[0].rows)['Floor area'],'67.9 ft²');
+  assert.match(data[5].note,/55½″ and 36½″/);
+  assert.equal(evaluate('planData(0,true).subtitle'),'383″ × 442″ · model span');
+});
+test('plan values follow the room, TV, cabinet design and unit switch without editing the layout',()=>{
+  const {main,cinema,bed,first,fleur,unchanged}=evaluate(`(()=>{
+    state.room.fireWall=143;
+    state.tv.offset=1;
+    state.laundryDesign='';
+    const first=planData(5);
+    state.laundryDesign='fleur';
+    const before=snapshot();
+    return {main:planData(0,true),cinema:planData(1),bed:planData(2),first,fleur:planData(5),unchanged:before===snapshot()};
+  })()`);
+  const values=sheet=>Object.fromEntries(sheet.sections.flatMap(s=>s.rows));
+  assert.equal(values(main).Bedroom,'149″ × 143″');
+  assert.equal(values(bed)['Wall depth'],'143″');
+  assert.equal(values(cinema)['Flat wall'],'95½″');
+  assert.equal(values(cinema)['Side depths'],'42″ / 55″');
+  assert.equal(values(cinema)['45° cuts¹'],'10¼″ / 23¼″');
+  assert.equal(values(cinema)['TV side gaps'],'15¾″ / 13¾″');
+  assert.equal(values(first).Worktop,undefined);
+  assert.equal(values(fleur).Worktop,'69″ × 33½″');
+  assert.equal(values(fleur)['Hamper face'],'12⅞″');
+  assert.equal(values(fleur)['Dress drop'],'68″');
+  assert.ok(unchanged);
+});
 
 test('field measurements keep independent 31¾″ straight walls with two 45° facets',()=>{
   const {bay,tvX}=evaluate('geom()');
