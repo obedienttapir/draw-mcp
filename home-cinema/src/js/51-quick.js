@@ -1,6 +1,6 @@
-// Standard display: one small forward shader for solids, mapped finishes, glass
+// All display settings share a forward shader for solids, mapped finishes, glass
 // and self-lit screens. The full materials stay on the model between draws for
-// picking, GLB export, photos and High quality. There are no per-light variants.
+// picking and GLB export. There are no per-light variants.
 const QV=`
  varying vec3 WP, N, T;
  varying vec2 UV;
@@ -40,7 +40,23 @@ const QF=`
  uniform vec4 base,surface,lit,detail,bay,shell,screen,lamp;
  uniform vec3 emission,fleurPower;
  uniform vec2 grainRepeat;
- uniform float strength,resolve;
+ uniform float strength,resolve,shadowStep;
+ uniform sampler2D overhead;
+ uniform mat4 shadowView;
+ // Filter the depth comparisons instead of blurring the whole scene. A
+ // grazing surface receives less overhead light and needs a larger bias.
+ float castShade(vec3 n){
+   vec3 p=(shadowView*vec4(WP,1.)).xyz*.5+.5;
+   if(any(lessThan(p,vec3(.001)))||any(greaterThan(p,vec3(.999))))return 0.;
+   float z=p.z-.006-.011*(1.-abs(n.y));
+   float shade=0.;
+   for(int i=0;i<8;i++){
+     float a=float(i)*2.39996;
+     vec2 delta=vec2(cos(a),sin(a))*sqrt(float(i)+.5)*shadowStep;
+     shade+=step(texture2D(overhead,p.xy+delta).x,z);
+   }
+   return shade*.125;
+ }
  ${qTone}
  float point(vec3 p,vec3 n,float power){
    float d2=max(dot(p,p),.01);
@@ -140,7 +156,7 @@ const QF=`
            && h<=${(laundry.niche.sill+laundry.niche.height).toFixed(2)}+.01;
          if(x>part || inNiche){
            if(fleurPower.x>.5){
-             // Use the same fixture centres and circuits as the High view.
+             // The two laundry circuits share the model’s actual spot centres.
              // Warm camera adaptation and a low diffuse bounce at the ceiling.
              float energy=0.,best=-1.;
              vec3 delta;
@@ -198,6 +214,18 @@ const QF=`
      light*=1.-.20*edge*(1.-abs(n.y));
      light*=1.-.24*(1.-smoothstep(0.,14.,h))*(1.-max(0.,n.y));
      float matte=polished ? .10 : 1.-.55*metallic;
+     if(shadowStep>0.){
+       float energy=y>0.&&x>0.?lit.x:y< -122.&&x<34.&&fleurPower.x>.5?fleurPower.y:.72;
+       float shade=castShade(n);
+       light*=1.-shade*(.12+.23*clamp(energy,0.,1.))*(.46+.54*max(n.y,0.));
+     }
+     // Opaque pixels use spare alpha to tell the reflection pass how much
+     // light to return. Real opacity is preserved on glass and decals.
+     if(resolve>1.5 && opacity==1.){
+       float shine=gloss*gloss*(.085+.27*metallic+.27*fres);
+       if(h<.45 && n.y>.8)shine=max(shine,.034+.12*fres);
+       opacity=1.-clamp(shine,0.,.38);
+     }
      col=(col*matte+spec)*light+mapCol.rgb*emission;
      col*=strength;
    }
@@ -206,7 +234,8 @@ const QF=`
  }
 `;
 const qBay=new THREE.Vector4(),qShell=new THREE.Vector4(),qScreen=new THREE.Vector4(),qLamp=new THREE.Vector4();
-let qResolve=false;
+let qResolve=0;
+const shadowStep={value:0};
 const whitePixel=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 whitePixel.needsUpdate=true;
 const qFleur=new THREE.Vector3();
@@ -219,6 +248,7 @@ function quickMaterial(m){
   q=new THREE.ShaderMaterial({
     vertexShader:QV,fragmentShader:QF,toneMapped:false,
     uniforms:{base:{value:new THREE.Vector4()},surface:{value:new THREE.Vector4()},
+      overhead:shadowUniform,shadowView:{value:shadowMatrix},shadowStep,
       fleurPower:{value:qFleur},bay:{value:qBay},shell:{value:qShell},screen:{value:qScreen},lamp:{value:qLamp},
       grain:{value:null},grainRepeat:{value:new THREE.Vector2()},resolve:{value:0},img:{value:null},repeatMap:{value:new THREE.Vector2()},lit:{value:qLit},detail:{value:qDetail},
       strength:{value:1},emission:{value:new THREE.Color(0)}}
@@ -232,7 +262,7 @@ function quickMaterial(m){
  q.transparent=m.transparent;q.visible=m.visible;q.depthWrite=m.depthWrite;q.depthTest=m.depthTest;
  q.blending=m.blending;q.side=m.side;q.forceSinglePass=true;
  q.polygonOffset=m.polygonOffset;q.polygonOffsetFactor=m.polygonOffsetFactor;q.polygonOffsetUnits=m.polygonOffsetUnits;
- u.resolve.value=qResolve?1:0;
+ u.resolve.value=m.transparent?Math.min(qResolve,1):qResolve;
  u.grain.value=qResolve&&m.bumpScale>.025&&m.bumpMap||whitePixel;
  u.grainRepeat.value.copy(u.grain.value.repeat).divide(map.repeat);
  u.img.value=map;u.repeatMap.value.copy(map.repeat);
@@ -248,13 +278,14 @@ function qSwap(o){
  const q=Array.isArray(m)?m.map(quickMaterial):quickMaterial(m);
  if(m!==q){qList.push(o,m);o.material=q;}
 }
-function quickDraw(cam,still){
+function quickDraw(cam,still,profile,shadow){
  const L=state.light,r=state.room,G=geom(),lamp=state.items.find(i=>i.type==='floorLamp');
  qBay.set(r.bayLeft,r.bayRight,r.depth,G.mainY);
  qShell.set(r.soffitBottom,r.ceiling,r.beamDepth,r.beamBottom);
  qScreen.set(G.tvX,r.soffitDepth,L.bayPots?1:0,r.width);
  qLamp.set(lamp?.x??-500,lamp?.y??-500,G.westY,G.bay[2][0]-r.bayLeft);
- qResolve=still;
+ qResolve=!still?0:profile===profiles.high&&cam.isPerspectiveCamera?2:1;
+ shadowStep.value=shadow?1.12/shadow:0;
  flameUniforms.uDirect.value=still&&L.bloom?0:1;
  const levels=fleurLevels();
  qFleur.set(laundryDesign()?.joinery?1:0,levels.task,levels.entry);
@@ -263,7 +294,7 @@ function quickDraw(cam,still){
  qTick++;
  try{
    world.traverseVisible(qSwap);
-   withLaundryMirror(cam,still,()=>still?finishView(cam):renderer.render(scene,cam));
+   withLaundryMirror(cam,still,profile,()=>still?finishView(cam,profile):renderer.render(scene,cam));
  }
  finally{
    for(let i=0;i<qList.length;i+=2)qList[i].material=qList[i+1];

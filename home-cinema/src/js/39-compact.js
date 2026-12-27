@@ -5,7 +5,7 @@ const cornerPatterns=new Map();
 function partGeometry(w,h,d,r=1.5,segments=3){
  const rad=Math.min(r,w*.5-.01,h*.5-.01,d*.5-.01);
  if(rad<.04||!segments)return new THREE.BoxGeometry(w,h,d);
- const seg=isFast()?Math.min(segments,rad<.43?1:rad>1.7?3:2):segments;
+ const seg=Math.min(segments,rad<.43?1:rad>1.7?3:2);
  let t=cornerPatterns.get(seg);
  if(!t){
   const grid=2*seg+1,g=new THREE.BoxGeometry(1,1,1,grid,grid,grid),p=g.attributes.position.array,n=g.attributes.normal.array,j=g.index.array;

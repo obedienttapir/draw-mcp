@@ -58,7 +58,7 @@ function laundryMirror(parent,m,fit){
 // plane rejects the rear wall, and UVs on the glass mask the curved top.
 // Share a single target across finishes and skip it outside the sightline.
 let mirrorPass;
-function withLaundryMirror(cam,still,draw){
+function withLaundryMirror(cam,still,profile,draw){
   const mirror=FX.laundry?.mirror;
   if(!mirror?.g.visible||!cam.isPerspectiveCamera||!house.visible)return draw();
   const {x,width:w,height:h,bottom,depth}=mirror.fit;
@@ -75,7 +75,8 @@ function withLaundryMirror(cam,still,draw){
     mirrorPass={rt,silver,view:new THREE.PerspectiveCamera()};
   }
   const {rt,silver,view}=mirrorPass;
-  const size=still?Math.min(2048,Math.max(640,renderer.domElement.height)):384;
+  const maxSize=photo.busy||forcePR?2048:profile.mirror;
+  const size=still?Math.min(maxSize,Math.max(512,renderer.domElement.height)):288;
   rt.setSize(Math.round(size*w/h),size);
   view.position.set(eye.x,eye.y,z+d);
   view.near=d;view.far=d+300;

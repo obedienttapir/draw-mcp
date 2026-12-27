@@ -115,6 +115,13 @@ function renderFurnish() {
 
 function renderLighting() {
   const root = $('#tab-light'), L = state.light; root.replaceChildren();
+  const modes=h('div',{class:'chips graphics',role:'group','aria-label':'Display quality'});
+  for(const [key,profile] of Object.entries(profiles)){
+    modes.append(h('button',{class:'chip','data-quality':key,'aria-pressed':String(quality===key),onclick:()=>setQuality(key)},profile.name));
+  }
+  root.append(group('Display quality',modes,
+    h('p',{id:'graphicsHint',class:'note','aria-live':'polite'},profiles[quality].hint),
+    h('p',{class:'note'},'Detail adjusts while you move and sharpens when you stop. Saved on this device.')));
   root.append(group('Scene', chips('Lighting scene', Object.entries(SCENES).map(([k, s]) => [k, s.label]), L.scene, (v) => { applyScene(v); renderLighting(); })));
   root.append(group('Dimmers',
     slider('potDim', 'Pot lights', 0, 1, 0.01, L.pots, (v) => `${Math.round(v * 100)}%`, (v) => { L.pots = v; L.scene = 'custom'; updateLighting(); }),
@@ -129,15 +136,7 @@ function renderLighting() {
     state.tv.screen ? toggle('screenDownOn', 'Projector screen down', L.screenDown, (v) => { L.screenDown = v; updateLighting(); updateLabels(); renderInspector(); }) : null,
     toggle('bloomOn', 'Glow effect', L.bloom, (v) => { L.bloom = v; invalidate(3); }),
     h('p', { class: 'note' }, 'Movie dims the pots and leaves a little LED glow around the TV alcove to ease eye strain.')));
-  // display quality is a device preference, kept out of layouts and undo
-  const q = h('div', { class: 'chips', role: 'group', 'aria-label': 'Display quality' });
-  for (const [val, text] of [['fast', 'Standard'], ['high', 'High']]) {
-    q.append(h('button', { class: 'chip', 'aria-pressed': String(quality === val), onclick: () => { if (quality !== val) setQuality(val); } }, text));
-  }
-  root.append(group('Display', q, h('p', { class: 'note' }, isFast()
-    ? 'Standard uses warm cove lighting, material detail, soft contact shadows and glow. High adds light reflections and cast shadows.'
-    : 'High uses individual ceiling lights, area lighting and glow. Standard uses less battery.'),
-    h('p', { class: 'note' }, phone?'Your choice is saved in this browser. Detail adapts while you move.':'While you move, detail adapts to keep the view responsive.')));
+
 }
 
 // one-click fireplace wall combinations: windows + surround + slats

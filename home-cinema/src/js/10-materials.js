@@ -19,7 +19,7 @@ function canvasTex(cv, srgb = true, rep = [1, 1]) {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rep[0], rep[1]);
-  t.anisotropy = isFast()?4:8;
+  t.anisotropy = 4;
   return t;
 }
 // Offscreen image sources are CPU authored. Avoid a GPU-to-CPU sync when they
@@ -32,7 +32,7 @@ function mkCanvas(w, h) {
 
 /** Wood: planks (floor) or one long board face (slats). Grain runs along canvas Y. */
 function woodCanvas({ base, grain, plankCols = 0, plankRows = 0, seed = 7, size = 1024, vary = 0.22 }) {
-  const res=isFast()?(plankRows?768:288):size;
+  const res=Math.min(size,plankRows?768:384);
   const cv=mkCanvas(res,res),g=cv.getContext('2d'),r=rng(seed);g.scale(res/size,res/size);
   g.fillStyle = base; g.fillRect(0, 0, size, size);
   const cols = Math.max(1, plankCols), colW = size / cols;
@@ -100,7 +100,7 @@ function noiseCanvas(size, { base = '#808080', amp = 40, blobs = 0, seed = 3, do
 
 function rugCanvas(color, pattern, seed = 11, color2 = null) {
   const size = 512, shag = pattern === 'shag', jute = pattern === 'jute';
-  const cv = noiseCanvas(isFast()?256:size, { base: color, amp: shag ? 60 : jute ? 46 : 26, seed }), g = cv.getContext('2d');
+  const cv = noiseCanvas(Math.min(size,256), { base: color, amp: shag ? 60 : jute ? 46 : 26, seed }), g = cv.getContext('2d');
   g.scale(cv.width/size,cv.height/size);
   const r = rng(seed + 1), light = css(shade(color, 0.22)), dark = css(shade(color, -0.25)), second = color2 || css(shade(color, -0.4));
   if (pattern === 'vintage') {
@@ -157,7 +157,7 @@ function rugCanvas(color, pattern, seed = 11, color2 = null) {
 
 /** Dark porcelain slab with soft white veining. */
 function stoneCanvas() {
-  const size = isFast()?256:512, cv = noiseCanvas(size, { base: '#2c2926', amp: 14, seed: 61 }), g = cv.getContext('2d'), r = rng(62);
+  const size = 256, cv = noiseCanvas(size, { base: '#2c2926', amp: 14, seed: 61 }), g = cv.getContext('2d'), r = rng(62);
   for (let i = 0; i < 16; i++) {
     g.strokeStyle = `rgba(232,226,214,${0.08 + r() * 0.22})`; g.lineWidth = 0.6 + r() * 2.4;
     g.beginPath(); let x = -20, y = r() * size; g.moveTo(x, y);
@@ -369,7 +369,6 @@ function cached(key, make) { return _texCache[key] || (_texCache[key] = make());
 
 function applyFinishes() {
   const f = state.finish;
-  if (typeof markEnvDirty === 'function') markEnvDirty();
   M.wall.color.set(f.wall);
   M.trim.color.set(f.wall);                                                  // baseboards are painted to match the walls (satin)
   M.ceiling.color.set(f.ceiling || SHOJI_WHITE); M.bulkhead.color.set(f.ceiling || SHOJI_WHITE);

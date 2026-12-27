@@ -253,6 +253,8 @@ def run(page, covers):
     page.set_content((root/'index.html').read_text(encoding='utf-8'))
     page.wait_for_function('window.__cinema && __cinema.frames()>0 && __cinema.idle()')
     assert page.locator('#roomJump').input_value() == '5'
+    assert page.evaluate("__cinema.quality()==='fast'")
+    assert page.locator('#stage canvas').evaluate('cv=>0<cv.width*cv.height && cv.width*cv.height<=1100000')
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.evaluate('window.m=__cinema;m.pause(true);m.pixelRatio(1)')
     if covers:

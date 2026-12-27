@@ -399,18 +399,12 @@ function buildTV() {
   _still = _still || movieStill();
   const screenMat = new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.12, metalness: 0.5, emissiveMap: _still, emissive: '#000000' });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(w, h), screenMat); screen.position.z = 0.56; g.add(screen);
-  let glow;
-  if (isFast()) { glow = new THREE.PointLight('#9fb4ff', 0, 0, 2); glow.position.set(0, 0, 26); }
-  else { glow = new THREE.RectAreaLight('#9fb4ff', 0, w, h); glow.position.set(0, 0, 0.7); glow.lookAt(new THREE.Vector3(0, 0, 10)); }
-  g.add(glow);
-  // 6500K bias light: an LED strip on the back of the TV washing the wall (RectAreaLight emits along -Z = toward the wall)
-  const bias = isFast() ? null : new THREE.RectAreaLight('#dfe8ff', 0, w * 0.9, h * 0.85);   // fast mode: halo only
-  if (bias) { bias.position.set(0, 0, -0.7); g.add(bias); }
+  // The halo and the forward shader share the 6500 K bias control.
   const haloMat = new THREE.MeshBasicMaterial({ map: TEX.halo, color: '#dfe8ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.45, h * 1.7), haloMat); halo.position.z = -0.75; g.add(halo);
   g.position.copy(P(G.tvX + t.offset, state.room.depth - face - 1.6, t.center));
   fixturesGroup.add(g);
-  FX.tv = { group: g, screenMat, glow, bias, halo, w, h };
+  FX.tv = { group: g, screenMat, halo, w, h };
 }
 
 function buildFixtures() {
@@ -537,9 +531,6 @@ function buildScreen() {
   const bar = new THREE.Mesh(new THREE.BoxGeometry(d.w + 5, 1.2, 1), M.black);
   bar.position.y = -(top - 0.9 - imgBot) - 3; sheet.add(bar);
   g.add(sheet);
-  let glow;
-  if (isFast()) { glow = new THREE.PointLight('#ffd7b0', 0, 0, 2); glow.position.copy(P(G.tvX, d.y - 30, d.centre)); g.add(glow); }
-  else { glow = new THREE.RectAreaLight('#ffd7b0', 0, d.w, d.h); glow.position.copy(P(G.tvX, d.y - 0.5, d.centre)); g.add(glow); glow.lookAt(P(G.tvX, d.y - 20, d.centre)); }
   // ceiling projector, roughly 1.4 x image width away
   const throwY = d.y - 1.4 * d.w;
   const proj = new THREE.Mesh(new RoundedBoxGeometry(14, 5, 13, 2, 1.2), new THREE.MeshStandardMaterial({ color: '#1d1c1b', roughness: 0.4 }));
@@ -552,5 +543,5 @@ function buildScreen() {
   fixturesGroup.add(g);
   const down = state.light.screenDown ? 1 : 0.02;
   sheet.scale.y = down;
-  FX.screen = { group: g, sheet, mat, glow, cur: down, ceilingKit };
+  FX.screen = { group: g, sheet, mat, cur: down, ceilingKit };
 }

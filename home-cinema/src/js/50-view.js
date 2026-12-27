@@ -11,18 +11,7 @@ const renderer = (() => {
  }
 })();
 let forcePR = 0;                                   // set by the render hook for print artwork
-function pixelRatio() {
-  if (forcePR) return forcePR;
-  const d = window.devicePixelRatio || 1;
-  return isFast() ? Math.min(d, 1) * dprScale : Math.min(d, 2);
-}
-renderer.setPixelRatio(pixelRatio());
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-// soft shadows (PCF: 5 filtered Vogel-disk taps) that don't depend on the camera: drawn once when something
-// changes (markShadowsDirty), never per frame while you orbit
-renderer.shadowMap.enabled = !isFast();
-renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.shadowMap.autoUpdate = false;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
@@ -30,7 +19,6 @@ renderer.domElement.tabIndex = 0;
 renderer.domElement.setAttribute('aria-label', '3D view of the basement');
 
 scene.background = new THREE.Color('#120f0c');
-let pmrem = null;   // turns the captured room (52-render) into the scene's light
 
 const labelRenderer = new CSS2DRenderer({ element: $('#labels') });
 

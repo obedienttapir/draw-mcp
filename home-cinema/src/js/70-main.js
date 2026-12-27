@@ -27,8 +27,6 @@ if(brickView){
 }
 initControls();
 
-initPipeline();                                       // composers: quick frames while moving, full frames when still (52-render)
-
 rebuildAll();
 initTabs(); initCodeDialog(); initPanels(); initStyleUI(); initSheet(); initDirect(); initPhoto(); initTune(); refreshPanels();
 
@@ -48,9 +46,9 @@ $$('#walkpad button').forEach((b) => {
 
 function resize() {
   const w = Math.max(1, stage.clientWidth), hgt = Math.max(1, stage.clientHeight);
-  const pr=openingFrame&&isFast()?movePR():stillPR();
+  const pr=openingFrame||inputMotion?movePR():stillPR();
   if(renderer.domElement.width!==Math.floor(w*pr)||renderer.domElement.height!==Math.floor(hgt*pr)||renderer.getPixelRatio()!==pr){
-    renderer.setDrawingBufferSize(w,hgt,pr);sizePipeline();
+    renderer.setDrawingBufferSize(w,hgt,pr);
   }
   labelRenderer.setSize(w,hgt);
   camera.aspect=w/hgt;
@@ -66,10 +64,14 @@ function resize() {
   invalidate(2);
 }
 resize();
-window.addEventListener('resize', resize);
+function resizeViewport(){
+  inputMotion=true;
+  resize();
+}
+window.addEventListener('resize', resizeViewport);
 if (window.ResizeObserver) new ResizeObserver(()=>{
  const pr=renderer.getPixelRatio(),cv=renderer.domElement;
- if(cv.width!==Math.floor(stage.clientWidth*pr)||cv.height!==Math.floor(stage.clientHeight*pr))resize();
+ if(cv.width!==Math.floor(stage.clientWidth*pr)||cv.height!==Math.floor(stage.clientHeight*pr))resizeViewport();
 }).observe(stage);
 initHouseNav();
 initPlan();
@@ -86,20 +88,24 @@ else {
   if(location.hash==='#designs')compareLaundry();
 }
 
-/** Switch display quality; lights are rebuilt for the chosen path. */
-function setQuality(q) {
-  quality = q === 'high' ? 'high' : 'fast';
-  try { localStorage.setItem(phone?QUALITY_KEY+'-touch':QUALITY_KEY,quality); } catch (e) { /* preference stays for this visit */ }
-  dprScale = 1; moveScale = 1;
-  if(isFast())scene.environment=null;
-  initPipeline();renderer.shadowMap.enabled=!isFast();
-  $('#app').classList.toggle('fast', isFast());
-  buildFixtures(); buildLights(); updateLighting(); drawOutline(); updateLabels(); resize(); renderLighting(); markEnvDirty(0);
-  toast(isFast() ? 'Standard: smooth on phones and laptops' : 'High: every light fitting, soft area light and glow');
+// A mode change only adjusts the frame budget and shading uniforms.
+// Never rebuild the room, recompile its materials or modify a saved layout.
+function setQuality(value) {
+  const next=displayQuality(value);
+  if(quality===next)return;
+  quality=next;
+  try { localStorage.setItem(qualityKey,quality); } catch { /* private browsing */ }
+  if(!profiles[quality].shadow)releaseShadow();
+  // Preserve keyboard focus and scroll position on the lighting panel.
+  for(const button of $$('#tab-light [data-quality]')){
+    button.setAttribute('aria-pressed',String(button.dataset.quality===quality));
+  }
+  $('#graphicsHint').textContent=profiles[quality].hint;
+  invalidate(1);
+  toast(profiles[quality].name+' graphics');
 }
-$('#app').classList.toggle('fast', isFast());
 
-let ghosted = null;
+let ghosted=null;
 function ghostBulkheads(on) {
   if (ghosted === on) return;
   ghosted = on;
@@ -115,7 +121,11 @@ for(const name of ['pointerup','pointercancel','lostpointercapture']){
 }
 window.addEventListener('blur',()=>gestureIds.clear());
 for(const ev of ['wheel','keydown','keyup','change','click']){
-  window.addEventListener(ev,e=>{if(!e.target.closest?.('dialog'))invalidate(1);},{passive:true,capture:true});
+  window.addEventListener(ev,e=>{
+    // Opening a panel or switching tabs changes the DOM only. Plan refits
+    // and actual edits invalidate their own view.
+    if(!e.target.closest?.('dialog,#toggleLeft,#toggleRight,[data-tab],[data-quality]'))invalidate(1);
+  },{passive:true,capture:true});
 }
 window.addEventListener('input',e=>{if(e.target.type==='range')inputMotion=true;invalidate(1)},{passive:true,capture:true});
 window.addEventListener('pointermove',e=>{if(walk.dragging||drag?.moved||rot?.moved)invalidate(1)},{passive:true,capture:true});
@@ -133,12 +143,35 @@ function fireInView() { if(roomKey!==1&&mode!=='walk')return false;
 let lastFlame = -1, lastRaf = 0, drewLast = false, slowScore = 0, fastFrames = 0, lastScale = 0, paused = false;
 let settlingFirstFrame=false;
 let moveUntil = 0, lastWasMove = false, lastWasStill = false, stillSlow = false, lastDragShadow = 0;
-function sizeMove() { if(isFast()||!PIPE)return; const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight); PIPE.move.c.setPixelRatio(movePR()); PIPE.move.c.setSize(w, h); }
+// Look at the frame following actual GPU work. Idle time and background
+// tabs must not count against the budget. Let resolution recover gradually.
+let slowStills=0,fastStills=0;
+function adaptPixels(gap,now){
+  if(!drewLast||forcePR||photo.busy||document.hidden||gap<=0)return;
+  if(lastWasStill){
+    stillSlow=gap>70;
+    if(gap>125){slowStills++;fastStills=0;}
+    else if(gap<42){fastStills++;slowStills=0;}
+    if(slowStills>=2){stillScale=Math.max(.68,stillScale*.86);slowStills=0;}
+    if(fastStills>=6){stillScale=Math.min(1,stillScale*1.08);fastStills=0;}
+  }else if(lastWasMove){
+    if(gap>34){slowScore+=Math.min(4,gap/34);fastFrames=0;}
+    else if(gap<21){fastFrames++;slowScore=0;}
+    if(slowScore>=6&&now-lastScale>260){
+      moveScale=Math.max(.4,moveScale*.78);slowScore=0;lastScale=now;
+    }else if(fastFrames>36&&now-lastScale>1200){
+      moveScale=Math.min(1,moveScale*1.12);fastFrames=0;lastScale=now;
+    }
+  }
+}
 function frame(now) {
   requestAnimationFrame(frame);
-  if (paused || document.getElementById('dimensions')?.open && !openingFrame) return;                                 // batch rendering: frames are drawn only by capture()
+  if (paused || photo.busy || document.hidden || (!openingFrame && $('#dimensions')?.open)) {
+    drewLast=false;
+    return;
+  }
   const rafGap = now - lastRaf; lastRaf = now;
-  if (lastWasStill) stillSlow = rafGap > 70;          // how long the GPU took over the last full frame (any length counts)
+  adaptPixels(rafGap,now);
   clock.update(now);
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.getElapsed();
   let active = false, moving = false;                 // moving: the view or a piece is changing (quick frames)
@@ -149,21 +182,21 @@ function frame(now) {
     if ((mode === 'plan' ? planControls : controls).update()) moving = true;   // true while moving or easing
   }
   if (drag?.moved || rot?.moved) { moving = true; if (now - lastDragShadow > 200) { lastDragShadow = now; markShadowsDirty(); } }
-  if (moving||inputMotion) { moveUntil=now+(phone?110:160);active=true;inputMotion=false; }
-  // A real, interactive first frame, then do the single high-density pass.
-  const inMove = settlingFirstFrame || now < moveUntil || (gestureIds.size>0&&lastWasMove) || (openingFrame && isFast() && !forcePR);
+  if (moving||inputMotion) { moveUntil=now+(phone?125:185);active=true;inputMotion=false; }
+
   photoCamera();                                      // photo mode: level camera, lens, frame-centred projection
   if (FX.screen) {                                    // motorised screen rolls down / up
     const target = state.light.screenDown ? 1 : 0.02;
     if (Math.abs(FX.screen.cur - target) > 0.001) {
       FX.screen.cur += Math.sign(target - FX.screen.cur) * Math.min(Math.abs(target - FX.screen.cur), dt * 0.5);
-      FX.screen.sheet.scale.y = FX.screen.cur; active = true;
+      FX.screen.sheet.scale.y = FX.screen.cur; active = true;moveUntil=now+150;
     }
   }
+  const inMove=settlingFirstFrame||now<moveUntil||(gestureIds.size>0&&lastWasMove)||(openingFrame&&!forcePR);
   // the flame animates only while it is on screen: with the quick frames while you move, and at a gentle rate on the
   // full-quality picture when you stop (slower still if the device takes long to draw a full frame)
   // (a device that takes long over a full frame keeps the flame still until you move again: no work while idle)
-  const flameDt = inMove ? 1 / 30 : stillSlow ? Infinity : isFast() ? 1 / 15 : 1 / 12;
+  const flameDt = inMove ? 1 / 30 : stillSlow ? Infinity : 1 / 12;
   if (FX.fire && state.light.fire && (!inMove || moving) && t - lastFlame > flameDt && fireInView()) {
     lastFlame = t;
     flameUniforms.uTime.value = t;
@@ -172,7 +205,6 @@ function frame(now) {
   }
   if (active) invalidate(1);
   if (!inMove && lastWasMove) invalidate(1);          // just stopped: draw the full-quality frame
-  if (envDirty && !inMove) { captureEnv(); invalidate(1); }   // the room's light changed: recapture the bounce
   if (dirty <= 0) { drewLast = false; lastWasStill = false; return; }   // idle: no GPU work at all
   dirty--;
   const above = viewFromAbove(activeCam);
@@ -192,13 +224,6 @@ function frame(now) {
   labelRenderer.render(scene, activeCam);
   paintDrawing();
   placeCtx();
-  // moving frames: drop their resolution while they're slow, raise it back when there is headroom. Only back-to-back
-  // moving frames count (a longer stall is a one-off, e.g. a shader compile); the full frame is never scaled down.
-  if (which === 'move' && lastWasMove && rafGap < 1250) {
-    if (rafGap > 34) { slowScore += Math.min(4, rafGap / 34); fastFrames = 0; } else if (rafGap < 20) { fastFrames++; slowScore = 0; }
-    if (slowScore > 6 && moveScale > 0.35 && now - lastScale > 350) { moveScale = Math.max(0.35, moveScale * 0.8); slowScore = 0; lastScale = now; sizeMove(); }
-    else if (fastFrames > 40 && moveScale < 1 && now - lastScale > 1200) { moveScale = Math.min(1, moveScale * 1.12); fastFrames = 0; lastScale = now; sizeMove(); }
-  }
   lastWasMove = which === 'move'; lastWasStill = which === 'still';
   dirty = 0;                   // one full frame shows the change; redrawing it again adds nothing
   drewLast = true;
@@ -226,7 +251,7 @@ window.__cinema = {
     if (FX.screen) FX.screen.ceilingKit.visible = mode !== 'plan' && !above;
     ghostBulkheads(mode === 'plan' || above);
     activeCam.updateMatrixWorld();
-    if (envDirty) captureEnv();
+    livePixels(false);
     drawView(activeCam, 'still');
     labelRenderer.render(scene, activeCam);
     paintDrawing();
@@ -241,8 +266,8 @@ window.__cinema = {
   },
   tune: { solve: (cb) => acSolve(cb), analyse: () => assess(), plan: () => buildPlan(), optimise: (o) => optimiseSubs(o), presets: () => subPresets(), compare: (c) => compareConfigs(c),
     layout: (k) => tuneLayout(k), rt: () => rtModel(), seats: () => acSeats(), cands: () => subCandidates(), apply: (s) => applySubConfig(s), ctx: () => bassCtx(), S: () => ACS },
-  idle: () => dirty<=0 && !envDirty && !lastWasMove && !inputMotion, frames: () => renderer.info.render.frame,
-  perf: () => ({ moveScale, movePR: movePR(), stillPR: stillPR(), slowScore, fastFrames, stillSlow, rafGap: performance.now() - lastRaf }), fireInView: () => !!FX.fire && fireInView(), camera: () => activeCam,
+  idle: () => dirty<=0 && !lastWasMove && !inputMotion, frames: () => renderer.info.render.frame,
+  perf: () => ({ moveScale, stillScale, shadowBuilds, shadowSize:shadowPass?.stamp?shadowPass.rt.width:0, programs:renderer.info.programs.length, textures:renderer.info.memory.textures, movePR: movePR(), stillPR: stillPR(), slowScore, fastFrames, stillSlow, rafGap: performance.now() - lastRaf }), fireInView: () => !!FX.fire && fireInView(), camera: () => activeCam,
   view(px, py, pz, tx, ty, tz, fov = 50) { tween = null; camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(P(px, py, pz)); controls.target.copy(P(tx, ty, tz)); controls.update(); invalidate(3); },
   settle() { if (FX.screen) { FX.screen.cur = state.light.screenDown ? 1 : 0.02; FX.screen.sheet.scale.y = FX.screen.cur; } invalidate(3); },
   /** Print artwork: a top-down plan at an explicit frame (plan inches per CSS px, centre) on a paper colour, without the

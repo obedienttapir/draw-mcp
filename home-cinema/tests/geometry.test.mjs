@@ -479,3 +479,39 @@ test('The Brick is the starter sofa, while saved and imported seating stays in p
   assert.deepEqual(result.after,result.before);
   assert.equal(result.imported,'sectional');
 });
+
+test('graphics defaults are device-specific and saved modes remain valid',()=>{
+  const {desktop,touch,unchanged}=evaluate(`(()=>{
+    const before=snapshot(),values=[null,'fast','balanced','high','bad','toString','__proto__'];
+    const keys=touch=>values.map(v=>displayQuality(v,touch));
+    return {desktop:keys(false),touch:keys(true),unchanged:snapshot()===before};
+  })()`);
+  assert.deepEqual(desktop,['balanced','fast','balanced','high','balanced','balanced','balanced']);
+  assert.deepEqual(touch,['fast','fast','balanced','high','fast','fast','fast']);
+  assert.ok(unchanged);
+});
+
+test('4K, high-DPI and ultrawide live views respect the per-mode and motion budgets',()=>{
+  const sizes=evaluate(`Object.keys(profiles).map(k=>{
+    const area=(w,h,dpr,touch,move,scale=1,limit=8192)=>{
+      const ratio=displayRatio(k,w,h,dpr,touch,move,scale,limit);
+      return [Math.floor(w*ratio),Math.floor(h*ratio)];
+    };
+    return {desktop:area(3840,2160,2,false,false),moving:area(3840,2160,2,false,true),
+      touch:area(1024,1366,3,true,false),touchMove:area(1024,1366,3,true,true),
+      wide:area(12000,120,2,false,false,1,4096),small:area(720,480,1,false,false,.68),
+      slow:area(3840,2160,2,false,false,.68),fast:area(3840,2160,2,false,true,.4)};
+  })`);
+  const pixels=([width,height])=>width*height;
+  for(const [i,s] of sizes.entries()){
+    const budgets={desktop:[1350000,2073600,3200000][i],moving:600000,touch:[1100000,1370000,1750000][i],touchMove:380000};
+    for(const [view,limit] of Object.entries(budgets)){
+      const count=pixels(s[view]);
+      assert.ok(count<=limit && count>.99*limit,view+' '+i+' rendered '+count);
+    }
+    assert.equal(s.wide[0],4096);
+    assert.ok(s.small[0]>=720 && s.small[1]>=480);
+    assert.ok(pixels(s.slow)<pixels(s.desktop) && pixels(s.slow)>pixels(s.moving));
+    assert.ok(pixels(s.fast)<pixels(s.moving));
+  }
+});

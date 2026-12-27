@@ -143,7 +143,6 @@ async function renderThumbs(view, onEach) {
     for (const id of SET_IDS) {
       if (job !== thumbJob) break;                           // a newer request took over
       previewSetId = id; buildAllItems(); updateLighting();
-      if (envDirty) captureEnv();
       camera.aspect = W / H; camera.updateProjectionMatrix();
       camera.position.copy(pose.pos); camera.up.set(0, 1, 0); camera.lookAt(pose.target); camera.updateMatrixWorld();
       const above = viewFromAbove(camera);

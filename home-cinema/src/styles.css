@@ -38,19 +38,20 @@ button { cursor: pointer; }
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap; pointer-events: none; z-index: 5;
 }
 .topbar > * { pointer-events: auto; }
-.brand { display: flex; flex-direction: column; gap: 1px; padding: 6px 14px 7px; background: var(--panel);
-  border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(10px); min-width: 0; }
+/* Solid controls avoid re-blurring the scene on every camera move. */
+.brand { display: flex; flex-direction: column; gap: 1px; padding: 6px 14px 7px; background: var(--panel-solid);
+  border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
 .brand .mark { font-family: var(--font-mark); font-size: 21px; letter-spacing: 0.06em; line-height: 1.1; }
 .brand .sub { font-family: var(--font-num); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
-.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
-  padding: 3px; gap: 2px; backdrop-filter: blur(10px); }
+.seg { display: inline-flex; background: var(--panel-solid); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 3px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 7px 12px; border-radius: 7px; color: var(--muted);
   font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; }
 .seg button:hover { color: var(--fg); background: rgba(255,255,255,0.04); }
 .seg button[aria-pressed="true"], .seg button.on { background: var(--brass-dim); color: var(--brass); }
 .spacer { flex: 1; }
-.iconbtn { border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); padding: 8px 12px;
-  color: var(--fg); backdrop-filter: blur(10px); white-space: nowrap; }
+.iconbtn { border: 1px solid var(--line); background: var(--panel-solid); border-radius: var(--r); padding: 8px 12px;
+  color: var(--fg); white-space: nowrap; }
 .iconbtn:hover { border-color: var(--line-strong); }
 .iconbtn:disabled { opacity: 0.4; cursor: default; }
 .only-narrow { display: none; }
@@ -58,7 +59,7 @@ button { cursor: pointer; }
 /* ---------- panels ---------- */
 .panel {
   position: absolute; top: 84px; bottom: 76px; width: 300px; z-index: 4;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px);
+  background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px;
   display: flex; flex-direction: column; overflow: hidden;
 }
 .panel.left { left: var(--gutter-l); }
@@ -92,6 +93,7 @@ select { width: 100%; background: var(--panel-solid); border: 1px solid var(--li
 .swatch { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-strong); padding: 0; position: relative; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel-solid), 0 0 0 4px var(--brass); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips.graphics .chip { flex: 1; padding: 8px 5px; }
 .chip { border: 1px solid var(--line-strong); background: rgba(255,255,255,0.03); border-radius: 999px; padding: 6px 11px; white-space: nowrap; }
 .chip:hover { border-color: var(--brass); }
 .chip[aria-pressed="true"] { background: var(--brass-dim); border-color: var(--brass); color: var(--brass); }
@@ -232,8 +234,6 @@ table.spec tfoot td { border-bottom: 0; background: rgba(255,255,255,0.025); }
 #app.focus .topbar, #app.focus .panel, #app.focus #presets, #app.focus .dock .seg[aria-label="Tools"], #app.focus .hint { display: none !important; }
 .restore { position: absolute; z-index: 6; top: calc(12px + env(safe-area-inset-top, 0px)); right: var(--gutter-r);
   border: 1px solid var(--line-strong); background: rgba(24, 20, 16, 0.72); color: var(--fg); border-radius: 999px; padding: 9px 14px; }
-/* fast display: no backdrop blur over the canvas (it is re-blurred on every frame) */
-#app.fast .panel, #app.fast .seg, #app.fast .brand, #app.fast .iconbtn { backdrop-filter: none; background: var(--panel-solid); }
 .toast { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 9; background: var(--panel-solid);
   border: 1px solid var(--brass); color: var(--fg); padding: 8px 14px; border-radius: 999px; font-size: 12.5px;
   opacity: 0; transition: opacity .25s; pointer-events: none; }
@@ -469,8 +469,7 @@ select.ph-pill { padding-right: 8px; width: auto; flex: none; }
   padding: 2px 9px; border-radius: 999px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
 .ctx-row { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 16px;
-  background: rgba(28, 24, 20, 0.82); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+  background: var(--panel-solid); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05); }
 .ctx-row::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg);
   background: rgba(28, 24, 20, 0.92); border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 .ctx-b { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 42px; height: 42px; padding: 0 10px;
@@ -502,7 +501,6 @@ select.ph-pill { padding-right: 8px; width: auto; flex: none; }
   font-weight: 600; padding: 7px 12px; }
 .snack button:active { transform: scale(0.95); }
 #app.focus .ctx, #app.photo .ctx, #app.photo .snack, #app.photo .ctx-chip { display: none !important; }
-#app.fast .ctx-row { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--panel-solid); }
 
 /* ---------- cinema tuning studio ---------- */
 .tune { position: absolute; z-index: 5; top: 84px; bottom: 16px; right: var(--gutter-r); width: min(620px, calc(100% - 420px));

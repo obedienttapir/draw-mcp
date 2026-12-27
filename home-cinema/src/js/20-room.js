@@ -11,7 +11,7 @@ const itemsGroup = new THREE.Group(); world.add(itemsGroup);
 const lightsGroup = new THREE.Group(); world.add(lightsGroup);
 const helpersGroup = new THREE.Group(); world.add(helpersGroup);
 const labelsGroup = new THREE.Group(); world.add(labelsGroup);
-const FX = { pots: [], leds: [], ledMeshes: [], fire: null, tv: null, transomGlow: [], bulkheads: [], ceiling: null, floor: null };
+const FX = { pots: [], ledMeshes: [], fire: null, tv: null, transomGlow: [], bulkheads: [], ceiling: null, floor: null };
 const WALL_T = 6;
 const CAP_MAT = new THREE.MeshBasicMaterial({ color: '#0f0d0b' });
 

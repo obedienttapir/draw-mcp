@@ -5,26 +5,46 @@
 // ===================================================================
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const DEG = Math.PI / 180;
 const LUX = 1550;            // candela scale: physical lights tuned in metres, world is in inches
 const STORE_KEY = 'basement-cinema-layout-v1';
 const QUALITY_KEY = 'basement-cinema-quality';
 
-// Display quality is a per-device preference (not part of a layout). Fast is the default:
-// 1x pixel ratio with adaptive scaling, no glow pass, no area lights, a few zone lights.
+// A graphics choice belongs to this browser, never a room or the undo stack.
+// Old Standard (fast) and High preferences keep their meaning.
 const phone=matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<920);
-let quality = (() => { try { return localStorage.getItem(phone?QUALITY_KEY+'-touch':QUALITY_KEY) === 'high' ? 'high' : 'fast'; } catch (e) { return 'fast'; } })();
-const isFast = () => quality !== 'high';
-let dprScale = 1;                       // adaptive resolution factor in fast mode
+const qualityKey=QUALITY_KEY+(phone?'-touch':'');
+const profiles={
+  fast:{name:'Standard',ratio:1, pixels:1350000, touch:1100000, shadow:0, mirror:640, taps:8,
+    hint:'Lightest load. Warm lighting, fabric texture, contact shadows and glow.'},
+  balanced:{name:'Balanced',ratio:1.25, pixels:2073600, touch:1370000, shadow:640, mirror:960, taps:12,
+    hint:'Recommended for integrated graphics. Adds soft cast shadows and smoother edges.'},
+  high:{name:'High',ratio:1.65, pixels:3200000, touch:1750000, shadow:1024, mirror:1536, taps:20,
+    hint:'Finer shadows, sharper edges and room reflections on polished finishes.'},
+};
+function displayQuality(value,touch=phone){
+  return typeof value==='string' && Object.hasOwn(profiles,value) ? value : touch?'fast':'balanced';
+}
+let quality=displayQuality(null);
+try { quality=displayQuality(localStorage.getItem(qualityKey)); } catch { /* private browsing */ }
+
+// Live resolution is bounded by the total pixels, even on a 4K monitor at
+// 200% scaling. The plan dimensions and controls are full-resolution DOM/SVG.
+// Explicit photos, print captures and the benchmark hook have their own size.
+function displayRatio(key,width,height,dpr,touch,moving,scale,limit){
+  const spec=profiles[key],pixels=moving?(touch?380000:600000):(touch?spec.touch:spec.pixels);
+  // Keep small text and patterns legible on phones. High can supersample
+  // the still slightly on 1x displays with headroom.
+  const native=moving?1:touch?Math.min(dpr,1.95):Math.min(Math.max(dpr,key==='high'?1.15:1),spec.ratio);
+  // Reduce the still pixel budget only when the viewport needs it. A small
+  // window already below that budget should stay sharp on a slow machine.
+  const budget=Math.sqrt(pixels/(width*height))*scale;
+  return Math.min(moving?native*scale:native,budget,limit/Math.max(width,height));
+}
+
 // Render on demand: frames are drawn only while something changes or animates.
 let dirty = 3;
 function invalidate(n = 2) { dirty = Math.max(dirty, n); }

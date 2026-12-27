@@ -132,11 +132,7 @@ async function takePhoto() {
   const a = photoAspect(), cap = Math.min(renderer.capabilities.maxTextureSize || 4096, 8192);
   const long = Math.min(PHOTO_RES[photo.res] || 3072, cap);
   const W = Math.round(a >= 1 ? long : long * a), H = Math.round(a >= 1 ? long / a : long);
-  const tempHQ = photo.hq && isFast();
-  const keepQ = quality;
   try {
-    if (tempHQ) { quality = 'high'; buildFixtures(); buildLights(); updateLighting(); }
-    if (envDirty || tempHQ) captureEnv();               // High's lights for this shot: bounce light to match
     const vf = frameVFov();
     camera.aspect = W / H; camera.fov = vf / DEG;
     if (photo.shift) camera.setViewOffset(W, H, 0, -photo.shift * H / 2, W, H); else camera.clearViewOffset();
@@ -144,7 +140,7 @@ async function takePhoto() {
     const above = viewFromAbove(camera);
     if (FX.stairwell) FX.stairwell.visible = !above;
     if (FX.screen) FX.screen.ceilingKit.visible = !above;
-    drawStillAt(camera, W, H);
+    drawStillAt(camera, W, H, photo.hq?'high':quality);
     const cv = mkCanvas(W, H); cv.getContext('2d').drawImage(renderer.domElement, 0, 0, W, H);
     const type = photo.fmt === 'png' ? 'image/png' : 'image/jpeg';
     const blob = await new Promise((r) => cv.toBlob(r, type, 0.93));
@@ -153,7 +149,7 @@ async function takePhoto() {
   } catch (err) {
     console.error(err); toast('Could not take the picture');
   } finally {
-    if (tempHQ) { quality = keepQ; buildFixtures(); buildLights(); updateLighting(); }
+    if(!profiles[quality].shadow)releaseShadow();
     resize(); photoCamera(); invalidate(3);
     shutter.classList.remove('busy'); photo.busy = false;
   }
@@ -287,7 +283,7 @@ function photoMenu(kind, anchor) {
       row('Format', chip('JPEG', photo.fmt === 'jpeg', () => { photo.fmt = 'jpeg'; }), chip('PNG', photo.fmt === 'png', () => { photo.fmt = 'png'; })),
       row('Render', chip('High quality', photo.hq, () => { photo.hq = true; }), chip('As on screen', !photo.hq, () => { photo.hq = false; })),
       row('Verticals', chip('Straight', photo.level, () => { photo.level = true; }), chip('Free tilt', !photo.level, () => { photo.level = false; })),
-      h('p', { class: 'note' }, 'High quality adds the glow and the soft area light for the shot only, so the live view stays fast. Long edge: 2K 2048 px, 3K 3072 px, 4K 4096 px. Straight verticals keeps an eye-level camera level and shifts the lens; views steeper than 35° tilt freely.'));
+      h('p', { class: 'note' }, 'High quality uses the finest shadows and reflections for this shot. The live setting stays the same. The long edge is 2048, 3072 or 4096 pixels. Straight verticals keeps an eye-level camera level and shifts the lens. Views steeper than 35° tilt freely.'));
   }
   m.hidden = false;
   const r = anchor.getBoundingClientRect(), app = $('#app').getBoundingClientRect();

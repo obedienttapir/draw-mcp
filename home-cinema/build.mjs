@@ -4,20 +4,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { zipSync } from 'three/addons/libs/fflate.module.js';
-import { RectAreaLightTexturesLib } from 'three/addons/lights/RectAreaLightTexturesLib.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const src = p => readFileSync(join(root, 'src', p), 'utf8');
 const js = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).sort()
   .map(f => '// '+f+'\n'+src('js/' + f)).join('\n');
 
-// Avoid shipping the full-size lookup tables twice on mobile.
-RectAreaLightTexturesLib.init();
-const half = Buffer.concat([RectAreaLightTexturesLib.LTC_HALF_1, RectAreaLightTexturesLib.LTC_HALF_2]
-  .map(tex => Buffer.from(tex.image.data.buffer))).toString('base64');
 const license = readFileSync(join(root,'node_modules/three/LICENSE'),'utf8');
 const {outputFiles} = await build({
-  stdin: { contents: js.replace('__HALF_TABLES__',half), resolveDir: root },
+  stdin: { contents: js, resolveDir: root },
   footer: { js:'/*! '+license+' */' },
   bundle: true, write: false, minify: true, format:'iife', platform:'browser',
 });

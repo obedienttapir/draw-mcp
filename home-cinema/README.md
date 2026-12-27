@@ -163,7 +163,19 @@ Append `#laundry`, `#corner`, `#niche`, `#connections`, `#laundry-sizes`, `#wet`
 
 ### Rendering
 
-Standard uses a single forward shader, cached finishes and batched geometry. Movement adapts to device speed. Once the camera stops, the planner restores full resolution and adds contact shadows and glow. High quality uses individual lights and room reflections. Select the mode under Lighting. Quality is saved separately on touch devices.
+Choose **Design → Lighting → Display quality**. Start with **Balanced** on a PC with integrated graphics. This is the default for a new desktop browser. Touch devices start in **Standard**. The browser remembers each choice separately from your room layout and keeps existing preferences.
+
+| Mode | Detail when you stop moving | Desktop limit | Touch limit |
+| --- | --- | ---: | ---: |
+| Standard | Textured surfaces, contact shadows and optional glow | 1.35 MP | 1.10 MP |
+| Balanced | Adds soft cast shadows and edge smoothing | 2.07 MP | 1.37 MP |
+| High | Finer shadows, higher mirror resolution and reflections on polished surfaces | 3.20 MP | 1.75 MP |
+
+All three modes share the same room, fixtures and materials. Orbit, Walk and dragging use a lighter pass with a ceiling of 600,000 pixels on desktop and 380,000 on touch. The planner reduces resolution further on slow frames and refines the view after movement stops. Controls and plan measurements stay at display resolution.
+
+Balanced and High reuse a single overhead shadow map as you move the camera. High traces short reflections from the visible room and approximates light from outside the frame. The arched laundry mirror has its own perspective view in all three modes.
+
+For detailed stills on a slower PC, keep the live view on Balanced and choose **Photo → Capture settings → High quality**. The shutter renders at your selected size, up to 4096 pixels on the long edge, without changing your live quality preference.
 
 ## Cinema dimensions
 
@@ -232,7 +244,7 @@ Your tape measurements are sliders under **Room › Measured**. The plan and its
 - **Walk** at a seated (3′-6″), eye (5′-0″) or high (6′-0″) camera height.
 - **Viewpoints**: the camera presets plus your own saved shots (**＋ Save this view**), which keep their lens, aspect and position and travel with the layout code.
 - **Light**: exposure (±2 EV; double-tap to reset) and the lighting scene.
-- **Shutter** (or `Space`): renders exactly the frame at 2K, 3K or 4K on the long edge, JPEG or PNG, with no labels or outlines; by default with the glow and soft area light for the shot only, so the live view stays fast.
+- Press **Shutter** or `Space` to save a JPEG or PNG at 2K, 3K or 4K on the long edge. The photo excludes labels and outlines. High quality is enabled by default for photos.
 - **After the shot**: **Share to an app…** (the phone's share sheet: a render or AI app, Photos, Messages), **Download**, **Copy**, and for render apps: **Scene + camera (.glb)**, the whole room and furniture in metres with a glTF camera that matches the shot (Blender, D5, SketchUp, Twinmotion open it with the same framing), and **Camera data** (position, look-at, focal length, sensor, field of view, aspect and the lens shift to set when straight verticals is on).
 - `Esc` or ✕ leaves photo mode; editing is off while it's open, so taps only move the camera.
 
@@ -464,7 +476,9 @@ src/js/47-laundry-*.js  finishes, worktop, board, hanging rails, clothing, basin
 src/js/47-wet.js      shared partition, bathroom and glass shower
 src/js/48-house.js    house shell, door controls and sectionals
 src/js/50-view.js     renderer, cameras, presets, walk mode, plan dimensions, viewing maths
-src/js/52-render.js   rendering: quick/full frames, bounce light, shadows, ambient occlusion, glow
+src/js/51-quick.js    shared forward lighting and materials
+src/js/51-resolve.js  contact shadows, glow, edge smoothing and reflections
+src/js/52-render.js   live resolution, shadow cache and still captures
 src/js/55-edit.js     picking, dragging, measuring, keyboard
 src/js/56-direct.js   direct editing: floating toolbar, turning ring, live wall distances and snap, undo snackbar
 src/js/57-collide.js  footprints, walls and obstacles: keeps furniture on the floor and wall pieces on walls
@@ -493,6 +507,6 @@ npm run build
 npm test
 ```
 
-For the optional browser checks, install Python Playwright and Chromium, then run `python tests/planner.py`. After changing the opening view, run `python tests/planner.py --covers` followed by `npm run build` to refresh both embedded previews.
+For the optional browser checks, install Python Playwright and Chromium, then run `python tests/planner.py` for the phone layout and `python tests/graphics.py` for desktop settings, motion, idle rendering and 4K photos. After changing the opening view, run `python tests/planner.py --covers` followed by `npm run build` to refresh both embedded previews.
 
 World units are inches. Plan coordinates: `x` runs from the fireplace wall toward the exterior wall, `y` from the staircase wall toward the TV wall.
