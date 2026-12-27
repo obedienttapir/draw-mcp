@@ -37,6 +37,38 @@ test('old layouts update stock geometry and leave customised widths or moved fur
   })`);
   assert.deepEqual(result,[[83.5,137,'#112233'],[79,137.5,'#112233'],[83.5,130,'#112233']]);
 });
+test('both versions of the draft north wall reload on the measured footprint exactly once',()=>{
+  const results=evaluate(`[false,true].map(clamped=>{
+    const o=clone(DEFAULT_STATE);
+    o.rev=5;o.laundryDesign='fleur';o.fleurFinish='ink';o.basementDoors={2:false};
+    Object.assign(o.room,{fireWall:163,bayDepth:38,pilasterD:24,bayFace:84,ceiling:110,stairWidth:41});
+    if(clamped)Object.assign(o.room,{bayReturnLeft:1,bayReturnRight:15.5,bayFace:85.5});
+    else{delete o.room.bayReturnLeft;delete o.room.bayReturnRight;}
+    o.items.find(it=>it.id==='console').x=clamped?128:137.5;
+    applyState(o,false);
+    const g=geom(),pending=pendingNorthRepair,first=snapshot();
+    applyState(JSON.parse(first),false);
+    return [g.northWall,g.outline.slice(-8),g.westY-state.room.pilasterD,houseRooms[2],
+      state.items.find(it=>it.id==='console').x,state.room.ceiling,state.room.stairWidth,
+      state.laundryDesign,state.fleurFinish,state.basementDoors[2],pending,pendingNorthRepair,snapshot()===first];
+  })`);
+  const north=[[228,130],[202,130],[202,161.75],[178.75,185],[95.25,185],[73,162.75],[73,131],[0,131]];
+  assert.deepEqual(results,[137,128].map(x=>[north,north,119,[-155,0,-6,131],x,110,41,'fleur','ink',false,true,false,true]));
+});
+test('custom v5 rooms keep their returns and the bedroom follows the west shoulder',()=>{
+  const actual=evaluate(`[117,131,144].map(fireWall=>{
+    const o=clone(DEFAULT_STATE);o.rev=5;
+    Object.assign(o.room,{fireWall,bayReturnLeft:29,bayReturnRight:32,pilasterD:14});
+    applyState(o,false);
+    const all=[0,1,2,3].flatMap(i=>bedroomPieces(i));
+    return [geom().westY,houseRooms[2][3],state.room.bayReturnLeft,state.room.bayReturnRight,
+      state.room.pilasterD,pendingNorthRepair,all.every(it=>{
+        const [w,d]=houseSize(it.type,it.p),half=(it.rot%180?w:d)/2;
+        return it.y-half>=0&&it.y+half<=fireWall;
+      })];
+  })`);
+  assert.deepEqual(actual,[117,131,144].map(n=>[n,n,29,32,14,false,true]));
+});
 test('changing a single return keeps the other fixed and respects room limits',()=>{
   const results=evaluate(`[31,31.75,32,99].map(length=>{
     const r=clone(DEFAULT_STATE.room);

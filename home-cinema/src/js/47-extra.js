@@ -1,6 +1,16 @@
 // Recovered layouts in inches. Keep floor coordinates aligned with the cinema model.
 const houseNames=['All rooms','Cinema','Bedroom','Furnace','Storage','Laundry','Bathroom','Hall'];
-const houseRooms=[[-155,-257,228,185],[0,0,228,185],[-155,0,-6,131],[37,-234,153,-130],[142,-216,228,0],[laundry.end,-laundry.far,laundry.side,-laundry.near],[-155,-257,-47,-125],[-155,-121,25,0]];
+// The bedroom shares the fireplace-side shoulder, not the exterior
+// shoulder or either 45° turn. Walk limits, sizes and furniture use this
+// same finished face even after a layout import, a slider edit or Undo.
+const houseRooms={
+  get 0(){return [-155,-257,state.room.width,state.room.depth];},
+  get 1(){return [0,0,state.room.width,state.room.depth];},
+  get 2(){return [-155,0,-6,state.room.fireWall];},
+  3:[37,-234,153,-130],4:[142,-216,228,0],
+  5:[laundry.end,-laundry.far,laundry.side,-laundry.near],
+  6:[-155,-257,-47,-125],7:[-155,-121,25,0]
+};
 let roomKey=2,shot='room',house,houseCuts,houseInterior,houseLeaves,studyDetails;
 
 const roomColors={pearl:'#faf6ed',ivory:'#e8decd',moss:'#606346',indigo:'#384e64',cedar:'#994e38',clay:'#b97352',sage:'#758881',sand:'#bd9e7b',charcoal:'#42444a',blue:'#516579'};
@@ -30,27 +40,32 @@ function houseSize(k,p){
 }
 const bedroomPalettes=[['Olive & walnut','walnut','moss','moss','clay'],['Ink & oak','oak','indigo','sand','blue'],['Clay & linen','teak','cedar','sand','sand']];
 function bedroomPieces(type=0,palette=0,out=false){
- const [,wood,accent,cover,tone]=bedroomPalettes[palette],a=[];
- function add(id,k,x,y,rot,params={}){a.push({id,type:k,x:x-155,y,rot,p:{...roomTypes[k].defaults,...params}});}
+ const [,wood,accent,cover,tone]=bedroomPalettes[palette],a=[],north=houseRooms[2][3];
+ // Keep the fitted pieces at their wall offsets when the shared wall moves.
+ function add(id,k,x,y,rot,params={}){
+  const p={...roomTypes[k].defaults,...params},[w,d]=houseSize(k,p);
+  const half=(rot%180?w:d)/2;
+  a.push({id,type:k,x:x-155,y:clamp(y,half,north-half),rot,p});
+ }
  if(!type){
- add('bedroom-rug','wovenMat',90,70,180,{tone});
- add('bedroom-bed','bedFrame',90,87.5,180,{wood,accent,throw:cover});
- add('nightstand1','bedside',135,121.5,180,{wood});
- add('bedroom-desk','workDesk',28,118,180,{wood});
- add('bedroom-chair','taskChair',18,108.5-(out?19:0),0,{tone:accent});
+ add('bedroom-rug','wovenMat',90,north-61,180,{tone});
+ add('bedroom-bed','bedFrame',90,north-43.5,180,{wood,accent,throw:cover});
+ add('nightstand1','bedside',135,north-9.5,180,{wood});
+ add('bedroom-desk','workDesk',28,north-13,180,{wood});
+ add('bedroom-chair','taskChair',18,north-22.5-(out?19:0),0,{tone:accent});
  add('bedroom-cabinet','bedroomCabinet',10,52,270,{wood});
  add('bedroom-wardrobe','roomWardrobe',13,18,270,{wood});
  }else{
  const n=type===2,q=type===3,f=n?180:90;
- add('bedroom-rug','wovenMat',n?89:93,n?75:65.5,f,{w:n?91:98,d:n?78:80,tone:'sand'});
- add('bedroom-bed','bedFrame',n?89:104.5,n?86.5:65.5,f,{wood:'oak',height:44,linen:'ivory',throw:'sage',board:'padded',accent:'ivory'});
+ add('bedroom-rug','wovenMat',n?89:93,n?north-56:north/2,f,{w:n?91:98,d:n?78:80,tone:'sand'});
+ add('bedroom-bed','bedFrame',n?89:104.5,n?north-44.5:north/2,f,{wood:'oak',height:44,linen:'ivory',throw:'sage',board:'padded',accent:'ivory'});
  for(const t of [-1,1]){
-  add('nightstand'+t,'bedside',n?89+t*43:140.5,n?122.5:65.5+t*43,f,{built:'no',w:16,d:15,h:23});
-  add('bedlamp'+t,'bedsideLight',n?89+t*43:141,n?123:65.5+t*43,f);
+  add('nightstand'+t,'bedside',n?89+t*43:140.5,n?north-8.5:north/2+t*43,f,{built:'no',w:16,d:15,h:23});
+  add('bedlamp'+t,'bedsideLight',n?89+t*43:141,n?north-8:north/2+t*43,f);
  }
- add('bedroom-desk','workDesk',q?20:11,q?120:100,q?180:270,{wood:'oak',w:q?38:54,d:20,built:'no'});
+ add('bedroom-desk','workDesk',q?20:11,q?north-11:north-31,q?180:270,{wood:'oak',w:q?38:54,d:20,built:'no'});
  const shift=18.5+(out?19:0);
- add('bedroom-chair','taskChair',q?20:shift,q?131-shift:100,q?0:90,{tone:'charcoal',arms:'on'});
+ add('bedroom-chair','taskChair',q?20:shift,q?north-shift:north-31,q?0:90,{tone:'charcoal',arms:'on'});
  add('bedroom-cabinet','bedroomCabinet',10,q?36:32,270,{w:54,wood:'oak',mirror:'off'});
  }
  return a;
@@ -60,6 +75,12 @@ function storageSections(){
 }
 function setupHouse(){
  if(state.basementFurnished)return;
+ // Legacy multi-room imports may predate the setup flag. Do not superimpose
+ // the starter bedroom and office on the owner's existing furniture.
+ if(pendingNorthRepair && state.items.some(it=>it.type==='bedFrame' && it.x<0 && it.y>0)){
+   state.basementFurnished=true;
+   return;
+ }
  state.basementFurnished=true;state.officeRevision=2;state.room.westRun=20;
  state.items.push(...bedroomPieces(),{id:'office',type:'ashcroft',x:-140,y:-62,rot:270,p:{}},{id:'office-chair',type:'taskChair',x:-103,y:-68,rot:104,p:{tone:'charcoal',arms:'on'}});
  if(!restored){

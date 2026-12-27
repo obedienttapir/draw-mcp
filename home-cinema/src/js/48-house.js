@@ -16,25 +16,40 @@ function buildHouse(){
   slab(m,l,s,r,n,0,29);slab(m,l,s,r,n,29,top,houseInterior);slab(CAP_MAT,l,s,r,n,29,29.4,houseCuts);
   if(state.finish.baseboards!==false)slab(white,l-.35,s-.35,r+.35,n+.35,.1,3.5);
  }
- floor(-155,0,-6,131);floor(-155,-121,25,0);
+ const bedroom=houseRooms[2],north=bedroom[3];
+ floor(...bedroom);floor(-155,-121,25,0);
  wetRooms(house,houseInterior,wall,slab,H);
  floor(37,-234,153,-130);floor(157,-216,228,-121,false,66);
  floor(142,-121,228,0,false,66);
  floor(25,-126,45,geom().oy1);floor(-117,-4,-85,0);floor(90,-130,122,-126);
  const doorY=geom().hallY+state.room.closetDoor;floor(138,doorY,142,doorY+26,false,87);
- function windowWall(x,y,north){
-  const panel=(m,u,v,a,b,t,g=houseInterior)=>north?slab(m,x+u,y-t,x+v,y+2,a,b,g):slab(m,x-2,y+u,x+t,y+v,a,b,g);
+ function windowWall(x,y,facesNorth,thickness){
+  const panel=(m,u,v,a,b,t,g=houseInterior)=>facesNorth?slab(m,x+u,y-t,x+v,y+thickness,a,b,g):slab(m,x-thickness,y+u,x+t,y+v,a,b,g);
   panel(W,-28,28,0,29,0,house);panel(CAP_MAT,-28,28,29,29.4,0,houseCuts);
+  if(y>0 && state.finish.baseboards!==false)panel(white,-28,28,.1,3.5,.35,house);
   panel(W,-28,28,29,74,0);panel(W,-28,28,98,H,0);
   panel(cached('skywindow',()=>new THREE.MeshBasicMaterial({color:'#e9f1ee'})),-28,28,74,98,0);
   for(const t of [-27,0,27])panel(white,t-.7,t+.7,74,98,.7);
   panel(white,-29,29,73,74.6,2.4);
   for(let i=0;i<4;i++)panel(i%2?stone:cream,-28,28,97-i*2.4,100-i*2.4,1.3+i*.21);
  }
- wall(-159,-257,-155,-86);windowWall(-155,-58,false);wall(-159,-30,-155,37);windowWall(-155,65,false);wall(-159,93,-155,135);
- wall(-155,131,-107,135);windowWall(-79,131,true);wall(-51,131,0,135);
- wall(-6,0,0,15);wall(-6,57,0,63);wall(-6,105,0,131);
- for(const y of [15,63]){slab(W,-6,y,0,y+42,0,29);slab(W,-6,y,0,y+42,29,80,houseInterior);slab(W,-6,y,0,y+42,90,H,houseInterior);slab(cream,-5,y,-4,y+42,80,90,houseInterior);}
+ const back=north+WALL_T;
+ wall(-159,-257,-155,-86);windowWall(-155,-58,false,2);wall(-159,-30,-155,37);
+ windowWall(-155,65,false,4);wall(-159,93,-155,back);
+ wall(-155,north,-107,back);windowWall(-79,north,true,WALL_T);wall(-51,north,0,back);
+ // The back of the shared wall must follow the same openings as the cinema.
+ let end=0;
+ for(const {u0,u1,v0,v1} of fireplaceOpenings().tr){
+  const start=Math.max(0,u0),stop=Math.min(north,u1);
+  if(stop<=start)continue;
+  if(start>end)wall(-6,end,0,start);
+  slab(W,-6,start,0,stop,0,29);slab(W,-6,start,0,stop,29,v0,houseInterior);
+  if(state.finish.baseboards!==false)slab(white,-6.35,start,-6,stop,.1,3.5);
+  if(v1<H)slab(W,-6,start,0,stop,v1,H,houseInterior);
+  slab(cream,-5,start,-4,stop,v0,Math.min(v1,H),houseInterior);
+  end=stop;
+ }
+ if(end<north)wall(-6,end,0,north);
  wall(25,-52,45,0);wall(19,-57,27,-49);
  wall(-155,-4,-117,0);wall(-85,-4,25,0);wall(-155,-125,-117,-121);wall(-85,-125,laundry.hinge,-121);wall(laundry.latch,-125,37,-121);
 

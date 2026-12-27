@@ -35,6 +35,7 @@ function slider(id, labelText, min, max, step, value, fmt, onInput) {
       const r=state.room;
       if(id==='room-width'&&r.beamDepth===old.bay[0][0])r.beamDepth=r.bayLeft;
       constrainRoom(r);trackConsole(old.tvX,depth);
+      if(r.fireWall<old.westY)fitBedroomNorth();
       for(const [key,val] of Object.entries({bayReturnLeft:r.bayReturnLeft,bayReturnRight:r.bayReturnRight,fireWall:r.fireWall,notch:r.depth-r.bayDepth,beamDepth:r.beamDepth,soffitBottom:r.soffitBottom,beamBottom:r.beamBottom})){
         const el=$('#room-'+key);
         if(el){if(key==='bayReturnLeft')el.max=r.depth-r.fireWall-1;if(key==='bayReturnRight')el.max=r.bayDepth-1;if(key==='notch')el.max=r.depth-24;if(key==='beamDepth')el.max=Math.max(84,r.bayLeft);if(key.endsWith('Bottom'))el.max=r.ceiling;
@@ -274,7 +275,9 @@ function rebuildTV() {
 function rebuildAll() { setupHouse();
   constrainRoom(state.room);
   markShadowsDirty();
-  applyFinishes(); buildRoom(); buildFixtures(); buildLights(); buildAllItems(); updateLighting();
+  applyFinishes(); buildRoom(); buildFixtures(); buildLights(); buildAllItems();
+  if(pendingNorthRepair){fitNorthRepair();pendingNorthRepair=false;}
+  updateLighting();
   updateLabels(); drawOutline(); updateRoomSub();
 }
 function refreshPanels() { renderFurnish(); if(!$('#tab-style').hidden)renderStyleTab(); renderLighting(); renderFinishes(); renderRoomTab(); renderInspector(); }

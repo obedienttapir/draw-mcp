@@ -105,6 +105,7 @@ function showDimensions(initial){
    close();pushHistory();const old=geom(),oldDepth=state.room.depth;
    state.room={...clone(stock.room),westRun:20};
    Object.assign(state.fireplace,clone(stock.fireplace));trackConsole(old.tvX,oldDepth);
+   pendingNorthRepair=old.westY>stock.room.fireWall || old.mainY>geom().mainY;
    rebuildAll();refreshPanels();commit(false);showDimensions();
  }},'Restore site sizes'));
  const wash=laundrySheet(itemRow,sub);

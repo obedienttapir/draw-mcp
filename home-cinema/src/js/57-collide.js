@@ -7,9 +7,9 @@
 const WALL_SKIN = 0.5;                                  // footprints may touch a wall, not cross it
 
 /** Plan-space corners of a piece's footprint at (x, y, rot), from its built size. */
-function footprint(it, x = it.x, y = it.y, rot = it.rot) {
+function footprint(it, x = it.x, y = it.y, rot = it.rot, skin = WALL_SKIN) {
   const obj = itemObjects.get(it.id); if (!obj) return null;
-  const hw = Math.max(0.5, obj.w / 2 - WALL_SKIN), hd = Math.max(0.5, obj.d / 2 - WALL_SKIN);
+  const hw = Math.max(0.5, obj.w / 2 - skin), hd = Math.max(0.5, obj.d / 2 - skin);
   const th = Math.PI + rot * DEG, c = Math.cos(th), s = Math.sin(th);
   // local (lx, lz) -> world X = lx c + lz s, Z = -lx s + lz c -> plan (x + X, y - Z)
   return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, lz]) => [x + lx * c + lz * s, y + lx * s - lz * c]);
@@ -63,6 +63,48 @@ function fitsRoom(it, x = it.x, y = it.y, rot = it.rot) {
   }
   if (poly.some((p) => pointInPoly(p, fp))) return false;    // a wall corner poking into the footprint
   return !floorObstacles().some((o) => convexOverlap(fp, o));
+}
+
+function shiftSouth(it,distance){
+  const y=it.y-distance;
+  if(distance>0 && y>0 && fitsRoom(it,it.x,y)){
+    it.y=y;
+    placeItem(itemObjects.get(it.id).group,it);
+  }
+}
+// A bed, rug and bedside lamps form one arrangement, even when turned
+// through 90°. Keep their offsets and allow 1″ for the baseboard.
+function fitBedroomNorth(){
+  const [l,s,r,n]=houseRooms[2],bed=[];
+  for(const it of state.items){
+    if(it.x<l || it.x>r || it.y<=s || isWallType(it.type))continue;
+    const points=footprint(it,it.x,it.y,it.rot,0);
+    if(!points)continue;
+    const ys=points.map(p=>p[1]);
+    const over=Math.max(...ys)-n,space=Math.min(...ys)-s;
+    if(['bedFrame','wovenMat','bedside','bedsideLight','rug'].includes(it.type))bed.push({it,over,space});
+    else if(over>0)shiftSouth(it,Math.min(space,over+1));
+  }
+  const over=Math.max(0,...bed.map(p=>p.over));
+  if(over>0)for(const p of bed)shiftSouth(p.it,Math.min(p.space,over+1));
+}
+
+function fitNorthRepair(){
+  fitBedroomNorth();
+  const {westY,mainY}=geom(),r=state.room;
+  for(const it of state.items){
+    if(it.x<0 || it.y<=0 || isWallType(it.type) || fitsRoom(it))continue;
+    // Move only items crossing a shoulder or the steel beam bump. Leave
+    // furniture and speakers inside the opening at their saved positions.
+    const points=footprint(it,it.x,it.y,it.rot,0),xs=points.map(p=>p[0]);
+    const left=Math.min(...xs),right=Math.max(...xs);
+    let limit=Infinity;
+    if(left<r.bayLeft)limit=westY;
+    if(right>r.bayRight)limit=Math.min(limit,mainY);
+    if(left<r.beamX+r.pilasterW/2 && right>r.beamX-r.pilasterW/2)limit=Math.min(limit,westY-r.pilasterD);
+    const over=Math.max(...points.map(p=>p[1]))-limit;
+    if(over>0)shiftSouth(it,over+1);
+  }
 }
 /** Furthest point from (x0, y0) toward (x1, y1) where the piece still fits. */
 function furthestFit(it, x0, y0, x1, y1) {

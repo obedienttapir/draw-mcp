@@ -117,6 +117,10 @@ Standard uses a single forward shader, cached finishes and batched geometry. Mov
 
 ## Cinema dimensions
 
+In **Cinema → Plan**, the dimensions beside the alcove show both straight returns. Pinch to zoom in on small screens. **All rooms → Plan** shows the bedroom and fireplace sharing the same north wall line. The model uses the measured 131″ fireplace wall to locate the bedroom’s north wall and window. The bedroom’s 149″ clear width is an estimate.
+
+Opening or importing an older layout with the draft 163″ and 147″ wall positions repairs the alcove automatically. Those positions could leave a 1″ left return and put a wall through the bed. The planner moves affected pieces back inside, keeping the bed, rug and bedside furniture together where space permits. Other custom room sizes and saved finishes are retained. **Sizes → Cinema & rooms** compares the current geometry with the site measurements.
+
 The straight walls before the two angled corners each measure **31¾″**. The fireplace return starts 131″ from the stairs and the exterior return starts 130″ from the stairs. The ends of those straight walls are at 162¾″ and 161¾″ respectively. At 45° the two remaining cuts take 22¼″ and 23¼″ off the 129″ opening. The resulting flat TV wall is **83½″** across, centred 137″ from the fireplace wall. The earlier design review documents show the previous estimate.
 
 | Element | Value | Source |

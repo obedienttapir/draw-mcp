@@ -9,6 +9,91 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 
 
+def check_north_wall(page):
+    # The v5 planner could re-save the old 84" common-cut layout with a
+    # 1" left return, a 15.5" right return and a wall through the bed.
+    page.evaluate("""()=>{
+      const s=structuredClone(m.state());
+      s.rev=5;
+      Object.assign(s.room,{fireWall:163,bayDepth:38,pilasterD:24,
+        bayReturnLeft:1,bayReturnRight:15.5,bayFace:85.5});
+      s.items=s.items.filter(i=>i.x>=0||i.y<0);
+      s.items.push(
+        {id:'bed',type:'bedFrame',x:-110.5,y:130,rot:270,p:{board:'padded'}},
+        {id:'mat',type:'wovenMat',x:-102,y:111,rot:180,p:{w:105,d:100,tone:'sage'}},
+        {id:'night',type:'bedside',x:-146,y:80,rot:270,p:{w:18,built:'no'}},
+        {id:'chair',type:'loungeChair',x:-28,y:139,rot:151,p:{},s:{variant:'frame'}},
+        {id:'speaker',type:'subwoofer',x:87,y:161,rot:135,p:{}});
+      Object.assign(s.items.find(i=>i.id==='olive'),{x:52,y:153});
+      window.loadLayout=o=>{
+        document.querySelector('#codeText').value=JSON.stringify(o);
+        document.querySelector('#codeApply').click();
+      };
+      loadLayout(s);
+      window.bedroomLimit=()=>{
+        let north;
+        m.scene.traverse(o=>{
+          if(!o.userData.floor)return;
+          const g=o.geometry;g.computeBoundingBox();
+          const {min,max}=g.boundingBox;
+          if(min.x===-155 && max.x===-6)north=-min.z;
+        });
+        return north;
+      };
+    }""")
+    page.locator('#roomJump').select_option('0')
+    page.locator('#mode-plan').tap()
+    page.evaluate('render()')
+    assert page.evaluate('bedroomLimit()') == 131
+    rows = page.evaluate('m.dimensions()')
+    assert rows['geometry']['northWall'] == [
+        [228,130],[202,130],[202,161.75],[178.75,185],[95.25,185],[73,162.75],[73,131],[0,131]]
+    # The cap has square ends where it meets the side walls. Missing the
+    # lower vertices left open triangles in the floor plan.
+    cap = page.evaluate("""()=>{const pos=object('Alcove · mitered wall cap').geometry.attributes.position;
+      return Array.from({length:pos.count},(_,i)=>[pos.getX(i),-pos.getZ(i)])}""")
+    for corner in ([-6,131],[-6,137],[234,130],[234,136]):
+        assert corner in cap
+    pieces = {item[0]:item for item in rows['furniture']}
+    for key in ('bed','mat','night','chair','olive','speaker'):
+        assert pieces[key][4], pieces[key]
+    for key in ('bed','mat','night','chair'):
+        assert pieces[key][5][2] >= -131 and pieces[key][6][2] <= 0, pieces[key]
+    repaired = page.evaluate('m.state()')
+    items = {i['id']:i for i in repaired['items']}
+    assert items['bed']['y']-items['night']['y'] == 50
+    assert [items['speaker']['x'],items['speaker']['y']] == [87,161]
+    page.locator('#roomJump').select_option('1')
+    page.locator('#mode-plan').tap()
+    page.evaluate('render()')
+    assert page.locator('#labels .dim').all_text_contents().count('31.75″') == 2
+    assert 'Face 6′-11½″' in page.locator('#labels').text_content()
+    widths = page.evaluate("""()=>{const a=[];m.scene.traverse(o=>{
+        if(o.userData.bay)a.push(o.geometry.parameters.width)
+    });return a}""")
+    assert widths.count(31.75) == 2 and 83.5 in widths
+    page.locator('#mode-walk').tap()
+    page.evaluate('render()')
+    assert page.evaluate("m.mode() === 'walk' && m.camera().position.toArray().every(Number.isFinite)")
+    page.locator('#mode-orbit').tap()
+    page.evaluate('loadLayout(m.state())')
+    assert page.evaluate('m.state()') == repaired
+    # User edits and Undo must move the floor with the wall in both directions.
+    page.evaluate("""()=>{const slider=document.querySelector('#room-fireWall');
+      slider.value=143;slider.dispatchEvent(new Event('input'));
+      slider.dispatchEvent(new Event('change'))}""")
+    page.wait_for_function('bedroomLimit() === 143')
+    page.locator('#undoBtn').tap()
+    assert page.evaluate('bedroomLimit()') == 131
+    assert page.evaluate('m.state()') == repaired
+    # An older site reset could repair the room but leave the chair outside.
+    page.evaluate("""()=>{const s=structuredClone(m.state());s.rev=5;
+      s.items.find(i=>i.id==='chair').y=139;
+      delete s.basementFurnished;loadLayout(s);render()}""")
+    assert page.evaluate('m.state()') == repaired
+    print('Draft layout repair, room boundaries, furniture, phone dimensions, Walk and Undo passed.')
+
+
 def run(page, covers):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -325,6 +410,7 @@ def run(page, covers):
     assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==166
     assert page.evaluate("slab().material.roughness")==.98
     assert page.evaluate("!object('Fleur · 2700 K downlights').visible && object('Laundry · recessed lights').visible")
+    check_north_wall(page)
     assert not errors, errors
     print('Offline room meshes, door, flooring, views, dimension sheets, walk mode and laundry options passed.')
 

@@ -70,6 +70,7 @@ let planFit = 0.5;                                     // inches per pixel of th
 /** A small plan (a phone) hides the room-name tags and shrinks the dimension text until it is zoomed in. */
 function updatePlanDensity() {
   $('#labels').classList.toggle('compact', mode === 'plan' && ortho.zoom / planFit < 1.6);
+  $('#labels').classList.toggle('tiny', mode === 'plan' && ortho.zoom / planFit < .8);
 }
 
 /** True when the camera looks down on the room from above the basement ceiling (dollhouse views), but not when it
@@ -279,14 +280,14 @@ function line(points, mat = dimMat, dashed = false) {
   const l = new THREE.Line(geo, m); if (dashed) l.computeLineDistances();
   l.renderOrder = 10; labelsGroup.add(l); return l;
 }
-function dimLine(a, b, z, text, at = 0.5) {         // at: where along the line the label sits
+function dimLine(a, b, z, text, at = 0.5, cls = 'dim') {         // at: where along the line the label sits
   if (planLog) planLog.push({ kind: 'dim', a, b, text, at });
   const pa = P(a[0], a[1], z), pb = P(b[0], b[1], z);
   line([pa, pb]);
   const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), nx = -dy / len * 4, ny = dx / len * 4;
   line([P(a[0] - nx, a[1] - ny, z), P(a[0] + nx, a[1] + ny, z)]);
   line([P(b[0] - nx, b[1] - ny, z), P(b[0] + nx, b[1] + ny, z)]);
-  label(text, pa.clone().lerp(pb, at));
+  label(text, pa.clone().lerp(pb, at), cls);
 }
 
 /** The eye point of the prime seat (plan x, y) on the main sofa, or null. */
@@ -335,10 +336,14 @@ function updateLabels() {
   const r = state.room, G = geom();
   if (mode === 'plan') {
     const zz = r.ceiling + 2;
+    for(const [i,j,sign] of [[0,1,-1],[5,4,1]]){
+      const [x,y]=G.bay[i],end=G.bay[j][1],offset=x+sign*20;
+      dimLine([offset,y],[offset,end],zz,inch(end-y),.5,'dim bay-detail');
+    }
     if (phone||stage.clientWidth<780) {
       dimLine([0,G.hallY-22],[r.width,G.hallY-22],zz,'Width '+ftin(r.width));
       dimLine([r.bayLeft,r.depth+41],[r.bayRight,r.depth+41],zz,'Opening '+ftin(r.bayRight-r.bayLeft));
-      dimLine([G.bay[2][0],r.depth+18],[G.bay[3][0],r.depth+18],zz,'Face '+ftin(r.bayFace));
+      dimLine([G.bay[2][0],r.depth+18],[G.bay[3][0],r.depth+18],zz,'Face '+ftin(r.bayFace),.5,'dim bay-detail');
       dimLine([r.width+32,0],[r.width+32,r.depth],zz,ftin(r.depth));
       dimLine([-28,0],[-28,G.westY],zz,ftin(G.westY));
       dimLine([r.boxX,G.hallY+14],[G.hallEnd,G.hallY+14],zz,ftin(G.hallEnd-r.boxX));
@@ -369,14 +374,8 @@ function updateLabels() {
     dimLine([r.bayLeft, r.depth + 34], [r.bayRight, r.depth + 34], zz, `alcove ${ftin(r.bayRight - r.bayLeft)} · bulkhead at ${ftin(r.soffitBottom)}`);
     line([P(r.beamX, 0, zz), P(r.beamX, G.westY - r.pilasterD, zz)], dimMat, true);
     label('Steel beam W200', P(r.beamX, G.westY * 0.5, zz), 'tag', -90);
-    if(!phone && stage.clientWidth>=1050){
-      for(const [i,j,sign] of [[0,1,-1],[5,4,1]]){
-        const x=G.bay[i][0]+sign*8;
-        dimLine([x,G.bay[i][1]],[x,G.bay[j][1]],zz,inch(G.bay[j][1]-G.bay[i][1]));
-      }
-    }
     label('TV alcove', P(G.tvX, G.mainY + r.bayDepth * 0.55, zz), 'tag');
-    if (r.beamDepth > 1) dimLine([0, G.westY + 14], [r.beamDepth, G.westY + 14], zz, `bulkhead at ${ftin(r.beamBottom)}`);
+    if (r.beamDepth > 1) dimLine([0, G.bay[1][1] + 12], [r.beamDepth, G.bay[1][1] + 12], zz, `bulkhead at ${ftin(r.beamBottom)}`);
     label('Stairs ↑', P(r.stairStart + 14, -r.stairWidth * 0.7, zz), 'tag');
     label(`Landing · step ${G.landingStep}`, P((G.xL + r.width) / 2, (G.uy0) / 2, zz), 'tag', -90);
     label(`↑ ${G.upperSteps} to main floor`, P((G.topX + G.xL) / 2, (G.uy0 + G.uy1) / 2, zz), 'tag');

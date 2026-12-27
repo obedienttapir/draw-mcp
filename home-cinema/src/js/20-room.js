@@ -46,10 +46,14 @@ function wallCap(p, q, z) {
   return new THREE.Mesh(geo, CAP_MAT);
 }
 
-function northCap(G,r,height){
-  const inside=[[r.width,G.mainY],...G.bay.slice().reverse(),[0,G.westY]];
+function northCap(G,height){
+  // The side caps stop at the inside wall line. Extend both ends of
+  // this strip across their full thickness, closing the corner squares.
+  const inside=G.northWall.slice();
+  const [east,ey]=inside[0],[west,wy]=inside.at(-1);
+  inside[0]=[east+WALL_T,ey];
+  inside[inside.length-1]=[west-WALL_T,wy];
   const outside=offsetPolyline(inside,-WALL_T);
-  outside[0][0]+=WALL_T;outside[outside.length-1][0]-=WALL_T;
   const g=new THREE.ShapeGeometry(shapeFrom([...inside,...outside.reverse()]));
   g.rotateX(-Math.PI/2);g.translate(0,height,0);
   const strip=new THREE.Mesh(g,CAP_MAT);strip.name='Alcove · mitered wall cap';
@@ -138,7 +142,7 @@ function buildRoom() {
     if(!(p[1]>=Math.min(G.mainY,G.westY)&&q[1]>=Math.min(G.mainY,G.westY)))roomGroup.add(wallCap(p,q,H+.2));
   }
 
-  roomGroup.add(northCap(G,r,H+.2));
+  roomGroup.add(northCap(G,H+.2));
   if(r.width-r.bayRight>6){
     const outlet=new THREE.Group();
     outlet.name='Alcove · exterior return outlet';

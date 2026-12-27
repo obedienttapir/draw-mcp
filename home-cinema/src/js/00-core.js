@@ -107,7 +107,7 @@ const DEFAULT_STATE = {
   fireplace: { width: 52, height: 22, bottom: 30, center: 60 },
   light: { scene: 'evening', pots: 0.35, leds: 1, tv: false, fire: true, lamp: true, bloom: true,
     bayPots: true, bias: false, steps: false, screenDown: false },
-  rev: 5,                 // room-measurement revision; older saved layouts get the corrected room
+  rev: 6,                 // v6 repairs the draft north wall without resetting other v5 dimensions
   style: { set: 'warm-modern' },                          // furniture style set (pieces can override it in item.s)
   // the owner's evaluation of the sets: kept out of undo, travels with the layout code
   study: { weights: { ...DEFAULT_WEIGHTS }, ratings: {}, notes: {}, shortlist: [], pick: null },
@@ -208,6 +208,7 @@ function geom(r = state.room) {
     [r.bayLeft, westY], [r.bayLeft, leftTurn], [r.bayLeft + a, r.depth],
     [r.bayRight - aRight, r.depth], [r.bayRight, rightTurn], [r.bayRight, mainY],
   ];
+  const northWall = [[r.width,mainY], ...bay.slice().reverse(), [0,westY]];
   const tvX = (bay[2][0] + bay[3][0]) / 2;
   // floor outline, counter-clockwise (interior on the left of each edge)
   // the landing and the open hallway behind the stairs are part of the floor
@@ -220,7 +221,7 @@ function geom(r = state.room) {
   const openEdge = westOpening.length ? [[runX, oy0], [runX, oy1]] : null;
   const outline = [
     [0, 0], [r.boxX, 0], ...westOpening, ...(westOpening.length && oy1 <= hallY + 0.5 ? [] : [[r.boxX, hallY]]), [hallEnd, hallY], [hallEnd, -r.stairWidth], [r.width, -r.stairWidth],
-    [r.width, mainY], [r.bayRight, mainY], bay[4], bay[3], bay[2], bay[1], bay[0], [0, westY],
+    ...northWall,
   ];
   const landingStep = clamp(Math.round(r.landingStep ?? 10), 3, 20), upperSteps = clamp(Math.round(r.upperSteps ?? 5), 2, 12);
   const riserH = r.floorToFloor / (landingStep + upperSteps);
@@ -234,7 +235,7 @@ function geom(r = state.room) {
   // one, behind a 4″ pony wall, and arrives at the main floor at topX
   const xL = Math.min(r.width - 24, r.stairStart + treads * run), topX = xL - (upperSteps - 1) * run;
   const uy1 = -r.stairWidth - 4, uy0 = uy1 - clamp(r.upperWidth ?? 42, 30, 54);
-  return { mainY, westY, a, aRight, ret, bay, tvX, outline, riserH, treads, run, hallY, hallEnd, wallX, kneeX, openEdge, oy0, oy1, runX,
+  return { mainY, westY, a, aRight, ret, bay, northWall, tvX, outline, riserH, treads, run, hallY, hallEnd, wallX, kneeX, openEdge, oy0, oy1, runX,
     landingStep, upperSteps, xL, topX, uy0, uy1 };
 }
 
@@ -256,12 +257,26 @@ function loadSaved() {
     return applyState(JSON.parse(raw), false);
   } catch (e) { return false; }
 }
+
+// The draft basement placed the fireplace shoulder at the start of the
+// diagonal (163″) and the exterior shoulder at 147″. With the old 84″
+// face this leaves a negative return. Some v5 saves already clamped it
+// to 1″ and wrote out an 85½″ face. Recognise both forms by the shoulders,
+// never by the face alone (that width is valid in a custom room).
+function draftNorthWall(r,site) {
+  return r.depth===site.depth && r.bayLeft===site.bayLeft && r.bayRight===site.bayRight &&
+    Math.abs(r.fireWall-163)<=.5 && Math.abs(r.depth-r.bayDepth-147)<=1;
+}
+// Rotated furniture footprints are available only after the models are built.
+let pendingNorthRepair=false;
+
 /** Merge a (possibly partial / older) layout object onto the defaults. */
 function applyState(obj, record = true) {
   if (!obj || typeof obj !== 'object' || !Array.isArray(obj.items)) return false;
   if (record) pushHistory();
   const d = clone(DEFAULT_STATE);
-  const stale = (obj.rev || 1) < d.rev;
+  const revision=obj.rev||1, stale=revision<5;
+  const repair = (revision<6 || obj.room?.bayReturnLeft==null) && draftNorthWall({...d.room,...obj.room},d.room);
   if (stale) setTimeout(() => toast('Room updated to the new measurements; your furniture and finishes were kept'), 600);
   state = {
     ...d, ...obj, rev: d.rev,
@@ -278,7 +293,20 @@ function applyState(obj, record = true) {
   // Older saves used a common turn line. Upgrade the stock alcove while
   // keeping custom measurements and manually moved furniture in place.
   const room=state.room;
-  if (obj.room?.bayReturnLeft==null) {
+  // Some older saves already used Restore site sizes. That fixed the walls
+  // but left the bed and chair in the strip beyond the bedroom floor.
+  const stranded=revision<6 && room.fireWall===d.room.fireWall &&
+    state.items.some(it=>it.x<0 && it.y>room.fireWall);
+  pendingNorthRepair=repair || stranded;
+  if(repair){
+    const midpoint=(room.bayLeft+room.bayRight)/2;
+    const previousCenter=obj.room?.bayReturnLeft==null?midpoint:geom(room).tvX;
+    for(const key of ['fireWall','bayDepth','bayReturnLeft','bayReturnRight'])room[key]=d.room[key];
+    if(room.pilasterD===24)room.pilasterD=d.room.pilasterD;
+    // Follow the TV only if the stand was centred in one of the old layouts.
+    trackConsole(previousCenter,room.depth);
+    if(previousCenter!==midpoint)trackConsole(midpoint,room.depth);
+  }else if (obj.room?.bayReturnLeft==null) {
     const custom=!stale && (['bayLeft','bayRight','depth','bayDepth','fireWall'].some(k=>room[k]!==d.room[k]) ||
       (obj.room?.bayFace!=null && obj.room.bayFace!==84));
     if(custom){

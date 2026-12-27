@@ -30,10 +30,11 @@ function showLayouts(){
  function paint(){
   cards.replaceChildren();finishes.replaceChildren();
   bedroomNames.forEach((name,i)=>{
-   const canvas=h('canvas',{width:298,height:262}),ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#e1ccae';ctx.fillRect(0,0,149,131);
-   for(let t=0;t<149;t+=9){ctx.fillStyle='#76533118';ctx.fillRect(t,0,.7,131);}
+   const north=houseRooms[2][3];
+   const canvas=h('canvas',{width:298,height:north*2}),ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#e1ccae';ctx.fillRect(0,0,149,north);
+   for(let t=0;t<149;t+=9){ctx.fillStyle='#76533118';ctx.fillRect(t,0,.7,north);}
    for(let it of bedroomPieces(i,j,chair.checked)){
-    const a=it.type,p=it.p,[w,d]=houseSize(a,p);ctx.save();ctx.translate(it.x+155,131-it.y);ctx.rotate((180-it.rot)*DEG);
+    const a=it.type,p=it.p,[w,d]=houseSize(a,p);ctx.save();ctx.translate(it.x+155,north-it.y);ctx.rotate((180-it.rot)*DEG);
     ctx.fillStyle=woods[p.wood]||roomColors[p.tone]||'#fcf7e9';ctx.shadowColor='#3a241f50';ctx.shadowOffsetY=2;ctx.shadowBlur=4;
     const R=(x,y,b,c,r=1)=>{ctx.beginPath();ctx.roundRect(x,y,b,c,r);ctx.fill();};
     if(a==='taskChair')R(-9,-9,18,18,6);else R(-w/2,-d/2,w,d);
@@ -45,7 +46,7 @@ function showLayouts(){
     if(a==='workDesk'){ctx.fillStyle='#282421';R(-11,-d/2+4,22,3);ctx.fillStyle='#e6ded3';R(-8,-d/2+11,16,5);}
     ctx.restore();
    }
-   ctx.fillStyle='#352c25';ctx.fillRect(38,129,32,2);
+   ctx.fillStyle='#352c25';ctx.fillRect(38,north-2,32,2);
    cards.append(h('button',{'aria-pressed':i===k?'true':'false',onclick:()=>{k=i;paint()}},canvas,name));
   });
   finishes.hidden=k!==0;
