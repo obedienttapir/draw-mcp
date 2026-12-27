@@ -1,14 +1,15 @@
 // A finish is part of the layout code. Swapping it rebuilds only the fitted
 // elements of Room 5, leaving the room shell and other rooms untouched.
 function chooseLaundry(id){
-  const before=laundryDesign();
+  const before=laundryDesign(),previous=shot;
   if(id===(before?.id||''))return;
   pushHistory();
   state.laundryDesign=id;
   fitLaundry();
   commit();
-  const view=shot==='connections'?'room':shot;
-  if(mode!=='orbit'||view!==shot||!before||!id)jumpRoom(5,view);
+  const view=previous==='connections'||isFleurView(previous)?'room':!id&&previous==='ironing'?'entry':previous;
+  const changedWall=!!before?.joinery!==!!laundryDesign()?.joinery;
+  if(mode!=='orbit'||view!==previous||!before||!id||changedWall&&(view==='ironing'||view==='room'&&camera.aspect<.85))jumpRoom(5,view);
   else invalidate(3);
 }
 function compareLaundry(){
@@ -27,7 +28,7 @@ function compareLaundry(){
     outcomes.push(result);
     return h('article',{},palette,h('div',{},
       h('small',{},'0'+(i+1)+'  /  '+o.rate),h('h3',{},o.name),
-      h('strong',{},o.rails.length===2?'2 × 57″ rails':plan.pole+'″ rail','  ·  ',o.tower+(plan.bay?'″ bay':'″ tower')),
+      h('strong',{},o.rails.length===2?'2 × 57″ rails':plan.pole+'″ rail','  ·  ',plan.storage?'2 hampers':o.tower+(plan.bay?'″ bay':'″ tower')),
       h('div',{},laundryDrops(o).map(scaleText).join(' / ')+' drop'),result,
       h('p',{},o.tile+'.'),h('p',{},o.sink+'.'),h('p',{},o.storage),use));
   });
@@ -51,18 +52,18 @@ function compareLaundry(){
         margin<0?scaleText(-margin)+' too long':margin===0?'Hem touches surface':scaleText(margin)+' gap · tight';
     });
     summary.replaceChildren();
-    if(fits.length===1){
-      const o=fits[0],{place,margin}=laundryGarmentFit(o,length);
-      summary.append(h('button',{onclick:()=>{
-        selectDesign(o.id);
-        jumpRoom(5,place==='Dress bay'?'facing':'room');
-      }},'View '+o.name+' →'),
-        h('span',{},place+' leaves '+scaleText(margin)+' below the hem.'));
+    if(fits.length&&fits.length<=2){
+      const {place,margin}=laundryGarmentFit(fits[0],length);
+      for(const o of fits){
+        const view=place==='Dress bay'?(o.joinery?'cupboard':'facing'):'room';
+        summary.append(h('button',{onclick:()=>{selectDesign(o.id);jumpRoom(5,view);}},'View '+o.name+' →'));
+      }
+      summary.append(h('span',{},place+' leaves '+scaleText(margin)+' below the hem.'));
     }else summary.textContent=!fits.length?'No rail leaves 2″ below this hem.':fits.length===choices.length?
-      'All four designs leave at least 2″ below the hem.':'Fits with 2″ to spare in '+fits.map(o=>o.name).join(', ')+'.';
+      'All five designs leave at least 2″ below the hem.':'Fits with 2″ to spare in '+fits.map(o=>o.name).join(', ')+'.';
   }
   check();
-  modal.append(h('header',{},h('h2',{id:'laundryTitle'},'Four laundry designs'),
+  modal.append(h('header',{},h('h2',{id:'laundryTitle'},'Five laundry designs'),
     h('button',{'aria-label':'Close',onclick:()=>modal.close()},'×')),
     h('div',{class:'laundryMeasure'},
       h('div',{class:'laundryPresets'},h('label',{'for':'garmentLength'},'Pole to hem ',value),...presets),
@@ -70,7 +71,7 @@ function compareLaundry(){
         h('span',{},'Measure on a hanger from pole centre to lowest hem. Allow 2″ for air.'),summary)),
     h('section',{},choices),
     h('footer',{},h('button',{onclick:()=>selectDesign('')},'Original room'),
-      h('span',{},'All four keep the same walls, door and hookups, 102 × 33½″ counter and fold-away ironing board. See Sizes for clearances.')));
+      h('span',{},'All five keep the walls, door, hookups and folding board. Fleur has a 69″ worktop beside tall storage. The first four have a 102″ worktop.')));
   modal.addEventListener('keydown',e=>e.stopPropagation());
   modal.onclose=()=>modal.remove();
   document.body.append(modal);modal.showModal();

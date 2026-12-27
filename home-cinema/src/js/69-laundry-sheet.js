@@ -9,19 +9,28 @@ function laundryDrawing(){
   const rect=(x,y,w,h,attrs)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+attrs+'/>';
   const path=(d,color,width=1)=>'<path d="'+d+'" stroke="'+color+'" fill="none" stroke-width="'+width+'"/>';
   const swing=k*L.door,design=laundryDesign(),fit=design&&laundryFit(design);
-  let furniture='';
+  let furniture='',boardOverlay='';
   if(fit){
-    const {left,right,depth,towerStart,towerEnd,sinkDepth,board}=fit;
+    const {left,right,depth,towerStart,towerEnd,sinkDepth,board,storage:p}=fit;
     const swatch='fill="'+design.paint+'"';
-    const caption=(x,y,t)=>'<g fill="#fff" font-size="10" font-family="system-ui" text-anchor="middle">'+label(x,y,t)+'</g>';
+    const caption=(x,y,t,r=0)=>'<g fill="#fff" font-size="10" font-family="system-ui" text-anchor="middle">'+label(x,y,t,r)+'</g>';
     furniture=rect(X(L.near+left),Y(L.side),k*(right-left),k*depth,swatch)+
       rect(X(L.far-towerEnd),Y(L.end+sinkDepth),k*(towerEnd-towerStart),k*sinkDepth,swatch)+
       rect(X(L.far-towerStart),Y(L.end+sinkDepth),k*(towerStart-.5),k*sinkDepth,'fill="#fff6e9"')+
       rect(X(L.drainZ)-23,Y(L.end+21),46,33,'rx="5" fill="#687f81"')+
-      caption(X(L.drainZ),Y(L.end+11),'Sink')+
-      caption(X(L.far-(towerEnd+towerStart)/2),Y(L.end+10),fit.bay?'Dress':'Tall')+
-      caption(X(L.near+22),Y(L.side-9),'Counter')+
-      rect(X(board.z),Y(board.x+board.width/2),k*board.length,k*board.width,'rx="6" fill="none" stroke="#fff" stroke-dasharray="4 3"')+
+      caption(X(L.drainZ),Y(L.end+11),'Sink');
+    if(p){
+      const tall=(start,w,name,r)=>rect(X(L.near+start),Y(L.side),k*w,k*p.depth,'fill="#4c6c85" stroke="#fff"')+
+        caption(X(L.near+start+w/2)+(r?3:0),Y(L.side-p.depth/2)+(r?0:3),name,r);
+      furniture+=tall(p.start,p.closet,'Tall',0)+tall(p.split,p.rack,'Rack',-90);
+      for(const [i,name] of ['Lights','Darks'].entries()){
+        const z=L.far-p.sinkBase-p.binWidth*(i+1);
+        furniture+=rect(X(z),Y(L.end+sinkDepth),k*p.binWidth,k*sinkDepth,'fill="#567584" stroke="#fff"')+
+          caption(X(z+p.binWidth/2)+3,Y(L.end+sinkDepth/2),name,-90);
+      }
+    }else furniture+=caption(X(L.far-(towerEnd+towerStart)/2),Y(L.end+10),fit.bay?'Dress':'Tall')+
+      caption(X(L.near+22),Y(L.side-9),'Counter');
+    boardOverlay=rect(X(board.z),Y(board.x+board.width/2),k*board.length,k*board.width,'rx="6" fill="#455e68" fill-opacity=".68" stroke="#fff" stroke-dasharray="4 3"')+
       caption(X(board.z+board.length/2),Y(board.x)+3,'Ironing');
   }
   const line=[a,b,c,d,e,f,g,h,i,j].map(v=>v.join(',')).join(' ');
@@ -32,8 +41,8 @@ function laundryDrawing(){
       const x=X(u+L.near);
       return rect(x-k*L.unitWidth/2,i[1]+8,k*L.unitWidth,k*L.unitDepth-11,'rx="3" fill="#534d48"')+
         rect(x-23,i[1]+k*L.unitDepth-5,46,6,'rx="3" fill="#ac9985"')+
-        '<g fill="#fffaf2" font-family="system-ui" font-size="11" text-anchor="middle">'+label(x,i[1]+44,index?'Dryer':'Washer')+'</g>';
-    }).join('')+
+        '<g fill="#fffaf2" font-family="system-ui" font-size="11" text-anchor="middle">'+label(x,i[1]+(fit?.storage?62:44),index?'Dryer':'Washer')+'</g>';
+    }).join('')+boardOverlay+
     path('M'+a+'h'+swing+'A'+swing+','+swing+' 0 0 0 '+j,'#b88b5f')+
     path('M'+a+'h'+swing,'#8e602f',3)+
     '<polyline points="'+line+'" fill="none" stroke="#4a3727" stroke-width="4"/>'+
@@ -57,10 +66,11 @@ function laundrySheet(row,sub){
   const table=h('table',{},h('thead',{},h('tr',{},['Wall','Model','Sketch'].map(t=>h('th',{},t)))),body);
   const drain=L.far-L.drainZ, design=laundryDesign();
   if(design){
-    const fit=laundryFit(design);
+    const fit=laundryFit(design),p=fit.storage;
+    const boardAt=p?'H':'I';
     sheet.append(h('h3',{},design.name+' · proposed fit'));
     sheet.append(plan,
-      h('p',{class:'figNote'},'The dashed board folds up against I. The blue dot marks the drain below the niche.'),
+      h('p',{class:'figNote'},(p?'The board folds against the fixed side of the supply cabinet.':'The dashed board folds up against I.')+' The blue dot marks the drain below the niche.'),
       row('H · worktop',scaleText(fit.right-fit.left)+' × '+scaleText(fit.depth)),
       row('Counter height',scaleText(fit.top)),
       row('H · washer / dryer centres',fit.units.map(scaleText).join(' / ')),
@@ -68,12 +78,19 @@ function laundrySheet(row,sub){
       row('Counter to pole',design.rails.map(r=>scaleText(r[2]-fit.top)).join(' / ')),
       ...(fit.bay?[
         row('H · shirt rail above floor',scaleText(design.rails[0][2])),
-        row('D · rail length / height',scaleText(fit.bay.front-fit.bay.back)+' / '+scaleText(fit.bay.height)),
-        row('D · tray to pole',scaleText(fit.bay.height-fit.bay.tray)),
+        row((p?'H':'D')+' · dress rail length / height',scaleText(fit.bay.front-fit.bay.back)+' / '+scaleText(fit.bay.height)),
+        row((p?'H':'D')+' · tray to pole',scaleText(fit.bay.height-fit.bay.tray)),
         h('p',{},'A 36″ shirt has 4″ of air below it. A 60″ dress has 8″. Measure from the pole centre with the garment on its hanger. Check your reach at the 80¼″ rail and provide blocking for wet loads. Leave the door end clear for ironing.'),
       ]:[]),
-      row('I · folding board',fit.board.length+'″ × '+fit.board.width+'″'),
-      row(fit.bay?'D · bay width / height':'D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight)),
+      row(boardAt+' · folding board',fit.board.length+'″ × '+fit.board.width+'″'),
+      ...(p?[
+        row('H · cupboard / pull-out widths',scaleText(p.closet)+' / '+scaleText(p.rack)),
+        row('H · supply rack travel',scaleText(p.travel)),
+        row('D · delicates rail height',scaleText(p.sinkPole)),
+        row('D · hamper fronts','2 × 12⅞″'),
+        row('D · hamper travel',scaleText(p.hamperTravel)),
+        h('p',{},'Leave the cupboard open while drying. Pull out either hamper from the side and close it before opening a machine. About 18½″ remains at the tightest point with the drawer out.'),
+      ]:[row(fit.bay?'D · bay width / height':'D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight))]),
       h('p',{},'Machine centres are measured from the door end. Check the actual pair, side gaps, exhaust offset, counter support and shutoff access on site. Try the board at about 42″ high before fixing the hinge.'),
       h('h3',{},'Room and services'));
   }

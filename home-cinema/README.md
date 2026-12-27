@@ -8,14 +8,21 @@ The planner opens with the washer on the left and the dryer on the right as seen
 
 #### Finished room options
 
-Open **4 designs** to compare the [four proposals](presentation/laundry/Laundry-Designs.pdf) or start the planner at `#designs`. Select a design and switch between **Counter & pair**, **Sink alcove**, **Ironing board** and **Overhead**. Use **Open board** or **Stow board** to try both positions. The design selector lets you compare the same view and return to **Original room**. The selected design and board position save with the layout. The original floor preview is kept separately.
+Open **5 designs** to compare [Fleur](presentation/laundry/Fleur.pdf) and the [first four proposals](presentation/laundry/Laundry-Designs.pdf) or start the planner at `#designs`. Select a design and switch between **Counter & pair**, **Sink alcove**, **Ironing board** and **Overhead**. Use **Open board** or **Stow board** to try both positions. The design selector lets you compare the same view and return to **Original room**. The selected design and board position save with the layout. The original floor preview is kept separately.
 
-| Design | Floor tile | Tall unit on D | Hanging space on H | Storage at the door |
+| Design | Floor tile | Beside the sink on D | Hanging space on H | Storage at the door |
 | --- | --- | --- | --- | --- |
 | Tidepool · `#tidepool` | 24 × 24″ teal and gold rings | 23″ double-door cupboard | One 73″ rail | Two pull-out hampers |
 | Confetti · `#confetti` | 24 × 48″ terrazzo print | 17″ cabinet with open shelves | One 90″ rail | Three drawers and a hamper |
 | Bloom · `#bloom` | 24 × 24″ violet daisies | 14″ slim cupboard | Two 57″ rails | Six drawers |
 | Céleste · `#celeste` | Blue and white waterjet scrolls | 24″ open dress bay | One 73″ high rail | Two hampers and two drawers |
+| Fleur · `#fleur` | Blue and white waterjet scrolls | Twin hamper drawers | 53″ high rail and an 18″ dress rail | 23″ cupboard, 10″ supply pull-out and three drawers |
+
+In **Fleur**, the tall cupboard at the door has folding fronts. The adjacent supply rack slides out 20″ as a single unit. The 69 × 33½″ counter starts at the fixed panel beside the supply rack. The ironing board mounts on that panel. Move the shirts to the dryer end before lowering it, as shown in **Open board**. The cupboard provides the same 68″ drop as Céleste’s dress bay. Leave its doors open while drying.
+
+Facing D, the 26″ fluted sink sits on the left under the original recess. Pale blue flowers surround the shelves. Use the high rail for small items clear of the tap. A shallow drawer spans two independent hampers on the right. Each has a 12⅞″ front and 19″ of travel. Allow about 18½″ between the extended pull and the dryer at the tightest point. Stand alongside and shut the drawers before loading the machine. Verify slides, bin sizes, hinge travel and the door swing on site.
+
+Use **Laundry view** to open the tall cupboard, the supply pull-out, either hamper or both. The moving parts return to their closed positions in other views and in walk mode.
 
 In **Compare**, choose a sample garment or move **Pole to hem** to the measured length on its hanger. Measure from the centre of the pole to the lowest hem. A green result allows a 2″ gap for air. This is a design allowance. The tool checks vertical clearance only. Also check the width of the hanger and skirt, the weight of wet laundry and the reach needed to lift a hook.
 
@@ -23,9 +30,9 @@ The first three proposals have 29¾″ of drop, with 27¾″ on Bloom’s front 
 
 Céleste trades the broom cupboard for an open bay beside the sink. The 18″ pole runs front to back at 72½″ above the floor. A removable tray at 4½″ gives 68″ of drop, with 22½″ of clear width between side panels. The floor and niche pattern is a procedural interpretation of the supplied Roberto Waterjet photo. The illustrative 16″ repeat does not specify a sheet size. Check the physical sample, layout, floor suitability and wet slip resistance before ordering.
 
-The existing 103″ wall H takes a 102 × 33½″ worktop at 40¼″ high. Facing H, the washer and dryer sit at the right end, with centres 59¼″ and 87¼″ from the door wall. The model leaves 1″ above and between the 27″ machines and at each outer side. The glass doors project 2″ beyond the worktop. The aisle at the washer measures 37″. The 39 × 14″ ironing board folds up on I beside the switch, with a working height of about 42″. Move any hangers at the door end to the right before opening the board.
+In the first four designs, the existing 103″ wall H takes a 102 × 33½″ worktop and the board folds up on I beside the switch. All five worktops sit 40¼″ high. Facing H, the washer and dryer sit at the right end, with centres 59¼″ and 87¼″ from the door wall. The model leaves 1″ above and between the 27″ machines and at each outer side. The glass doors project 2″ beyond the worktop. The aisle at the washer measures 37″. The 39 × 14″ board has a working height of about 42″. Move hangers to the right before opening the board.
 
-On D, the basin sits under the existing niche and over the existing drain. Its 23¾″ deep counter fits inside the 24½″ step. Each tall cabinet stops ½″ below the ceiling. The door, wall lengths, shower, alcove, service points and other rooms keep their original locations. **Hookups on H** hides the machines, board and counter to inspect the services.
+On D, the basin sits under the existing niche and over the existing drain. Its 23¾″ deep counter fits inside the 24½″ step. The tall cabinets stop ½″ below the ceiling, with a scribed trim piece in Fleur. The door, wall lengths, shower, alcove, service points and other rooms keep their original locations. **Hookups on H** hides the machines, board and counter to inspect the services.
 
 These are concept dimensions based on the planner’s appliance and niche estimates. Check clearances in the appliance manuals, vent and hose routing, the lift-off service cover, worktop support across the machines, rail load ratings and hinge backing before fabrication. Confirm finished-floor levels, ironing height and a safe iron outlet location on site. Tile patterns are illustrative designs.
 

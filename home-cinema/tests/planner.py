@@ -93,15 +93,15 @@ def run(page, covers):
     assert page.evaluate("m.mode()") == 'orbit'
     # The proposals must be reversible, not replacements for the existing room.
     original=page.evaluate("m.dimensions().laundry")
-    other=page.evaluate("JSON.stringify([m.state().items,m.state().room,m.state().finish])")
-    button('4 designs')
-    assert page.locator('#laundryOptions article').count() == 4
+    other=page.evaluate("[m.state().items,m.state().room,m.state().finish]")
+    button('5 designs')
+    assert page.locator('#laundryOptions article').count() == 5
     results=page.locator('#laundryOptions .laundryResult')
-    assert results.all_text_contents()==['6.25″ too long']*3+['Counter rail · 4″ clear']
+    assert results.all_text_contents()==['6.25″ too long']*3+['Counter rail · 4″ clear']*2
     button('Dress 60″')
     assert results.last.inner_text()=='Dress bay · 8″ clear'
     button('Shorts 19″')
-    assert page.locator('.laundryResult.fits').count()==4
+    assert page.locator('.laundryResult.fits').count()==5
     page.locator('#garmentLength').fill('67.5')
     assert results.last.inner_text()=='0.5″ gap · tight'
     assert page.locator('.laundryResult.fits').count()==0
@@ -113,7 +113,7 @@ def run(page, covers):
             pick.select_option(key)
         page.evaluate('render()')
         assert page.evaluate("m.dimensions().laundry")==original
-        assert page.evaluate("JSON.stringify([m.state().items,m.state().room,m.state().finish])")==other
+        assert page.evaluate("[m.state().items,m.state().room,m.state().finish]")==other
         assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==184.25
         assert page.evaluate("object('Electrolux · dryer').matrixWorld.elements[14]")==212.25
         assert page.evaluate("object('D · deep basin').matrixWorld.elements[14]")==237.25
@@ -159,7 +159,45 @@ def run(page, covers):
     assert 'Dress' in page.locator('#laundrySheet svg').text_content()
     assert 'Ironing' in page.locator('#laundrySheet svg').text_content()
     button('Close dimensions')
+    button('Compare')
+    button('Dress 60″')
+    button('View Fleur →')
+    assert pick.input_value()=='fleur' and view.input_value()=='cupboard'
+    page.evaluate('render()')
+    assert page.evaluate("m.dimensions().laundry")==original
+    assert page.evaluate("[m.state().items,m.state().room,m.state().finish]")==other
+    assert page.evaluate("object('D · deep basin').matrixWorld.elements[14]")==237.25
+    assert page.evaluate("object('H · dress rail').matrixWorld.elements[13]")==72.5
+    assert page.evaluate("object('D · drying rail').matrixWorld.elements[13]")==78.5
+    # The cupboard camera must sit inside the open entry door.
+    assert page.evaluate("m.camera().position.x > leaf().position.x + 3")
+    assert math.isclose(page.evaluate("object('H · cupboard hinge').rotation.y"), -math.radians(85))
+    for key,travel in [('supplies',[20,0,0]),('hampers',[0,19,19]),('lights',[0,19,0]),('darks',[0,0,19]),('room',[0,0,0])]:
+        view.select_option(key)
+        page.evaluate('render()')
+        assert page.evaluate("object('H · cupboard hinge').rotation.y")==0
+        assert page.evaluate("['H · sliding supply tower','D · Lights hamper','D · Darks hamper'].map(n=>object(n).position.z)")==travel
+    button('Open board')
+    page.evaluate('render()')
+    assert page.evaluate("object('H · 36″ shirt').position.x")==80
+    button('Stow board')
+    page.evaluate('render()')
+    assert page.evaluate("object('H · 36″ shirt').position.x")==58
+    button('Sizes')
+    sheet=page.locator('#laundrySheet').inner_text()
+    assert all(t in sheet for t in ('69″ × 33.5″','H · tray to pole','2 × 12⅞″','23″ / 10″'))
+    assert 'D · bay width' not in sheet
+    button('Close dimensions')
+    view.select_option('hampers')
+    pick.select_option('celeste')
+    assert view.input_value()=='room'
+    assert page.evaluate("m.camera().getWorldDirection(m.camera().position.clone()).x") > .95
+    assert view.locator('option[value="hampers"]').count()==0
+    pick.select_option('fleur')
+    assert page.evaluate("m.camera().fov")>128
+    view.select_option('hampers')
     pick.select_option('original')
+    assert view.input_value()=='room'
     page.evaluate('render()')
     assert page.evaluate("!object('D · deep basin') && !object('I · folding ironing board')")
     assert page.evaluate("object('Electrolux · washer').matrixWorld.elements[14]")==166

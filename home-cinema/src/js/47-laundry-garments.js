@@ -4,15 +4,18 @@ function laundryShirtRail(g,m){
   const [a,b,y,z]=m.design.rails[0],{brushed}=m;
   const {cyl,ball}=houseTools(g),top=laundry.ceiling;
   strut(g,brushed,[a,y,z],[b,y,z],.55,.55,24).name='H · shirt rail';
-  for(const x of [a,(a+b)/2,b]){
+  for(const x of m.design.joinery?[a,b]:[a,(a+b)/2,b]){
     cyl(brushed,x,top-.16,z,1.36,.32);
     cyl(brushed,x,(top+y)/2,z,.28,top-y);
     cyl(brushed,x,top-.54,z,.57,.61);
     ball(brushed,x,y,z,.74,.74,.74);
   }
-  // Leave the first section clear for the sweep of the board.
-  for(const [x,col,rot] of [[54,'#9cb7d2',-.77],[75,'#f3eee4',-.82],[89,null,-1.34],[93,null,-1.34],[97,null,-1.34]]){
+  // The inspection view parks the shirts at the far end before ironing.
+  const clothing=[[54,'#9cb7d2',-.77],[75,'#f3eee4',-.82],[89,null,-1.34],[93,null,-1.34],[97,null,-1.34]];
+  if(m.design.joinery)clothing[0][0]=58;
+  for(const [i,[x,col,rot]] of clothing.entries()){
     const holder=laundryGroup(g,col?'H · 36″ shirt':'H · spare hanger',x,y,z,rot);
+    if(m.design.joinery)holder.userData.parking={x,rot,park:[80,87,92,95,98][i]};
     laundryHanger(holder,m,-Math.PI/2-rot);
     if(col)laundryGarment(holder,col,36);
     batchParts(holder);
@@ -23,8 +26,8 @@ function laundryDressBay(g,m,f){
   const {towerStart:a,towerEnd:b,towerHeight:high,bay}=f;
   const {height:y,tray,back,front,shelf}=bay,mid=(a+b)/2;
   const {box,disc,cyl}=houseTools(g);
-  // A front-to-back pole lets the dress face the room. Everything stays
-  // behind the adjacent sink edge, including the tray and the drip lip.
+  // A front-to-back pole lets the dress face the room. The tray and
+  // its drip lip fit inside both the open bay and the enclosed cupboard.
   for(const x of [a+.375,b-.375]){
     box(m.casework,x,(high+4)/2,11.6,.75,high-4,22.2,.065);
     box(m.light,x+(x<mid?.4:-.4),39,19,.1,66,.44,.05);
@@ -32,17 +35,18 @@ function laundryDressBay(g,m,f){
   span(g,m.wood,a+.74,b-.74,4,shelf,.55,1.29,.05);
   span(g,m.shadow,a+.75,b-.75,shelf,high,.6,21.9,.06);
   span(g,m.wood,a+.75,b-.75,shelf,shelf+.75,.6,22.7,.05);
-  laundryFront(g,m,a,b,shelf,high,22.71,'low',m.pale);
-  span(g,m.slab,a+.76,b-.76,4,tray,1.29,22.64,.08).name='D · removable drip tray';
+  laundryFront(g,m,a,b,shelf,high,f.storage?f.storage.depth:22.71,'low',f.storage?m.casework:m.pale);
+  const wall=f.storage?'H':'D';
+  span(g,m.slab,a+.76,b-.76,4,tray,1.29,22.64,.08).name=wall+' · removable drip tray';
   for(const z of [1.51,22.45])box(m.slab,mid,tray+.23,z,b-a-1.56,.5,.4,.1);
   for(const x of [a+.96,b-.96])box(m.slab,x,tray+.23,11.95,.4,.5,21,.1);
-  disc(m.brushed,mid,y,(back+front)/2,.5,front-back).name='D · dress rail';
+  disc(m.brushed,mid,y,(back+front)/2,.5,front-back).name=wall+' · dress rail';
   for(const z of [back,front]){
     cyl(m.brushed,mid,shelf-.14,z,.97,.28);
     cyl(m.brushed,mid,(y+shelf)/2,z,.26,shelf-y);
     disc(m.brushed,mid,y,z,.69,.43);
   }
-  const holder=laundryGroup(g,'D · 60″ dress',mid,y,13);
+  const holder=laundryGroup(g,wall+' · 60″ dress',mid,y,13);
   laundryHanger(holder,m,0);
   laundryGarment(holder,'#426284',60,true);
   batchParts(holder);

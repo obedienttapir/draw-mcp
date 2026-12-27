@@ -60,7 +60,15 @@ const laundryDesigns=[
    sink:'26″ white apron sink with a champagne brass bridge tap',tower:24,
    storage:'Two hampers and two drawers. The broom cupboard becomes an open dress bay with a removable drip tray.',
    rails:[[27,100,80.25,17]],upperDoors:[4.5,25],
-   bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5}}
+   bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5}},
+  {id:'fleur',name:'Fleur',paint:'#99b6c8',contrast:'#eef2ef',metal:'#c5a16b',wood:'#c59b70',
+   tile:'Blue waterjet floor with a pale floral surround at the sink',rate:'Tall storage and sorting',
+   sink:'Fluted apron basin, bridge tap and two hamper drawers below a shared utility drawer',
+   storage:'A 23″-wide cupboard and a 10″ supply pull-out reach the ceiling beside the 69″ worktop. Open them in Laundry view.',
+   rails:[[47,100,80.25,17]],tower:0,
+   bay:{height:72.5,tray:4.5,back:3,front:21,shelf:76.5},
+   joinery:{closet:23,rack:10,depth:23.65,travel:20,hinge:1.3,angle:85,
+     sinkBase:30,hamperTravel:19,sinkPole:78.5}}
 ];
 function laundryDesign(){
   return laundryDesigns.find(o=>o.id===state.laundryDesign);
@@ -69,9 +77,13 @@ function laundryFit(design){
   const L=laundry, width=L.edges.H, dryer=width-2.25-L.unitWidth/2;
   const units=[dryer-L.unitWidth-1,dryer], top=L.unitHeight+2.25;
   const towerEnd=L.edges.D-.5, towerStart=towerEnd-design.tower;
-  return {units,top,depth:33.5,left:.5,right:width-.5,baseEnd:units[0]-L.unitWidth/2-1,
+  // The tall pair in Fleur occupies the first 33″ before the worktop.
+  // Its ironing hinge moves from I to the fixed end panel on H.
+  const j=design.joinery,left=.5+(j?j.closet+j.rack:0);
+  const storage=j&&{...j,start:.5,split:.5+j.closet,end:left,binWidth:(towerEnd-j.sinkBase)/2};
+  return {units,top,depth:33.5,left,right:width-.5,baseEnd:units[0]-L.unitWidth/2-1,storage,
     towerStart,towerEnd,towerHeight:L.ceiling-.5,sinkDepth:23.75,bay:design.bay,
-    board:{x:L.side-22,y:top+1.25,z:L.near+2.25,width:14,length:39},
+    board:{x:L.side-(j?16:22),y:top+1.25,z:L.near+(j?left:0)+2.25,width:14,length:39},
     pole:design.rails.reduce((n,[a,b])=>n+b-a,0)};
 }
 // Measure from the centre of the pole to the lowest point on a loaded
@@ -94,6 +106,10 @@ function laundryGarmentFit(design,length){
 function laundryObstacles(design=laundryDesign()){
   const L=laundry, fit=design && laundryFit(design);
   const rects=(fit||L).units.map(x=>[L.side-L.unitDepth,-L.near-x-L.unitWidth/2,L.side,-L.near-x+L.unitWidth/2]);
-  if(fit)rects.push([L.side-fit.depth,-L.turn,L.side,-L.near],[L.end,-L.far,L.end+fit.sinkDepth,-L.step]);
+  if(fit){
+    const p=fit.storage;
+    rects.push([L.side-fit.depth,-L.turn,L.side,-L.near-(p?p.end:0)],[L.end,-L.far,L.end+fit.sinkDepth,-L.step]);
+    if(p)rects.push([L.side-p.depth,-L.near-p.end,L.side,-L.near]);
+  }
   return rects;
 }

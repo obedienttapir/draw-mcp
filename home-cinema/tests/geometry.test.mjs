@@ -101,18 +101,18 @@ test('the ZIP contains only the current, byte-identical index.html',()=>{
   assert.ok(readFileSync(new URL('../index.html',import.meta.url)).equals(archive['index.html']));
 });
 
-test('all four laundry designs use the same shell, service points and appliance envelopes',()=>{
+test('all five laundry designs use the same shell, service points and appliance envelopes',()=>{
   const L=evaluate('laundry');
   const options=evaluate(`laundryDesigns.map(d=>{
     state.laundryDesign=d.id;
     const fit=laundryFit(laundryDesign());
     return {fit,room:laundry,rails:d.rails,sheet:laundryDrawing(),obstacles:laundryObstacles()};
   })`);
-  assert.equal(options.length,4);
-  assert.deepEqual(options.map(o=>o.fit.pole),[73,90,114,73]);
+  assert.equal(options.length,5);
+  assert.deepEqual(options.map(o=>o.fit.pole),[73,90,114,73,53]);
   for(const {fit,room,rails,sheet,obstacles} of options){
     assert.deepEqual(room,L);
-    assert.equal(fit.right-fit.left,102);
+    assert.equal(fit.right-fit.left,fit.storage?69:102);
     assert.deepEqual(fit.units,[59.25,87.25]);
     assert.equal(fit.units[0]-L.unitWidth/2-fit.baseEnd,1);
     assert.equal(fit.units[1]-fit.units[0]-L.unitWidth,1);
@@ -132,9 +132,12 @@ test('all four laundry designs use the same shell, service points and appliance 
     assert.match(sheet,/D  56.25″/);
     const B=fit.board;
     // The switch on I, upper doors on H and the stowed board are side by side.
-    assert.ok(B.x-B.width/2>L.latch+5.25+1.42 && B.x+B.width/2<L.side-13.7);
+    if(fit.storage){
+      assert.ok(B.x-B.width/2>L.side-fit.storage.depth && B.x+B.width/2<L.side);
+      assert.ok(B.z-L.near>fit.storage.end+1.25);
+    }else assert.ok(B.x-B.width/2>L.latch+5.25+1.42 && B.x+B.width/2<L.side-13.7);
     assert.ok(B.y+B.length<L.ceiling && B.y-1>fit.top);
-    assert.ok(B.z+B.length<L.near+fit.baseEnd);
+    assert.ok(B.z+B.length<L.near+(fit.storage?fit.right:fit.baseEnd));
     // Even the rectangular swept envelope, including the rubber feet,
     // clears each rail's end cap throughout the 90 degree motion.
     const rim=.15, cap=.75, toWall=L.side-B.x-B.width/2-rim;
@@ -145,21 +148,24 @@ test('all four laundry designs use the same shell, service points and appliance 
       assert.ok(depth+cap<toWall || distance>sweep+cap);
       for(let angle=0;angle<=90;angle++){
         const theta=angle*Math.PI/180;
-        const endZ=B.z+(B.length+rim)*Math.sin(theta)+(B.y-fit.top)*Math.cos(theta);
-        const endY=B.y+(B.length+rim)*Math.cos(theta)+(B.y-fit.top)*Math.sin(theta);
-        assert.ok(depth+cap<toWall || endZ<L.near+start-cap || endY<height-cap);
+        // Test the separate front and top corners in board coordinates.
+        const dz=L.near+start-B.z,dy=height-B.y;
+        const along=dz*Math.sin(theta)+dy*Math.cos(theta);
+        const across=dz*Math.cos(theta)-dy*Math.sin(theta);
+        assert.ok(depth+cap<toWall || along>B.length+rim+cap || Math.abs(across)>B.y-fit.top+cap);
       }
       assert.ok(height-fit.top>27 && end<=L.edges.H);
     }
   }
 });
 test('pole-to-hem fit includes hangers and reserves two inches of air',()=>{
-  assert.deepEqual(evaluate('laundryDesigns.map(laundryDrops)'),[[29.75],[29.75],[29.75,27.75],[40,68]]);
+  assert.deepEqual(evaluate('laundryDesigns.map(laundryDrops)'),[[29.75],[29.75],[29.75,27.75],[40,68],[40,68]]);
   const fits=evaluate('laundryDesigns.map(d=>[19,36,38,38.25,60,66,68,70].map(n=>laundryGarmentFit(d,n)))');
   for(const [shorts,shirt] of fits.slice(0,3)){
     assert.ok(shorts.place);
     assert.deepEqual(shirt,{place:'',margin:-6.25});
   }
+  assert.deepEqual(fits[4],fits[3]);
   const [,shirt,limit,longShirt,dress,longDress,touch,tooLong]=fits[3];
   assert.deepEqual(shirt,{place:'Counter rail',margin:4});
   assert.deepEqual(limit,{place:'Counter rail',margin:2});
@@ -180,12 +186,35 @@ test('Céleste leaves hook space, hanger depth and an open tray below the dress'
   assert.equal(f.towerEnd-f.towerStart-1.5,22.5);
   assert.ok(f.towerStart>L.far-L.drainZ+13);
 });
+test('Fleur keeps the tall storage clear of the entry and the twin hampers off the drain',()=>{
+  const {L,f}=evaluate('({L:laundry,f:laundryFit(laundryDesigns[4])})');
+  const p=f.storage,handle=1.21,hingeDepth=L.side-L.hinge;
+  assert.equal(p.start+p.closet+p.rack,f.left);
+  assert.deepEqual([p.closet,p.rack,f.baseEnd-f.left],[23,10,11.25]);
+  assert.ok(f.left<L.water.left-2);
+  assert.ok(p.depth<L.edges.I-5.25-1.42);
+  assert.ok(f.bay.front<p.depth-.75 && f.bay.shelf-f.bay.height>=4);
+  // Swing from the hinge 1.05″ behind the jamb. The closed handle and
+  // both open leaves are inside this conservative projection.
+  const folded=p.depth+(p.split-p.hinge)/2+1.34;
+  assert.ok(hingeDepth-folded>L.door+.7);
+  const rack=p.depth+p.travel+handle;
+  assert.ok(Math.hypot(p.split+1.05,hingeDepth-rack)>L.door+.7);
+  assert.ok(L.side-L.partition-rack>27);
+  assert.ok(p.sinkBase>L.far-L.drainZ+13);
+  assert.equal(p.binWidth,12.875);
+  assert.equal(p.sinkBase+2*p.binWidth,f.towerEnd);
+  const openAisle=L.side-L.unitDepth-L.end-(22.7+p.hamperTravel+handle);
+  assert.ok(openAisle>18.5 && openAisle<19);
+});
 test('walk obstacles follow the new pair, counter and sink, then return to the original',()=>{
-  const states=evaluate(`['','tidepool','confetti','bloom','celeste',''].map(id=>{
+  const states=evaluate(`['','tidepool','confetti','bloom','celeste','fleur',''].map(id=>{
     state.laundryDesign=id;
     return [[6,134],[-55,239],[8,214],[-18,142],[-20,207],[-18,248]].map(([x,z])=>wetWalk(x,z));
   })`);
   assert.deepEqual(states[0],[true,true,true,true,true,true]);
-  for(const current of states.slice(1,-1))assert.deepEqual(current,[false,false,false,true,true,true]);
+  for(const current of states.slice(1,-2))assert.deepEqual(current,[false,false,false,true,true,true]);
+  assert.deepEqual(states.at(-2),[true,false,false,true,true,true]);
+  assert.equal(evaluate('(state.laundryDesign="fleur",inAppliance(11,134))'),true);
   assert.deepEqual(states.at(-1),states[0]);
 });

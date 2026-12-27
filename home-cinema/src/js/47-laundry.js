@@ -170,15 +170,17 @@ function fitLaundry(){
   buildLaundryHookups(laundryHookups,pair,machines,!!design);
   for(const [i,x] of machines.units.entries())buildFrontLoader(pair,x,i===1,machines);
   const accessories=laundryGroup(pair,'Laundry · towels, detergent and basket');
-  let board,upper,tower;
+  let board,upper,tower,storage;
   if(design){
     const m=laundryMaterials(design);
     upper=laundryCounter(laundryGroup(pair,'H · worktop and storage'),m,fit);
-    tower=laundrySink(laundryGroup(fx.furnishings,'D · sink and tall storage',L.end,0,L.far,Math.PI/2),m,fit);
+    tower=laundrySink(laundryGroup(fx.furnishings,'D · sink and tall storage',L.end,0,L.far,Math.PI/2),
+      fit.storage?{...m,casework:m.pale,pale:m.casework}:m,fit);
+    if(fit.storage)storage=fleurCupboards(pair,m,fit);
     board=laundryBoard(fx.furnishings,m,fit);
   }else laundryAccessories(accessories,L);
   fx.fixtures.visible=!design;
-  Object.assign(fx,{pair,accessories,laundryHookups,board,upper,tower,design});
+  Object.assign(fx,{pair,accessories,laundryHookups,board,upper,tower,design,storage});
 }
 function syncLaundry(cut){
   const {base,sill,pair,accessories,board,upper,tower,design,laundryHookups}=FX.laundry;
@@ -186,7 +188,8 @@ function syncLaundry(cut){
   pair.visible=!(roomKey===5&&shot==='connections'&&mode==='orbit');
   if(board){
     upper.visible=tower.upper.visible=!cut;
-    tower.cut.visible=cut;
+    if(tower.cut)tower.cut.visible=cut;
+    if(FX.laundry.storage)syncFleur(FX.laundry,cut);
     board.parent.visible=pair.visible&&(!cut||!!state.ironingOpen);
     board.rotation.x=state.ironingOpen?Math.PI/2:0;
   }

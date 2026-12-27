@@ -22,7 +22,9 @@ function laundryCounter(g,m,f){
   span(g,m.shadow,left,baseEnd,4,top-1.25,6,31.62,.08);
   for(const x of [left+.38,baseEnd-.38])box(m.casework,x,21.5,19.4,.75,35,26,.06);
   const mid=(left+baseEnd)/2;
-  for(let i=0;i<2;i++){
+  if(f.storage){
+    for(const [lo,hi] of [[4,18],[18,30],[30,38.94]])laundryFront(g,m,left,baseEnd,lo,hi,32.47,'middle');
+  }else for(let i=0;i<2;i++){
     const x0=i?mid:left,x1=i?baseEnd:mid;
     if(id==='celeste'){
       laundryFront(g,m,x0,x1,4,31.25,32.47);
@@ -38,7 +40,7 @@ function laundryCounter(g,m,f){
   }
 
   // Upper fittings come off with the walls in the overhead cutaway.
-  laundryStack(g,m,92,top,13,12,3);
+  if(!f.storage)laundryStack(g,m,92,top,13,12,3);
   batchParts(g);
   const upper=laundryGroup(g,'H · wall storage and rails');
   laundryUpper(upper,m,f);
@@ -47,14 +49,20 @@ function laundryCounter(g,m,f){
 function laundryUpper(g,m,f){
   const {box,mat}=houseTools(g),id=m.design.id;
   const {left,right,top}=f;
-  laundrySplash(g,laundryPorcelain(m.design,true),left,right,top+2.45,id==='celeste'?f.towerHeight:74,.08);
+  laundrySplash(g,laundryPorcelain(m.design,true),left,right,top+2.45,f.bay?f.towerHeight:74,.08);
   const high=74,ceiling=f.towerHeight;
   function upper(a,b,bottom,n,finish){
     span(g,m.shadow,a,b,bottom,ceiling,.2,11.65,.04);
     span(g,finish,a,b,bottom,bottom+.62,.12,12.34,.07);
     for(let j=0;j<n;j++)laundryFront(g,m,a+(b-a)*j/n,a+(b-a)*(j+1)/n,bottom,ceiling,12.5,'low',finish);
   }
-  if(id==='celeste'){
+  if(f.storage){
+    span(g,m.pale,left,right,82.3,ceiling,.12,3.4,.07);
+    span(g,m.light,left+.5,right-.5,82.2,82.3,2.1,3,.035);
+    laundryShirtRail(g,m);
+    batchParts(g);
+    return;
+  }else if(id==='celeste'){
     // Set the hinged doors in from the stowed board and the end of the rail.
     const [a,b]=m.design.upperDoors;
     upper(a,b,56.5,2,m.pale);
@@ -136,7 +144,7 @@ function laundryRail(g,m,[a,b,y,z],row){
 
 function laundryBoard(parent,m,f){
   const b=f.board,half=b.width/2,L=b.length;
-  // Wall I, between the upper cabinet and the existing light switch.
+  // The fixed divider beside the supply pull-out takes this hinge in Fleur.
   const mount=laundryGroup(parent,'I · ironing bracket',b.x,b.y,b.z);
   const board=laundryGroup(mount,'I · folding ironing board');
   const {box}=houseTools(mount);
