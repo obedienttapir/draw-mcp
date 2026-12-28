@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en-CA" data-edition="repo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#193b49">
+<title>Fleur · Harbour Blue | Custom laundry cabinetry</title>
+<style>
+:root{--ink:#163a49;--muted:#48616b;--line:#c5d1d0;--warm:#f8f6ef;--foam:#e6eeec;--ocean:#50788e;--sienna:#854d28;--book:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}html{background:var(--warm);scroll-padding-top:1rem}
+body{margin:0;font:16px/1.54 'Avenir Next',Avenir,system-ui,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+button,a{font:inherit;touch-action:manipulation;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+a{text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #b36c29;outline-offset:4px}
+img{display:block;width:100%}
+figure,p,h1,h2,h3,dl,dd{margin:0}
+p{max-width:63ch;color:var(--muted);text-wrap:pretty}
+p+p{margin-top:.8em}
+.wrap{width:min(1320px,92%);margin-inline:auto}
+header,.night{background:var(--ink);color:var(--warm)}
+header .wrap,nav,.line,.brand,.choices,.actions,.badge,footer .wrap{display:flex;align-items:center}
+header .wrap,footer .wrap,.line{justify-content:space-between;gap:1em}
+header .wrap{min-height:4.7rem}
+.brand{font:1.7rem var(--book);letter-spacing:.05em;gap:.5rem;text-decoration:none}
+.brand svg{width:32px;color:#e3b786}
+nav{gap:clamp(.9rem,3vw,3em);font-size:.86rem}
+nav a{text-decoration:none;padding:.6rem 0}
+nav a:hover{text-decoration:underline}
+h1,h2,h3{font:normal 2.1rem/1.05 var(--book);letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(3.7rem,6.15vw,6rem);line-height:.98;letter-spacing:-.048em}
+h2{font-size:clamp(2.35rem,3.4vw,3.5rem)}
+h3{font-size:1.65rem}
+.kicker,.num,dt,.small{font:bold .72rem/1.42 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.kicker{color:var(--sienna);margin-bottom:1rem}
+.kicker::before{content:'';display:inline-block;width:2.6rem;height:1px;background:currentColor;vertical-align:middle;margin-right:.75rem}
+.hero{display:grid;grid-template-columns:31fr 69fr;align-items:center;gap:4%;padding-block:clamp(2.4rem,5vw,5.6rem)}
+.up{height:.95em;width:.95em;vertical-align:-.08em;fill:none;stroke:currentColor;stroke-width:1.5}
+.title,.summary{grid-column:1}
+.title{align-self:end}
+.summary{align-self:start}
+.summary p{font-size:1.06rem;margin:0 0 1.4rem}
+.viewer{grid-column:2;grid-row:1/3;min-width:0}
+.choices{gap:.1rem}
+.choices button,.pills button{font-size:.85rem;min-height:42px;padding:.5rem .95rem;font-weight:600;border-radius:3px;white-space:nowrap}
+.choices button[aria-pressed=true],.pills button[aria-pressed=true]{background:var(--ink);color:#fff}
+.choices button[aria-pressed=false]:hover,.pills button[aria-pressed=false]:hover{background:#dbe5e4}
+.pills{border:1px solid #a8b8ba;display:inline-flex;border-radius:5px;padding:3px;flex:none}
+.pills button{min-height:35px}
+.stage{margin:.8rem 0;display:block;width:100%;position:relative;background:#dee4e0;overflow:hidden;isolation:isolate}
+.stage img{aspect-ratio:16/9;object-fit:contain;height:100%}
+.stage:has(.portrait){background:#d9e1df}
+.enlarge{position:absolute;bottom:.8rem;right:.8rem;background:#122f3ecf;color:white;border:1px solid #fff7;width:2.5rem;line-height:2.4rem;font-size:1.2rem;text-align:center}
+figcaption,.caption,small{font-size:.85rem;color:var(--muted)}
+figcaption{display:flex;align-items:baseline;column-gap:.8rem}
+figcaption b{font:normal 1.25em var(--book);color:var(--ink);white-space:nowrap}
+.actions{flex-wrap:wrap;gap:.8em}
+.cta{display:inline-flex;gap:.95em;justify-content:space-between;align-items:center;padding:.9em 1.2em;min-height:46px;border-radius:3px;text-decoration:none;font-size:.9rem;font-weight:600;background:var(--ink);color:white}
+.cta span{font-size:1.2em;line-height:1}
+.cta.out{background:transparent;color:var(--ink);border:1px solid #8b9b9f}
+.cta:hover{background:#315f73;color:white}
+.subtle{font-weight:600;color:var(--muted);font-size:.88rem}
+.counts{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:1.6rem 0;row-gap:1.25rem}
+.counts div{padding-left:clamp(1rem,3vw,3rem);border-left:1px solid var(--line)}
+.counts div:first-child{padding-left:0;border:none}
+dt{color:var(--muted);font-size:.66rem;letter-spacing:.095em}
+dd{font:1.85rem/1.35 var(--book);margin-top:.22em}
+.pad{padding-block:clamp(2.5rem,5.4vw,5.8rem)}
+.split{display:grid;grid-template-columns:34fr 66fr;gap:clamp(2rem,6vw,6.3rem);align-items:start}
+.split p,.narrative p{margin-top:1rem}
+.split .actions{margin-top:1.4rem}
+.list{display:grid;gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:4.3rem 1fr 1.4rem;align-items:center;padding:1rem .35rem;column-gap:.7rem;background:var(--warm);text-decoration:none;min-height:78px}
+.list a:hover{background:var(--foam)}
+.list a>div{font:1.42rem var(--book)}
+.list small{display:block;font:normal .86rem/1.5 system-ui,sans-serif;letter-spacing:0;margin-top:.32em}
+.num{color:var(--sienna);letter-spacing:.06em}
+.list a>span:last-child{font-size:1.3rem}
+.night p,.night small{color:#d5e5e8}
+.night .kicker{color:#efbe8e}
+.two{display:grid;grid-template-columns:51fr 49fr;gap:6%;align-items:center}
+.narrative .actions{margin-top:1.6rem;font-size:.9rem;gap:1.4rem}
+.photo{display:block;width:100%;position:relative}
+.photo:hover .enlarge,.stage:hover .enlarge{background:var(--ink)}
+.night .wrap + .wrap{padding-top:0}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4rem;font-size:1rem}
+.swatches b,.swatches small{display:block}
+.swatches i{display:block;height:3.7rem;margin-bottom:.8rem;background:var(--tone);border:1px solid #ffffff40}
+.swatches small{margin-top:.3rem;line-height:1.4}
+.ledger{background:var(--foam);padding:clamp(1rem,2.5vw,2.5rem);border-top:3px solid var(--ocean);min-width:0}
+table{margin:1.25rem 0 0;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;border-bottom:1px solid #bccdcc;padding:.65rem .15rem}
+th{font-weight:500;color:var(--muted)}
+td{font-weight:600;text-align:right}
+.ledger p{font-size:.9rem}
+.break{border-top:1px solid var(--line)}
+.section-links{margin-top:1.25rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.section-links a{padding:.85rem 0;color:var(--ink);font-size:.9rem;font-weight:600;display:flex;gap:.75rem;align-items:center}
+.section-links span{font:italic 1.3rem var(--book);color:var(--sienna)}
+#gallery .line{flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem 1rem;margin:1.5rem 0}
+#grid button{min-width:0;text-align:left;align-self:start}
+#grid img{aspect-ratio:1.45;object-fit:cover;object-position:center 45%;background:var(--foam);margin-bottom:.54rem}
+#grid button:hover img{outline:2px solid var(--ocean);outline-offset:2px}
+#grid button span{font-size:.85rem}
+#grid b{margin-right:.3rem;font-size:.72rem}
+dialog{padding:0;border:none;margin:auto;background:#102a35;color:#fff;max-width:100%;max-height:100%;width:100%;height:100%;height:100dvh}
+dialog::backdrop{background:#102a35}
+dialog[open]{display:flex;flex-direction:column}
+dialog img{height:0;min-height:0;object-fit:contain;flex:1}
+dialog .line{padding:.75rem max(1rem,3vw);gap:.7rem}
+dialog button{border:1px solid #ffffff80;border-radius:4px;min-width:44px;min-height:44px;font-size:1.1rem;}
+dialog a,dialog .line{font-size:.9rem}dialog .line span{flex:1;text-align:center;text-wrap:balance}
+body:has(dialog[open]){overflow:hidden}
+footer{background:#e8e6dc;color:var(--ink);font-size:.85rem}
+footer .wrap{padding-block:1.75rem}
+[hidden]{display:none!important}
+@media(max-width:1080px){
+.hero{grid-template-columns:29fr 71fr;gap:1rem 3%}
+h1{font-size:3.6rem}
+.summary p{font-size:1rem}
+.viewer .choices button{padding:.5rem .68rem}
+}
+@media(min-width:881px) and (max-width:1080px){.hero .kicker,.split .kicker{font-size:.64rem;letter-spacing:.08em}.hero .kicker::before,.split .kicker::before{width:1.2rem}}
+@media(max-width:880px){
+.title{align-self:stretch}
+.hero{display:flex;align-items:stretch;flex-direction:column;gap:1.5rem}
+h1{font-size:clamp(2.75rem,9.7vw,4.4rem)}h1 br{display:none}
+.summary p{max-width:58ch;margin-bottom:1rem}
+.split,.two{grid-template-columns:1fr;gap:1.6rem}
+.two .photo{order:2}
+.swatches{gap:1rem}
+.swatches small{font-size:.78rem}
+.section-links,#grid{grid-template-columns:repeat(3,1fr)}
+.counts dd{font-size:1.6rem}
+}
+@media(max-width:640px){
+.wrap{width:90%}
+header .wrap{min-height:3.9rem}
+nav{gap:1rem;font-size:.81rem}
+nav a:nth-child(2){display:none}
+.brand{font-size:1.45rem}.brand svg{width:26px}
+.kicker{font-size:.68rem;margin-bottom:.7rem}
+.hero{padding-top:2rem;gap:1rem}
+.viewer .line,.ledger .line{flex-wrap:wrap;gap:.4rem}
+.viewer{display:flex;flex-direction:column}
+.viewer .line{display:contents}
+.viewer .choices{order:-1;margin-bottom:.5rem}
+.choices{justify-content:space-between}
+.choices button,.viewer .choices button{font-size:.83rem;padding:.55rem .85rem}
+.stage{margin:.65rem 0 .8rem}
+.stage img.portrait{aspect-ratio:3/4}
+figcaption{display:block;margin:.7rem 0 .4rem;font-size:.83rem}
+figcaption b{margin-right:.5em}
+.actions{gap:.85rem}
+.ledger .pills{width:100%;margin-top:.4rem}
+.pills button{flex:1;min-height:39px}
+.summary .cta{flex:auto}
+.counts{grid-template-columns:1fr 1fr;row-gap:1.2rem}
+.counts div:nth-child(3){border:none;padding:0}
+dt{font-size:.6rem}
+dd,.counts dd{font-size:1.51rem}
+.swatches{grid-template-columns:1fr 1fr}
+.swatches i{height:3.1rem}
+.swatches div:last-child{grid-column:1/-1}
+.list a{column-gap:.45rem;grid-template-columns:3.2rem 1fr 1.3rem}
+.list a>div{font-size:1.24rem}
+.num{font-size:.66rem}
+.section-links,#grid{grid-template-columns:1fr 1fr;gap:1.35rem .75rem}
+.section-links{row-gap:0}
+table{font-size:.9rem}
+#grid button span{font-size:.81rem}
+#gallery .choices{width:100%;flex-wrap:wrap;justify-content:flex-start;gap:.15em}
+#gallery .choices button{padding-inline:.72rem}
+footer .wrap{align-items:start}footer a{flex:none}
+}
+@media(max-width:375px){.choices button,.viewer .choices button{padding-inline:.55rem}.cta{padding:.8em .9em}.brand{font-size:1.3rem}nav{gap:.65rem}.summary .actions{gap:.55rem}}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5">
+        <g id="petal"><path d="M18 14Q10 7 18 2Q26 7 18 14M14 14Q5 15 5 5Q15 5 14 14Z"/></g>
+        <use href="#petal" transform="rotate(90 18 18)"/><use href="#petal" transform="rotate(180 18 18)"/><use href="#petal" transform="rotate(270 18 18)"/>
+        <circle cx="18" cy="18" r="2"/>
+      </svg>Fleur
+    </a>
+    <nav aria-label="Room navigation"><a href="#files">Files</a><a href="#sink">Finishes</a><a href="#site">Site checks</a><a href="#gallery">Gallery</a></nav>
+  </div>
+</header>
+<main>
+  <section class="wrap hero" aria-labelledby="room">
+    <div class="title"><div class="kicker">Laundry &nbsp; / &nbsp; 05 &nbsp; · &nbsp; HB-01</div><h1 id="room">Harbour <br>Blue</h1></div>
+    <figure class="viewer">
+      <div class="line">
+        <div class="choices" role="group" aria-label="Room view" id="walls">
+          <button data-pair="0" aria-pressed="true">Laundry wall</button>
+          <button data-pair="1" aria-pressed="false">Sink wall</button>
+          <button data-pair="2" aria-pressed="false">From entry</button>
+        </div>
+        <div class="pills" id="position" role="group" aria-label="Cabinet position">
+          <button data-open="0" aria-pressed="true">Closed</button>
+          <button data-open="1" aria-pressed="false">Open</button>
+        </div>
+      </div>
+      <button class="stage" id="inspect" aria-label="Enlarge the room view"><img src="views/01.jpg" id="feature" alt="Laundry wall with the clean basket cupboard and both front-loaders"><span class="enlarge" aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></span></button>
+      <figcaption aria-live="polite"><b id="code">H · Closed</b><span id="purpose">A continuous oak surface spans the drawers and both machines.</span></figcaption>
+    </figure>
+    <div class="summary">
+      <p>Custom blue cabinetry, white oak worktops and a fluted apron sink. Open the doors to see how the two clean baskets, supply tower and laundry sorters fit.</p>
+      <div class="actions">
+        <a class="cta" href="Fleur-Harbour-Blue-Millwork.pdf">Drawing set <span><svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></span></a>
+        <a class="cta out" href="Fleur-Schedules.xlsx" download>Schedules <span>↓</span></a>
+      </div>
+    </div>
+  </section>
+  <dl class="wrap counts">
+    <div><dt>Folding surface</dt><dd>68⅞″ × 33⅜″</dd></div>
+    <div><dt>Hanging rail</dt><dd>53″ long</dd></div>
+    <div><dt>Drop to oak</dt><dd>40″ clear</dd></div>
+    <div><dt>Aisle at apron</dt><dd>37¼″</dd></div>
+  </dl>
+  <section class="wrap pad" id="files" aria-labelledby="package">
+    <div class="split">
+      <div>
+        <div class="kicker">Pricing set &nbsp; / &nbsp; 28 Dec 2026</div>
+        <h2 id="package">For the cabinetmaker</h2>
+        <p>Start with the plans and elevations. Use the workbook for site readings and the quote. Each file uses the same case, front and hardware references.</p>
+        <p>Confirm the site, appliance manuals, cast sink and moving hardware before releasing any parts for cutting.</p>
+        <div class="actions">
+          <a class="cta" href="../../../index.html#harbour-shop">Open in 3D <span><svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></span></a>
+          <a class="subtle" data-hosted href="Fleur-Harbour-Blue.zip" download hidden>Download the set ↓</a>
+        </div>
+      </div>
+      <div class="list">
+        <a href="Fleur-Harbour-Blue-Millwork.pdf"><span class="num">PDF</span><div>Millwork drawings<small>30 sheets · 17 × 11″ · linked index</small></div><span><svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></span></a>
+        <a href="Fleur-Schedules.xlsx" download><span class="num">XLSX</span><div>Editable schedules<small>10 tabs · dimensions, 164 parts, hardware, allowances and checks</small></div><span>↓</span></a>
+        <a href="Fleur-Joinery.dxf" download><span class="num">DXF</span><div>Plans, elevations and sections<small>17 drawings · 1 to 1 model space · inches</small></div><span>↓</span></a>
+        <a href="Fleur-Cabinets.step" download><span class="num">STEP</span><div>Closed cabinet assembly<small>3D coordination model · millimetres · simplified fixtures</small></div><span>↓</span></a>
+      </div>
+    </div>
+    <nav class="section-links" aria-label="Drawing shortcuts">
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=3"><span>03</span>Room plan</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=5"><span>05</span>Wall H</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=9"><span>09</span>Wall D</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=14"><span>14</span>Oak details</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=17"><span>17</span>Pull positions</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=20"><span>20</span>Materials</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=24"><span>24</span>Stock list</a>
+      <a href="Fleur-Harbour-Blue-Millwork.pdf#page=28"><span>28</span>Tolerances</a>
+    </nav>
+  </section>
+  <section id="sink" class="night" aria-labelledby="alcove">
+    <div class="wrap pad two">
+      <button class="photo" data-photo="36" aria-label="Enlarge the sink and fixture view"><img loading="lazy" src="views/36.jpg" width="1920" height="1080" style="height:auto" alt="White ceramic bowl below the existing blue-lined niche, with a cross-handle bridge tap and side spray"><span class="enlarge" aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></span></button>
+      <div class="narrative">
+        <div class="kicker">Wall D &nbsp; / &nbsp; 01</div>
+        <h2 id="alcove">A fluted apron under the original niche</h2>
+        <p>The white ceramic DeerValley Perch DV-1K022 fits the 29½″ base. Its 23.82″ shell leaves 2.09″ on each side inside the cabinet. A separate support frame carries the filled bowl.</p>
+        <p>The black Kingston Brass Heritage KS1270AXBS has cross handles and a side spray. Dry-fit all four mounting points in the sealed oak and verify clearance to the sill.</p>
+        <div class="actions">
+          <a href="https://www.deervalleybath.com/en-ca/products/deervalley-dv-1k022-24-l-x-17-w-ceramic-white-farmhouse-kitchen-sink-single-bowl-with-undermount-reversible-front-apron">Sink specifications <svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></a>
+          <a href="https://www.kingstonbrass.com/products/kingston-brass-ks1270axbs-matte-black">Faucet details <svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap pad swatches" aria-label="Finishes to sample in the room at 2700 K">
+      <div><i style="--tone:#50788e"></i><b>Harbour Blue</b><small>Satin Shaker fronts<br>Colour target #50788E</small></div>
+      <div><i style="--tone:#c4925b"></i><b>White oak</b><small>1¼″ on both runs<br>Sealed on all sides</small></div>
+      <div><i style="--tone:#232628"></i><b>Flat black</b><small>11 Amwell pulls<br>Two bar lengths</small></div>
+      <div><i style="--tone:#e6dfcc"></i><b>Shoji White</b><small>SW 7042<br>Walls, trim and ceiling</small></div>
+      <div><i style="--tone:#54768b"></i><b>Niche blue</b><small>Fluted inset with a travertine-look surround</small></div>
+    </div>
+  </section>
+  <section class="wrap pad split" id="site" aria-labelledby="survey">
+    <div>
+      <div class="kicker">Site survey &nbsp; / &nbsp; Inches</div>
+      <h2 id="survey">One wall, two readings</h2>
+      <p>The model and tape sketch differ by ¾″ on wall D. Keep the sink centre 15¼″ from E and both ½″ fillers. Only the sorter side of this run changes width.</p>
+      <p>Check wall I too, recorded as 37″ and 36½″. The 57″ × 39″ machine opening remains provisional until the washer and dryer manuals confirm their gaps and installed depths.</p>
+      <p><a href="Fleur-Harbour-Blue-Millwork.pdf#page=29">Open the site record <svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></a></p>
+    </div>
+    <div class="ledger">
+      <div class="line"><b>Width of D</b><div id="width" class="pills" role="group" aria-label="Select the reference wall width">
+        <button data-width="0" aria-pressed="true">Model 56¼″</button><button data-width="1" aria-pressed="false">Sketch 55½″</button>
+      </div></div>
+      <table aria-live="polite" aria-label="Width-dependent sizing">
+        <tbody id="dims"></tbody>
+      </table>
+      <p>Pull locations start at wall E and run towards C. The hamper bars sit 26⅞″ above the finished floor. Enter the actual readings on the workbook’s <b>Site</b> tab for a new comparison.</p>
+    </div>
+  </section>
+  <section id="gallery" class="wrap pad break" aria-labelledby="photos">
+    <div class="kicker">27 views &nbsp; / &nbsp; From the planner</div>
+    <div class="line"><h2 id="photos">Inside the cabinetry</h2>
+      <div class="choices" role="group" aria-label="Filter photographs" id="filter">
+        <button data-group="all" aria-pressed="true">All</button>
+        <button data-group="H" aria-pressed="false">Wall H</button>
+        <button data-group="D" aria-pressed="false">Wall D</button>
+        <button data-group="E" aria-pressed="false">Room</button>
+      </div>
+    </div>
+    <div id="grid"></div>
+    <div class="actions"><a data-hosted class="cta" href="Fleur-4K.zip" download hidden>All 27 originals in 4K <span>↓</span></a>
+    <a class="subtle" href="../../../index.html#harbour-open">Explore the open cabinets in 3D <svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></a></div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Fleur &nbsp; / &nbsp; HB-01 &nbsp; · &nbsp; For pricing and coordination. Confirm on site before fabrication.</span><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="light" aria-label="Room photographs">
+  <div class="line"><span id="counter"></span><a id="full" href="views/01.jpg" target="_blank" rel="noopener">Full image <svg class="up" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2H14V13"/></svg></a><button id="exit" aria-label="Close gallery">×</button></div>
+  <img id="large" alt="">
+  <div class="line"><button id="prev" aria-label="Previous photograph">←</button><span id="caption" aria-live="polite"></span><button id="next" aria-label="Next photograph">→</button></div>
+</dialog>
+<script>
+'use strict';
+const edition=document.documentElement.dataset.edition, hosted=edition==='hosted';
+const $=id=>document.getElementById(id);
+if(hosted)document.querySelectorAll('[data-hosted]').forEach(a=>a.hidden=false);
+const catalog=[
+ ['01','H','Laundry wall, closed','A continuous oak surface spans the drawers and both machines.'],
+ ['02','H','Laundry wall, open','The tower slides forward beside the folding basket doors.'],
+ ['03','D','Sink wall, closed','The apron sits on the drain axis beneath the original alcove.'],
+ ['04','D','Sink wall, open','Twin laundry sorters sit below the utility drawer, clear of the trap.'],
+ ['05','E','From the entry, closed','The mirror brings light into the space between the two runs.'],
+ ['06','E','From the entry, open','The opposing drawers share the aisle. Use one side at a time.'],
+ ['11','H','Shirt rail and clean loads'],
+ ['12','H','Two carry baskets'],
+ ['13','H','Overhead linen flap'],
+ ['14','H','Six supply shelves'],
+ ['15','H','Three utility drawers'],
+ ['19','D','Removable trays and plumbing'],
+ ['20','D','Shallow utility drawer'],
+ ['23','D','Lights and darks'],
+ ['26','H','Fold-down ironing board'],
+ ['27','H','Folding counter surround'],
+ ['28','D','Sink surround'],
+ ['34','H','Shaker fronts and pull alignment'],
+ ['35','H','Supply tower in use'],
+ ['36','D','Bridge faucet and side spray'],
+ ['38','E','Medallion porcelain floor'],
+ ['40','D','Recess and oak shelving'],
+ ['41','H','Clean basket handholds'],
+ ['42','E','Backlit arched mirror'],
+ ['46','D','Sink deck and landing area'],
+ ['47','D','Fluted ceramic apron'],
+ ['48','H','Removable service cover']
+];
+function bind(id,field,changed){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  for(const b of buttons)b.onclick=()=>{
+    for(const a of buttons)a.setAttribute('aria-pressed',String(a===b));
+    changed(b.dataset[field]);
+  };
+}
+let pair=0,opened=0,hero=catalog[0];
+function refresh(){
+  hero=catalog[2*pair+opened];
+  $('feature').alt=hero[2];
+  $('feature').classList.toggle('portrait',pair===1);
+  $('feature').src='views/'+hero[0]+'.jpg';
+  $('code').textContent=['H','D','Entry'][pair]+' · '+(opened?'Open':'Closed');
+  $('purpose').textContent=hero[3];
+}
+bind('walls','pair',p=>{pair=Number(p);refresh()});
+bind('position','open',v=>{opened=Number(v);refresh()});
+const widths=[
+ ['D1 · sink base','29½″','29½″'],
+ ['D2 · sorter case','25¾″','25″'],
+ ['Each hamper front','12¾″','12⅜″'],
+ ['Each hamper box','10¾″','10⅜″'],
+ ['Utility front','25⅝″','24⅞″'],
+ ['Left pull from E','36 7/16″','36¼″'],
+ ['Right pull from E','49 5/16″','48¾″'],
+ ['D · oak length','56″','55¼″']
+];
+function survey(v){
+  const body=$('dims');
+  body.replaceChildren();
+  for(const row of widths){
+    const tr=body.insertRow(),th=document.createElement('th');
+    th.scope='row';th.textContent=row[0];tr.append(th);
+    tr.insertCell().textContent=row[1+Number(v)];
+  }
+}
+bind('width','width',survey);
+survey(0);
+let selection=catalog,photos=catalog,active=0;
+const light=$('light');
+function present(index){
+  active=(index+photos.length)%photos.length;
+  const [n,,name]=photos[active];
+  $('large').src='views/'+n+'.jpg';
+  $('large').alt=name;
+  $('caption').textContent=name;
+  $('counter').textContent=(active+1)+' of '+photos.length;
+  $('full').href=(hosted?'4K/':'views/')+n+'.jpg';
+  $('full').textContent=hosted?'Open 4K image':'Full image';
+  if(!light.open)light.showModal();
+}
+$('prev').onclick=()=>present(active-1);
+$('next').onclick=()=>present(active+1);
+$('exit').onclick=()=>light.close();
+$('inspect').onclick=()=>{photos=catalog;present(catalog.indexOf(hero))};
+light.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')present(active-1);
+  if(e.key==='ArrowRight')present(active+1);
+});
+let start;
+$('large').addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('large').addEventListener('touchend',e=>{
+  if(!start||e.changedTouches.length!==1)return;
+  const touch=e.changedTouches[0],dx=touch.clientX-start.clientX;
+  if(Math.abs(dx)>65&&Math.abs(dx)>1.7*Math.abs(touch.clientY-start.clientY))present(active-Math.sign(dx));
+  start=null;
+},{passive:true});
+for(const b of document.querySelectorAll('[data-photo]'))b.onclick=()=>{
+  photos=catalog;present(catalog.findIndex(p=>p[0]===b.dataset.photo));
+};
+function grid(filter){
+  const g=$('grid');g.replaceChildren();
+  selection=catalog.filter(a=>filter==='all'||a[1]===filter);
+  selection.forEach(([key,area,title],idx)=>{
+    const b=document.createElement('button'),img=new Image(),s=document.createElement('span'),t=document.createElement('b');
+    if(['03','04','12','14','35','41'].includes(key))img.style.objectPosition='center 75%';
+    img.alt='';img.loading='lazy';img.decoding='async';img.src='views/'+key+'.jpg';
+    t.className='num';t.textContent=area+' /';s.append(t,title);
+    b.append(img,s);
+    b.onclick=()=>{photos=selection;present(idx)};
+    g.append(b);
+  });
+}
+bind('filter','group',grid);
+grid('all');
+</script>
+</body>
+</html>

@@ -143,6 +143,10 @@ function laundryObstacles(design=laundryDesign()){
     rects.push([m.x-m.width/2,-L.far,m.x+m.width/2,m.depth-L.far]);
     rects.push([L.side-fit.depth,-L.turn,L.side,-L.near-(p?p.end:0)],[L.end,-L.far,L.end+fit.sinkDepth,-L.step]);
     if(p)rects.push([L.side-p.depth,-L.near-p.end,L.side,-L.near]);
+    if(fit.carry&&fleurFinish().id==='harbour'){
+      const sink=harbourBasin();
+      rects.push([L.end+fit.sinkDepth,sink.left-L.far,L.end+sink.front,sink.right-L.far]);
+    }
   }
   return rects;
 }

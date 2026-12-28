@@ -6,12 +6,12 @@ const restored = loadSaved();
 const brickView=['#brick','#brick-bed'].includes(location.hash);
 const mirrorFinish=fleurFinishes.find(f=>location.hash==='#'+f.id+'-mirror');
 const mirrorDesign=laundryDesigns.find(d=>location.hash==='#'+d.id+'-mirror');
-const harbour=['#harbour','#harbour-open','#harbour-baskets'].includes(location.hash)||mirrorFinish?.id==='harbour';
+const harbour=['#harbour','#harbour-shop','#harbour-open','#harbour-baskets'].includes(location.hash)||mirrorFinish?.id==='harbour';
 const openFleur=['#fleur-open','#harbour-open'].includes(location.hash);
 if(harbour||mirrorFinish)Object.assign(state,{fleurFinish:mirrorFinish?.id||'harbour',
   fleurWaterjet:false,fleurCounterAccent:'auto',fleurSinkAccent:'auto'});
 if(harbour)state.fleurCupboard='baskets';
-if(mirrorDesign||mirrorFinish)state.mirrorLed=true;
+if(mirrorDesign||mirrorFinish||location.hash==='#harbour-shop')state.mirrorLed=true;
 const laundryLink=mirrorDesign||laundryDesigns.find(o=>o.id===(openFleur||harbour||mirrorFinish?'fleur':location.hash.slice(1)));
 if(laundryLink)state.laundryDesign=laundryLink.id;
 else if(!restored&&(!location.hash||brickView))state.laundryDesign='fleur';
@@ -84,7 +84,7 @@ else if(location.hash==='#alcove'||location.hash==='#sizes'){
 else {
   const views={'#harbour-baskets':'cupboard','#niche':'facing','#corner':'corner','#connections':'connections'};
   jumpRoom(5,mirrorDesign||mirrorFinish?'mirror':openFleur?'allPair':views[location.hash]||'room');
-  if(location.hash==='#laundry-sizes')showDimensions('laundry');
+  if(['#laundry-sizes','#harbour-shop'].includes(location.hash))showDimensions('laundry');
   if(location.hash==='#designs')compareLaundry();
 }
 

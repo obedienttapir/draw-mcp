@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 // Exercise the same module fragments used by the offline page, without a WebGL context.
 const source = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
-const code=['00-core','46-laundry-plan','46-laundry-styles','46-laundry-surfaces','47-extra','47-wet','49-plan-data','69-rooms','69-sizes','69-laundry-sheet']
+const code=['00-core','46-laundry-plan','46-laundry-styles','46-laundry-surfaces','46-laundry-millwork','47-extra','47-wet','49-plan-data','69-rooms','69-sizes','69-laundry-sheet']
   .map(source).join('\n').replace(/^import .*$/gm,'');
 function evaluate(expression) {
   const json=runInNewContext(code+'\nJSON.stringify(('+expression+'))',{
@@ -55,7 +55,7 @@ test('plan values follow the room, TV, cabinet design and unit switch without ed
   assert.equal(values(fleur)['Mirror size'],'30″ × 66″');
   assert.equal(values(fleur)['Clear each side'],'4½″');
   assert.equal(values(fleur).Worktop,'69″ × 33½″');
-  assert.equal(values(fleur)['Hamper face'],'12⅞″');
+  assert.equal(values(fleur)['Hamper bay'],'12⅞″');
   assert.equal(values(fleur)['Dress drop'],'68″');
   assert.ok(unchanged);
 });
@@ -366,10 +366,13 @@ test('Harbour Blue fits two clean baskets past the folded door without moving th
     return {original,fit,plan,drops,shirt,dress,other,previous:capture()};
   })()`);
   assert.deepEqual(previous,original);
-  assert.deepEqual(other,fit);
+  assert.deepEqual(other.fit,fit.fit);
+  assert.deepEqual(fit.obstacles.slice(0,-1),other.obstacles);
+  const apron=fit.obstacles.at(-1);
+  assert.deepEqual(apron,[-40.25,3.34-252.5,-39.75,27.16-252.5]);
   const {carry:c,storage:p,bay}=fit.fit;
   assert.equal(bay,null);
-  assert.deepEqual(fit,{...original,fit:{...original.fit,bay:null,carry:c}});
+  assert.deepEqual(other,{...original,fit:{...original.fit,bay:null,carry:c}});
   assert.deepEqual([c.width,c.depth,c.height,c.levels,c.clear],[16,19,12,[17.5,36],17.75]);
   for(const y of c.levels){
     const ceiling=c.shelves[c.shelves.indexOf(y)+1]-c.thickness;
@@ -513,5 +516,55 @@ test('4K, high-DPI and ultrawide live views respect the per-mode and motion budg
     assert.ok(s.small[0]>=720 && s.small[1]>=480);
     assert.ok(pixels(s.slow)<pixels(s.desktop) && pixels(s.slow)>pixels(s.moving));
     assert.ok(pixels(s.fast)<pixels(s.moving));
+  }
+});
+
+test('Harbour shop dimensions keep gross pitches, reveals, pulls and drawer sides distinct',()=>{
+  const {issue:s,alternate:a,initial,after}=evaluate(`(()=>{
+    const initial=snapshot(),issue=harbourMillwork(),alternate=harbourMillwork(laundryTape.D);
+    return {issue,alternate,initial,after:snapshot()};
+  })()`);
+  assert.equal(initial,after);
+  assert.deepEqual(s.modules.map(u=>[u.id,u.width,u.depth,u.height]),[
+    ['H1',23,22.25,80.25],['H2',10,22.25,80.25],['H3',11.25,25.375,35],
+    ['H4',.75,31.75,39],['D1',29.5,21.375,30.75],['D2',25.75,21.375,30.75]
+  ]);
+  assert.deepEqual(s.h.hatch,[41,61]);
+  assert.equal(s.h.end-s.stock-s.h.baseEnd,57);
+  assert.deepEqual(s.h.shelves,[4.75,17.5,36,54.5,65.5,77.25]);
+  assert.deepEqual(s.clear,{drawers:16.625,rack:27.5,closed:37.75,apron:37.25,bins:18.375,utility:19.375});
+  for(const [v,pitch,width] of [[s,12.875,10.75],[a,12.5,10.375]]){
+    assert.equal(v.d.tap,15.25);
+    const sink=v.d.sink;
+    const mixer=v.d.mixer;
+    assert.equal(mixer.model,'KS1270AXBS');
+    assert.deepEqual(mixer.holes,[11.25,15.25,19.25,23.75]);
+    assert.ok(mixer.depth-mixer.handle/2>.5 && mixer.depth+1.0625<sink.back);
+    assert.ok(mixer.depth+mixer.reach>sink.openingBack && mixer.depth+mixer.reach<sink.front);
+    assert.equal(sink.model,'DV-1K022');
+    assert.ok(v.modules.find(m=>m.id==='D1').width>=Math.max(sink.minimumBase,sink.width+3));
+    assert.equal(sink.centre,v.d.tap);
+    assert.deepEqual([sink.left,sink.right,sink.back,sink.bottom],[3.34,27.16,6.34,24.67]);
+    assert.deepEqual([sink.openingLeft,sink.openingRight,sink.openingBack],[3.925,26.575,6.92]);
+    assert.equal(v.d.pitch,pitch);
+    assert.equal(v.d.width,30+2*pitch+v.scribe);
+    assert.equal(v.fronts.length,13);
+    assert.equal(v.fronts.filter(f=>f.cc===v.pulls.long).length,7);
+    assert.equal(v.fronts.filter(f=>f.cc===v.pulls.short).length,4);
+    for(const f of v.fronts){
+      assert.equal(f.width,f.b-f.a-v.gap);
+      assert.equal(f.height,f.hi-f.lo-v.gap);
+      if(f.axis){
+        assert.equal(f.dx+f.a+v.gap/2,f.u);
+        assert.equal(f.dy+f.lo+v.gap/2,f.v);
+      }
+    }
+    for(const b of v.boxes){
+      assert.equal(b.opening-b.width,1);
+      const f=v.fronts.find(f=>f.id===b.id);
+      const sorter=['D2a','D2b'].includes(b.id);
+      assert.equal(Math.abs(f.u-b.x),sorter?.1875:0);
+      if(sorter)assert.deepEqual([f.width,b.width,b.depth,b.travel],[pitch-.125,width,20,19]);
+    }
   }
 });

@@ -87,10 +87,12 @@ function fleurSinkSurround(g,m,f){
   strut(g,m.brushed,[.2,f.storage.sinkPole,16],[w-.2,f.storage.sinkPole,16],.56,.56,28).name='D · drying rail';
   if(original)box(m.slab,w/2,37.78,.43,w,3.56,.81,.09);
   // Period sink fittings, side sprayer, towel and ring.
-  cyl(m.brushed,23.45,36.25,2.93,1.09,.5);
-  cyl(m.brushed,23.45,38.3,2.93,.43,4.1);
-  ball(m.brushed,23.35,40.75,2.94,.9,1.21,.93);
-  disc(m.shadow,23.27,41,3.7,.55,.36);
+  if(!m.shop){
+    cyl(m.brushed,23.45,36.25,2.93,1.09,.5);
+    cyl(m.brushed,23.45,38.3,2.93,.43,4.1);
+    ball(m.brushed,23.35,40.75,2.94,.9,1.21,.93);
+    disc(m.shadow,23.27,41,3.7,.55,.36);
+  }
   const ring=laundryGroup(g,'D · towel rail',1.62,58.6,12,Math.PI/2);
   const t=houseTools(ring);
   for(const a of [-4.3,4.3]){

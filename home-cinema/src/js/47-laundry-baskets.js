@@ -56,7 +56,8 @@ function fleurBasketCabinet(g,m,f){
   for(const y of [...shelves,shelf+thickness]){
     span(g,m.wood,a+.75,b-.75,y-thickness,y,1.29,depth-1.2,.06).name='H · shelf '+y;
   }
-  levels.forEach((y,i)=>fleurCarryBasket(g,f.carry,y,i+1));
+  const carry=m.shop?{...f.carry,centre:m.shop.h.basketAxis}:f.carry;
+  levels.forEach((y,i)=>fleurCarryBasket(g,carry,y,i+1));
   laundryStack(g,m,mid,shelves[0],15,15.5,5);
   for(const x of [mid-4.8,mid+4.8])laundryStack(g,m,x,shelves[3],15,8.6,4);
   laundryStack(g,m,mid,shelves[4],15,16,4);

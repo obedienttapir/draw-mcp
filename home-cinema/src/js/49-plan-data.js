@@ -98,17 +98,22 @@ function planData(key,inches=false){
     const design=laundryDesign(),fit=design&&laundryFit(design);
     const aisle=L.side-L.unitDepth-L.partition;
     add('Working space',['Door',pair(L.door,80)],['Clear aisle',u(aisle)],['Recess depth',u(L.niche.depth)],
-      ...(fit?[['Worktop',pair(fit.right-fit.left,fit.depth)],['Counter height',u(fit.top)],['Sink depth',u(fit.sinkDepth)]]:[]));
+      ...(fit?[['Worktop',pair(fit.right-fit.left,fit.depth)],['Counter height',u(fit.top)],['Sink deck',u(fit.sinkDepth)]]:[]));
     add('Wall runs',...Object.entries(L.edges).map(([k,v])=>[k+' · '+({A:'Hinge',B:'Partition',C:'Step',D:'Sink',E:'End',F:'Return',G:'Setback',H:'Machines',I:'Latch'})[k],u(v)]));
     add('Fixtures',['Each unit',pair(L.unitWidth,L.unitDepth)],['Niche',pair(L.niche.width,L.niche.height)],['Niche sill',u(L.niche.sill)],
       ['Drain from E',u(L.far-L.drainZ)],['Drain height',u(L.drainY)],['Water box on H',u(L.water.left)]);
+    if(fit?.carry&&fleurFinish().id==='harbour'){
+      const sink=harbourBasin();
+      add('Fluted apron',['DeerValley',sink.model],['Body',sink.width+'″ × '+sink.depth+'″'],
+        ['Apron depth',u(sink.front)],['Gap to pair',u(harbourMillwork().clear.apron)]);
+    }
     if(fit)add('Storage',['Rail length',u(fit.pole)],['Rail to counter',design.rails.map(([, ,y])=>u(y-fit.top)).join(' / ')],
       ['Ironing board',pair(fit.board.length,fit.board.width)],
       ...(fit.carry?[['Clean baskets','2 × '+pair(fit.carry.width,fit.carry.depth)],['Basket height',u(fit.carry.height)],
         ['Shelf heights',fit.carry.levels.map(v=>u(v)).join(' / ')],['Shelf clearance',u(fit.carry.clear)]]:[]),
       ...(fit.bay?[['Dress drop',u(fit.bay.height-fit.bay.tray)]]:[]),
-      ...(fit.storage?[['Tall unit',u(fit.storage.closet)],['Pull-out',u(fit.storage.rack)],['Sink base',u(fit.storage.sinkBase)],
-        ['Hamper face',u(fit.storage.binWidth)],['Hamper travel',u(fit.storage.hamperTravel)]]:[]));
+      ...(fit.storage?[['Tall unit',u(fit.storage.closet)],['Pull-out',u(fit.storage.rack)],['Sink allocation',u(fit.storage.sinkBase)],
+        ['Hamper bay',u(fit.storage.binWidth)],['Hamper travel',u(fit.storage.hamperTravel)]]:[]));
     if(fit){
       const m=fit.mirror;
       add('Wall E · arch mirror',['Mirror size',pair(m.width,m.height)],

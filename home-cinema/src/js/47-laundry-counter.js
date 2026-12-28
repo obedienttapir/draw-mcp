@@ -6,23 +6,39 @@ function laundryCounter(g,m,f){
   // Keep the 34–41″ water box and adjacent outlet accessible inside a
   // removable rear cover. No slab or cabinet back crosses those fittings.
   const W=laundry.water,a=W.left-2,b=W.left+W.width+6;
-  work(left,right,5.5,depth).name='H · folding counter';
-  work(left,a,.12,5.5);work(b,right,.12,5.5);
-  span(g,m.slab,a,b,top,top+2.3,5.1,5.5,.06);
-  // Leave a vertical path behind the cover so it lifts clear of the tile.
-  const rear=f.storage&&fleurAccent('counter')!=='plain'?.55:.13;
-  span(g,m.slab,a,b,top+1.85,top+2.45,rear,5.45,.08).name='H · lift-off service cover';
-  for(const x of [a,b])box(m.slab,x,top+.92,2.6,.32,1.85,5,.04);
-  span(g,m.slab,left,a,top,top+2.45,.12,.72,.06);
-  span(g,m.slab,b,right,top,top+2.45,.12,.72,.06);
+  if(m.shop){
+    harbourTop(g,m,false);
+    span(g,m.slab,a+.0625,b-.0625,top+.0625,42.125,5,5.5,.05);
+    span(g,m.slab,a+.0625,b-.0625,42.125,42.75,.625,5.5,.06).name='H · lift-off service cover';
+    for(const x of [a+.0625,b-.5625])span(g,m.slab,x,x+.5,top+.0625,42.125,.625,5,.05);
+    for(const [l,r] of [[left+.125,a],[b,right]])span(g,m.slab,l,r,top,42.75,.125,.75,.06);
+  }else{
+    work(left,right,5.5,depth).name='H · folding counter';
+    work(left,a,.12,5.5);work(b,right,.12,5.5);
+    span(g,m.slab,a,b,top,top+2.3,5.1,5.5,.06);
+    // Leave a vertical path behind the cover so it lifts clear of the tile.
+    const rear=f.storage&&fleurAccent('counter')!=='plain'?.55:.13;
+    span(g,m.slab,a,b,top+1.85,top+2.45,rear,5.45,.08).name='H · lift-off service cover';
+    for(const x of [a,b])box(m.slab,x,top+.92,2.6,.32,1.85,5,.04);
+    span(g,m.slab,left,a,top,top+2.45,.12,.72,.06);
+    span(g,m.slab,b,right,top,top+2.45,.12,.72,.06);
+  }
 
   // An independent end panel and rear ledger carry the worktop. The
   // front-loaders are freestanding, with a clear gap under the worktop.
-  span(g,m.casework,right-.75,right,0,top-1.25,1,32.8,.045);
-  span(g,m.shadow,b+.4,right-.8,37.5,top-1.25,.15,1.45,.03);
-  span(g,m.shadow,left+.4,baseEnd-.4,.15,4.2,.65,28.8,.08);
+  span(g,m.casework,right-.75,right,0,top-1.25,1,m.shop?32.75:32.8,.045);
+  if(m.shop){
+    span(g,m.casework,right,right+.5,0,39,32,32.75,.035);
+    // Flush stiffening stays above the 39" appliance opening.
+    span(g,m.shadow,b+.4,right-.8,39,39.75,.15,1.45,.03);
+    span(g,m.shadow,left,baseEnd,0,4,6.25,29.5,.04);
+  }else{
+    span(g,m.shadow,b+.4,right-.8,37.5,top-1.25,.15,1.45,.03);
+    span(g,m.shadow,left+.4,baseEnd-.4,.15,4.2,.65,28.8,.08);
+  }
   if(!f.storage)span(g,m.shadow,left,baseEnd,4,top-1.25,6,31.62,.08);
-  for(const x of [left+.38,baseEnd-.38])box(m.casework,x,21.5,f.storage?19:19.4,.75,35,f.storage?25.4:26,.06);
+  if(m.shop)for(const x of [left,baseEnd-.75])span(g,m.casework,x,x+.75,4,39,6.25,31.625,.05);
+  else for(const x of [left+.38,baseEnd-.38])box(m.casework,x,21.5,f.storage?19:19.4,.75,35,f.storage?25.4:26,.06);
   const mid=(left+baseEnd)/2;
   if(!f.storage)for(let i=0;i<2;i++){
     const x0=i?mid:left,x1=i?baseEnd:mid;

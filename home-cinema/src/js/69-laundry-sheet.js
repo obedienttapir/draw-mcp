@@ -12,12 +12,15 @@ function laundryDrawing(){
   let furniture='',boardOverlay='';
   if(fit){
     const {left,right,depth,towerStart,towerEnd,sinkDepth,board,storage:p}=fit;
+    const basin=fit.carry&&fleurFinish().id==='harbour'&&harbourBasin();
     const swatch='fill="'+design.paint+'"';
     const caption=(x,y,t,r=0)=>'<g fill="#fff" font-size="10" font-family="system-ui" text-anchor="middle">'+label(x,y,t,r)+'</g>';
     furniture=rect(X(L.near+left),Y(L.side),k*(right-left),k*depth,swatch)+
       rect(X(L.far-towerEnd),Y(L.end+sinkDepth),k*(towerEnd-towerStart),k*sinkDepth,swatch)+
       rect(X(L.far-towerStart),Y(L.end+sinkDepth),k*(towerStart-.5),k*sinkDepth,'fill="#fff6e9"')+
-      rect(X(L.drainZ)-23,Y(L.end+21),46,33,'rx="5" fill="#687f81"')+
+      (basin?
+        rect(X(L.drainZ-basin.width/2),Y(L.end+basin.front),k*basin.width,k*basin.depth,'rx="5" fill="#687f81"'):
+        rect(X(L.drainZ)-23,Y(L.end+21),46,33,'rx="5" fill="#687f81"'))+
       caption(X(L.drainZ),Y(L.end+11),'Sink');
     if(p){
       const tall=(start,w,name,r)=>rect(X(L.near+start),Y(L.side),k*w,k*p.depth,'fill="#4c6c85" stroke="#fff"')+
@@ -72,6 +75,8 @@ function laundrySheet(row,sub){
     const fit=laundryFit(design),p=fit.storage;
     const m=fit.mirror,boardAt=p?'H':'I';
     sheet.append(h('h3',{},design.name+' · proposed fit'));
+    const shop=fit.carry&&fleurFinish().id==='harbour';
+    if(shop)sheet.append(harbourSizes(row,sub));
     sheet.append(plan,
       h('p',{class:'figNote'},(p?'The board folds against the fixed side of the supply cabinet.':'The dashed board folds up against I.')+' The blue dot marks the drain below the niche.'),
       row('H · worktop',scaleText(fit.right-fit.left)+' × '+scaleText(fit.depth)),
@@ -101,9 +106,9 @@ function laundrySheet(row,sub){
         row('H · cupboard / pull-out widths',scaleText(p.closet)+' / '+scaleText(p.rack)),
         row('H · supply rack travel',scaleText(p.travel)),
         row('D · delicates rail height',scaleText(p.sinkPole)),
-        row('D · hamper fronts','2 × 12⅞″'),
+        row('D · hamper bays','2 × '+planInches(p.binWidth)),
         row('D · hamper travel',scaleText(p.hamperTravel)),
-        h('p',{},(fit.carry?'Keep clean baskets in the tall cupboard. ':'Leave the cupboard open while drying. ')+'Pull out either hamper from the side and close it before opening a machine. About 18½″ remains at the tightest point with the drawer out.'),
+        h('p',{},(fit.carry?'Keep clean baskets in the tall cupboard. ':'Leave the cupboard open while drying. ')+'Pull out either hamper from the side and close it before opening a machine. '+(shop?'The selected pull leaves '+planInches(harbourMillwork().clear.bins)+' at full travel.':'About 18½″ remains at the tightest point with the drawer out.')),
       ]:[row(fit.bay?'D · bay width / height':'D · tower width / height',scaleText(design.tower)+' / '+scaleText(fit.towerHeight))]),
       h('p',{},'Machine centres are measured from the door end. Check the actual pair, side gaps, exhaust offset, counter support and shutoff access on site. Try the board at about 42″ high before fixing the hinge.'),
       h('h3',{},'Room and services'));

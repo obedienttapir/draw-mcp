@@ -963,3 +963,11 @@ details.pro[open] > summary { color: var(--fg); border-bottom: 1px solid var(--l
   #app.plan-view #planTools button{padding:6px}
   #app.plan-view .dock .seg button{padding-inline:5px}
 }
+
+/* Millwork schedule inside Laundry sizes. Keep all three columns on phones. */
+#dimensions #harbourSizes{margin:10px 0 14px;border-bottom:1px solid #493e33}
+#dimensions #harbourSizes>summary{color:#acdaef}
+#harbourSizes .shopViews{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:5px;margin:8px 0 12px}
+#dimensions #harbourSizes .shopViews button{background:#263e4a;border-color:#497286}
+#dimensions #harbourSizes th:first-child,#dimensions #harbourSizes td:first-child{width:16%}
+#dimensions #harbourSizes td{font-size:clamp(11px,3.25vw,13px)}

@@ -34,7 +34,13 @@ New layouts open on **Fleur · Blue Mist**, with the washer on the left and drye
 
 #### Fleur in Harbour Blue
 
-Start at `#harbour` for the finished room, `#harbour-baskets` for the clean baskets or `#harbour-open` for all the cabinetry open. The [five-page design book](presentation/laundry/Fleur-Harbour-Blue.pdf) shows the cabinet elevations, clearances, services and lights. Download the [offline gallery](presentation/laundry/Fleur-Harbour-Blue-Gallery.html) and open it in a browser to compare the cabinet positions and switch the mirror light on or off.
+**Selected cabinetry · HB-01**. Open [the package](presentation/laundry/harbour-blue/) for the [30-sheet drawings](presentation/laundry/harbour-blue/Fleur-Harbour-Blue-Millwork.pdf), [editable workbook](presentation/laundry/harbour-blue/Fleur-Schedules.xlsx), CAD files and 27 planner views. Serve [the review page](presentation/laundry/harbour-blue/index.html) with the project or open it locally with its adjacent files. The page compares the two reported sink-wall widths and shows both runs open and closed without requiring WebGL.
+
+Use `#harbour-shop` to open **Sizes → Harbour Blue · cabinet schedule** in the planner. The sheet lists case dimensions, finished fronts, pull centres, drawer travel and oak sizes. Start at `#harbour` for the finished room, `#harbour-baskets` for the clean baskets or `#harbour-open` for all the cabinetry open.
+
+HB-01 fits a DeerValley Perch DV-1K022 under a 1¼″ white oak deck. The Kingston Brass KS1270AXBS bridge and side spray need four holes. Confirm both fixtures in hand before cutting. Keep the 29½″ sink cabinet, left ½″ filler and drain axis fixed. Each hamper face finishes at 12¾″ with the model’s 56¼″ wall D or 12⅜″ with the sketch’s 55½″. Verify D and I, appliance gaps and hardware before fabrication.
+
+The [earlier concept book](presentation/laundry/Fleur-Harbour-Blue.pdf) and [lighting gallery](presentation/laundry/Fleur-Harbour-Blue-Gallery.html) predate the selected fixtures. Use HB-01 for pricing.
 
 The same 23″ cabinet, folding front and top linen flap enclose two removable clean baskets. Shelf tops at 17½″ and 36″ leave 17¾″ of clear height each. The model allows 16″ wide × 19″ deep × 12″ high per basket, including the rim and recessed handholds. Check the actual basket past the fully folded door, pull and hinges before ordering. Keep heavy loads low. The pair of dirty-laundry drawers stays by the sink.
 

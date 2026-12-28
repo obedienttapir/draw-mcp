@@ -466,12 +466,33 @@ def run(page, covers):
         for part in surfaces[style]+('H · folding return','D · tiled return'):
             assert page.evaluate('name=>!!object(name)',part), (style,part)
         assert page.evaluate("m.scene.getObjectsByProperty('name','D · tiled return').length")==2
-        assert page.evaluate("object('H · lift-off service cover').position.z")==3
+        assert page.evaluate("object('H · lift-off service cover').position.z")==(3.0625 if style=='harbour' else 3)
         assert not page.evaluate("object('H · 36″ shirt').visible")
         for name in ('H · clean basket 1','H · clean basket 2'):
             assert page.evaluate("name=>!!object(name)",name)==(style=='harbour')
         for name in ('H · dress rail','H · 60″ dress','H · removable drip tray'):
             assert page.evaluate("name=>!!object(name)",name)==(style!='harbour')
+        if style=='harbour':
+            bounds=page.evaluate("""() => {
+                const g=object('D · oak sink deck').geometry;
+                g.computeBoundingBox();
+                const b=g.boundingBox;
+                return [b.min.x,b.max.x,b.min.z,b.max.z,b.max.y-b.min.y];
+            }""")
+            assert all(abs(v-w)<.001 for v,w in zip(bounds,[.125,56.125,.125,23.75,1.25])),bounds
+            page.locator('#sizesBtn').click()
+            shop=page.locator('#harbourSizes')
+            shop.locator(':scope > summary').click()
+            for panel in shop.locator('details summary').all():
+                panel.click()
+            info=shop.inner_text()
+            for value in ('DV-1K022','KS1270AXBS','12¾″','12⅜″','36 7/16″','49 5/16″','5 1/16″','18⅜″'):
+                assert value in info, value
+            assert shop.locator('table').count()==4
+            assert page.locator('#laundrySheet').evaluate('(o)=>o.scrollWidth<=o.clientWidth+1')
+            shop.get_by_role('button',name='All on D',exact=True).click()
+            page.wait_for_selector('#dimensions',state='detached')
+            assert view.input_value()=='allSink'
     assert len(textures)==6
     assert page.evaluate("object('Fleur · 2700 K downlights').children.filter(o=>o.isSpotLight).length")==5
     floor=page.evaluate("slab().material.map.uuid")

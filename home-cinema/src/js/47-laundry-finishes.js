@@ -86,7 +86,8 @@ function laundryMaterials(design){
     }
     return new THREE.MeshStandardMaterial({map:canvasTex(cv),roughness:.31});
   });
-  return {design,wood,casework,slab,barPulls:finish?.barPulls,oakTop:finish?.oakTop,pale:paint(design.contrast),sink:finish&&cabinet(finish.sink),
+  const shop=finish?.id==='harbour'&&fleurCupboardMode()==='baskets'?harbourMillwork():null;
+  return {design,shop,wood,casework,slab,barPulls:finish?.barPulls,oakTop:finish?.oakTop,pale:paint(design.contrast),sink:finish&&cabinet(finish.sink),
     brushed:paint(finish?.metal||design.metal,.24,.77),
     shadow:paint(css(shade(finish?.paint||design.paint,-.68))),enamel:paint(design.id==='bloom'?'#ffda77':'#fffcf4',.19),
     stainless:paint('#b9c0c3',.27,.76),light:cached('laundry strip',()=>new THREE.MeshBasicMaterial({color:'#fff4d8'}))};
